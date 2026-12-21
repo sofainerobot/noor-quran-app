@@ -96,7 +96,18 @@ data class UserSettings(
     val searchHistory: List<String> = emptyList(),
     val favoriteAdhkarIds: Set<String> = emptySet(),
     val recentSurahs: List<Int> = emptyList(),
-    val prayersDoneMaskToday: Int = 0
+    val prayersDoneMaskToday: Int = 0,
+    // Islamic Academy progress (persisted, extensible)
+    val academyCompletedLessons: Set<String> = emptySet(),
+    val academyFavoriteLessons: Set<String> = emptySet(),
+    val academyDownloadedLessons: Set<String> = emptySet(),
+    val academyQuizBestScores: Map<String, Int> = emptyMap(),
+    val academyHistory: List<Pair<String, Long>> = emptyList(),
+    val academyPoints: Int = 0,
+    val academyPlacementLevel: String = "",
+    val academyDailyGoalLessons: Int = 1,
+    val academyLastLessonId: String = "",
+    val academyReminderEnabled: Boolean = false
 )
 
 class UserPreferencesRepository(private val context: Context) {
@@ -169,6 +180,16 @@ class UserPreferencesRepository(private val context: Context) {
         val RECENT_SURAHS = stringPreferencesKey("recent_surahs")
         val PRAYERS_DONE_MASK = intPreferencesKey("prayers_done_mask")
         val PRAYERS_DONE_DATE = stringPreferencesKey("prayers_done_date")
+        val ACADEMY_COMPLETED = stringPreferencesKey("academy_completed")
+        val ACADEMY_FAVORITES = stringPreferencesKey("academy_favorites")
+        val ACADEMY_DOWNLOADED = stringPreferencesKey("academy_downloaded")
+        val ACADEMY_QUIZ_SCORES = stringPreferencesKey("academy_quiz_scores")
+        val ACADEMY_HISTORY = stringPreferencesKey("academy_history")
+        val ACADEMY_POINTS = intPreferencesKey("academy_points")
+        val ACADEMY_PLACEMENT = stringPreferencesKey("academy_placement_level")
+        val ACADEMY_DAILY_GOAL = intPreferencesKey("academy_daily_goal")
+        val ACADEMY_LAST_LESSON = stringPreferencesKey("academy_last_lesson")
+        val ACADEMY_REMINDER = booleanPreferencesKey("academy_reminder")
     }
 
     private fun todayKey(): String = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
@@ -276,7 +297,23 @@ class UserPreferencesRepository(private val context: Context) {
             searchHistory = (prefs[Keys.SEARCH_HISTORY] ?: "").split("\u0001").filter { it.isNotBlank() },
             favoriteAdhkarIds = (prefs[Keys.FAVORITE_ADHKAR] ?: "").split(",").filter { it.isNotBlank() }.toSet(),
             recentSurahs = (prefs[Keys.RECENT_SURAHS] ?: "").split(",").mapNotNull { it.trim().toIntOrNull() },
-            prayersDoneMaskToday = if ((prefs[Keys.PRAYERS_DONE_DATE] ?: "") == today) (prefs[Keys.PRAYERS_DONE_MASK] ?: 0) else 0
+            prayersDoneMaskToday = if ((prefs[Keys.PRAYERS_DONE_DATE] ?: "") == today) (prefs[Keys.PRAYERS_DONE_MASK] ?: 0) else 0,
+            academyCompletedLessons = (prefs[Keys.ACADEMY_COMPLETED] ?: "").split(",").filter { it.isNotBlank() }.toSet(),
+            academyFavoriteLessons = (prefs[Keys.ACADEMY_FAVORITES] ?: "").split(",").filter { it.isNotBlank() }.toSet(),
+            academyDownloadedLessons = (prefs[Keys.ACADEMY_DOWNLOADED] ?: "").split(",").filter { it.isNotBlank() }.toSet(),
+            academyQuizBestScores = (prefs[Keys.ACADEMY_QUIZ_SCORES] ?: "").split(";").mapNotNull {
+                val parts = it.split(":")
+                if (parts.size == 2) parts[0] to (parts[1].toIntOrNull() ?: return@mapNotNull null) else null
+            }.toMap(),
+            academyHistory = (prefs[Keys.ACADEMY_HISTORY] ?: "").split(";").mapNotNull {
+                val parts = it.split(":")
+                if (parts.size == 2) parts[0] to (parts[1].toLongOrNull() ?: return@mapNotNull null) else null
+            },
+            academyPoints = prefs[Keys.ACADEMY_POINTS] ?: 0,
+            academyPlacementLevel = prefs[Keys.ACADEMY_PLACEMENT] ?: "",
+            academyDailyGoalLessons = prefs[Keys.ACADEMY_DAILY_GOAL] ?: 1,
+            academyLastLessonId = prefs[Keys.ACADEMY_LAST_LESSON] ?: "",
+            academyReminderEnabled = prefs[Keys.ACADEMY_REMINDER] ?: false
         )
         }
 
@@ -498,4 +535,57 @@ class UserPreferencesRepository(private val context: Context) {
         prefs[Keys.PRAYERS_DONE_MASK] = mask xor (1 shl index.coerceIn(0, 4))
         prefs[Keys.PRAYERS_DONE_DATE] = today
     }
+
+    // --- Islamic Academy ---
+    suspend fun academyOpenLesson(lessonId: String) = context.dataStore.edit { prefs ->
+        prefs[Keys.ACADEMY_LAST_LESSON] = lessonId
+        val history = (prefs[Keys.ACADEMY_HISTORY] ?: "").split(";").filter { it.isNotBlank() }.toMutableList()
+        history.removeAll { it.startsWith("$lessonId:") }
+        history.add(0, "$lessonId:${System.currentTimeMillis()}")
+        prefs[Keys.ACADEMY_HISTORY] = history.take(100).joinToString(";")
+    }
+
+    /** Returns points actually awarded (0 if already completed). */
+    suspend fun academyCompleteLesson(lessonId: String, quizScorePercent: Int, lessonPoints: Int): Int {
+        var awarded = 0
+        context.dataStore.edit { prefs ->
+            val completed = (prefs[Keys.ACADEMY_COMPLETED] ?: "").split(",").filter { it.isNotBlank() }.toMutableSet()
+            val scores = (prefs[Keys.ACADEMY_QUIZ_SCORES] ?: "").split(";").mapNotNull {
+                val parts = it.split(":")
+                if (parts.size == 2) parts[0] to (parts[1].toIntOrNull() ?: return@mapNotNull null) else null
+            }.toMap().toMutableMap()
+            val previousBest = scores[lessonId] ?: 0
+            if (quizScorePercent > previousBest) scores[lessonId] = quizScorePercent
+            prefs[Keys.ACADEMY_QUIZ_SCORES] = scores.entries.joinToString(";") { "${it.key}:${it.value}" }
+            if (lessonId !in completed) {
+                completed.add(lessonId)
+                prefs[Keys.ACADEMY_COMPLETED] = completed.joinToString(",")
+                awarded = lessonPoints + if (quizScorePercent >= 100) 5 else 0
+                prefs[Keys.ACADEMY_POINTS] = (prefs[Keys.ACADEMY_POINTS] ?: 0) + awarded
+            }
+            prefs[Keys.ACADEMY_LAST_LESSON] = lessonId
+        }
+        return awarded
+    }
+
+    suspend fun academyToggleFavorite(lessonId: String) = context.dataStore.edit { prefs ->
+        val favs = (prefs[Keys.ACADEMY_FAVORITES] ?: "").split(",").filter { it.isNotBlank() }.toMutableSet()
+        if (lessonId in favs) favs.remove(lessonId) else favs.add(lessonId)
+        prefs[Keys.ACADEMY_FAVORITES] = favs.joinToString(",")
+    }
+
+    suspend fun academySetDownloaded(lessonId: String, downloaded: Boolean) = context.dataStore.edit { prefs ->
+        val set = (prefs[Keys.ACADEMY_DOWNLOADED] ?: "").split(",").filter { it.isNotBlank() }.toMutableSet()
+        if (downloaded) set.add(lessonId) else set.remove(lessonId)
+        prefs[Keys.ACADEMY_DOWNLOADED] = set.joinToString(",")
+    }
+
+    suspend fun academySetPlacementLevel(level: String) =
+        context.dataStore.edit { it[Keys.ACADEMY_PLACEMENT] = level }
+
+    suspend fun academySetDailyGoal(lessons: Int) =
+        context.dataStore.edit { it[Keys.ACADEMY_DAILY_GOAL] = lessons.coerceIn(1, 5) }
+
+    suspend fun academySetReminder(enabled: Boolean) =
+        context.dataStore.edit { it[Keys.ACADEMY_REMINDER] = enabled }
 }

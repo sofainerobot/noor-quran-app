@@ -65,6 +65,10 @@
         </receiver>
 
         <receiver
+            android:name=".prayer.AcademyReminderReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".admin.AdminScheduledReceiver"
             android:exported="false" />
 

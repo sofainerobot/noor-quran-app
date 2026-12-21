@@ -21,6 +21,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.example.data.local.UserSettings
@@ -30,6 +32,7 @@ import com.example.model.ThematicVerseRef
 import com.example.prayer.PrayerTimesResult
 import com.example.ui.components.FloatingQuranNavBar
 import com.example.ui.components.NavTabSpec
+import com.example.ui.screens.AcademyScreen
 import com.example.ui.screens.HomeDashboardScreen
 import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.LibraryScreen
@@ -196,5 +199,46 @@ class DesignScreenshotsTest {
             onClearAllDownloads = {}, onDownloadSurahAudio = { _, _ -> },
             onDeleteSurahAudio = { _, _ -> }, onReciterSelected = {}
         )
+    }
+
+    @Test fun academyFlow() {
+        composeRule.setContent {
+            QuranAppTheme(themeMode = AppThemeMode.DARK, isArabicUi = true) {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    Box(
+                        Modifier.width(360.dp).height(800.dp)
+                            .background(androidx.compose.ui.graphics.Color(0xFF04150F))
+                            .testTag("shot_root")
+                    ) {
+                        AcademyScreen(
+                            settings = settings, strings = strings, isArabicUi = true,
+                            onOpenSurah = { _, _ -> }, onOpenPrayerTab = {},
+                            onOpenAdhkarTab = {}, onOpenLibraryTab = {},
+                            onOpenLesson = {}, onCompleteLesson = { _, _, _ -> },
+                            onToggleFavorite = {}, onSetDownloaded = { _, _ -> },
+                            onSetPlacementLevel = {}, onSetDailyGoal = {},
+                            onSetReminder = {}, studyHubContent = {}
+                        )
+                    }
+                }
+            }
+        }
+        fun shot(name: String) {
+            composeRule.waitForIdle()
+            val bitmap = composeRule.onNodeWithTag("shot_root").captureToImage().asAndroidBitmap()
+            val dir = File("screenshots-out").apply { mkdirs() }
+            FileOutputStream(File(dir, "$name.png")).use { out ->
+                bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, out)
+            }
+        }
+        shot("07-academy-home")
+        composeRule.onNodeWithTag("academy_category_FIQH").performScrollTo().performClick()
+        shot("08-academy-category")
+        composeRule.onNodeWithTag("academy_back").performClick()
+        composeRule.onNodeWithTag("academy_path_BEGINNER").performScrollTo().performClick()
+        shot("09-academy-path")
+        composeRule.onNodeWithTag("academy_back").performClick()
+        composeRule.onNodeWithTag("academy_dashboard_btn").performScrollTo().performClick()
+        shot("10-academy-dashboard")
     }
 }

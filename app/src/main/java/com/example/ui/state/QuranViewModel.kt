@@ -1050,6 +1050,56 @@ class QuranViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    // --- Islamic Academy ---
+    fun academyOpenLesson(lessonId: String) = viewModelScope.launch { prefs.academyOpenLesson(lessonId) }
+
+    fun academyCompleteLesson(lessonId: String, quizScorePercent: Int, lessonPoints: Int) =
+        viewModelScope.launch { prefs.academyCompleteLesson(lessonId, quizScorePercent, lessonPoints) }
+
+    fun academyToggleFavorite(lessonId: String) =
+        viewModelScope.launch { prefs.academyToggleFavorite(lessonId) }
+
+    /** Offline download: writes the lesson text to internal storage. */
+    fun academySetDownloaded(lesson: com.example.model.AcademyLesson, downloaded: Boolean) =
+        viewModelScope.launch {
+            val dir = java.io.File(getApplication<android.app.Application>().filesDir, "academy")
+            val file = java.io.File(dir, "${lesson.id}.txt")
+            if (downloaded) {
+                dir.mkdirs()
+                val text = buildString {
+                    appendLine(lesson.titleAr)
+                    appendLine(lesson.titleEn)
+                    appendLine()
+                    lesson.sections.forEach { section ->
+                        appendLine(section.headingAr)
+                        appendLine(section.textAr)
+                        appendLine(section.headingEn)
+                        appendLine(section.textEn)
+                        appendLine()
+                    }
+                    appendLine("المصادر / Sources:")
+                    lesson.sources.forEach { appendLine("- $it") }
+                }
+                runCatching { file.writeText(text) }
+            } else {
+                runCatching { file.delete() }
+            }
+            prefs.academySetDownloaded(lesson.id, downloaded && file.exists())
+        }
+
+    fun academySetPlacementLevel(level: String) =
+        viewModelScope.launch { prefs.academySetPlacementLevel(level) }
+
+    fun academySetDailyGoal(lessons: Int) =
+        viewModelScope.launch { prefs.academySetDailyGoal(lessons) }
+
+    fun academySetReminder(enabled: Boolean) = viewModelScope.launch {
+        prefs.academySetReminder(enabled)
+        val app = getApplication<android.app.Application>()
+        if (enabled) com.example.prayer.AcademyReminder.schedule(app)
+        else com.example.prayer.AcademyReminder.cancel(app)
+    }
+
     // --- Adhkar tap counters ---
     fun tapDhikr(id: String, targetCount: Int) {
         _adhkarCounts.update { map ->

@@ -74,6 +74,7 @@ import com.example.ui.components.LightConfettiOverlay
 import com.example.ui.components.NavTabSpec
 import com.example.ui.components.NoorQuranSplashOverlay
 import com.example.ui.components.RandomAyahDialog
+import com.example.ui.screens.AcademyScreen
 import com.example.ui.screens.AdminPanelScreen
 import com.example.ui.screens.HomeDashboardScreen
 import com.example.ui.screens.HomeScreen
@@ -499,7 +500,27 @@ fun QuranAppRoot(
                                     scrollToTopBus = scrollToTopBus
                                 )
                                 MainTab.MUSHAF -> Unit
-                                MainTab.STUDY -> StudyHubScreen(
+                                MainTab.STUDY -> AcademyScreen(
+                                    settings = settings,
+                                    strings = strings,
+                                    isArabicUi = isArabicUi,
+                                    onOpenSurah = { surah, ayah -> viewModel.openSurah(surah, ayah) },
+                                    onOpenPrayerTab = { viewModel.selectTab(MainTab.PRAYER) },
+                                    onOpenAdhkarTab = { viewModel.selectTab(MainTab.SPIRITUAL) },
+                                    onOpenLibraryTab = { viewModel.selectTab(MainTab.LIBRARY) },
+                                    onOpenLesson = { viewModel.academyOpenLesson(it) },
+                                    onCompleteLesson = { id, score, points ->
+                                        viewModel.academyCompleteLesson(id, score, points)
+                                    },
+                                    onToggleFavorite = { viewModel.academyToggleFavorite(it) },
+                                    onSetDownloaded = { lesson, downloaded ->
+                                        viewModel.academySetDownloaded(lesson, downloaded)
+                                    },
+                                    onSetPlacementLevel = { viewModel.academySetPlacementLevel(it) },
+                                    onSetDailyGoal = { viewModel.academySetDailyGoal(it) },
+                                    onSetReminder = { viewModel.academySetReminder(it) },
+                                    studyHubContent = {
+                                StudyHubScreen(
                                     scrollToTopBus = scrollToTopBus,
                                     settings = settings,
                                     strings = strings,
@@ -521,6 +542,8 @@ fun QuranAppRoot(
                                     onResetKhatmah = { viewModel.resetKhatmah() },
                                     onOpenKhatmahPortion = { viewModel.openKhatmahCurrentPortion() },
                                     onToggleKidsSurah = { surah -> viewModel.toggleKidsMemorizedSurah(surah) }
+                                )
+                                    }
                                 )
 
                                 MainTab.PRAYER -> PrayerScreen(
