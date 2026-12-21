@@ -120,12 +120,14 @@ object PrayerCountdownNotification {
                 // Explicit colors: theme attrs resolved dark-on-dark in the
                 // notification shade. The layout has its own dark background,
                 // so these stay readable in light and dark system themes.
-                setTextColor(R.id.prayer_countdown_title, Color.WHITE)
-                setTextColor(R.id.prayer_countdown_label, Color.rgb(215, 232, 223))
+                setTextColor(R.id.prayer_countdown_title, Color.rgb(255, 248, 231))
+                setTextColor(R.id.prayer_countdown_label, Color.rgb(237, 227, 200))
+                setTextColor(R.id.prayer_countdown_meta, Color.rgb(243, 211, 138))
+                setTextColor(R.id.prayer_countdown_elapsed, Color.rgb(243, 211, 138))
                 setTextColor(
                     R.id.prayer_countdown_time,
                     if (remainingMs <= NEAR_PRAYER_MS) Color.rgb(255, 82, 82)
-                    else Color.rgb(255, 213, 79)
+                    else Color.rgb(243, 211, 138)
                 )
             }
             // Collapsed view height is capped by Android: use the compact

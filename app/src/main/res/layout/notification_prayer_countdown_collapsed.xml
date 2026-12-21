@@ -22,7 +22,7 @@
         android:includeFontPadding="true"
         android:lineHeight="17dp"
         android:maxLines="1"
-        android:textColor="#B9D8C8"
+        android:textColor="#F3D38A"
         android:textSize="10sp" />
 
     <TextView
@@ -36,7 +36,7 @@
         android:includeFontPadding="true"
         android:lineHeight="21dp"
         android:maxLines="1"
-        android:textColor="#FFFFFF"
+        android:textColor="#FFF8E7"
         android:textSize="13sp"
         android:textStyle="bold" />
 
@@ -55,7 +55,7 @@
             android:includeFontPadding="true"
             android:lineHeight="20dp"
             android:maxLines="1"
-            android:textColor="#FFD54F"
+            android:textColor="#F3D38A"
             android:textSize="14sp"
             android:textStyle="bold" />
 
@@ -68,7 +68,7 @@
             android:includeFontPadding="true"
             android:lineHeight="20dp"
             android:maxLines="1"
-            android:textColor="#D7E8DF"
+            android:textColor="#EDE3C8"
             android:textSize="11sp" />
 
         <TextView
@@ -81,14 +81,16 @@
             android:lineHeight="20dp"
             android:maxLines="1"
             android:text="•"
-            android:textColor="#7FA893"
+            android:textColor="#E8C476"
             android:textSize="12sp" />
 
         <Chronometer
             android:id="@+id/prayer_countdown_elapsed"
-            android:layout_width="wrap_content"
+            android:layout_width="94dp"
+            android:minWidth="94dp"
             android:layout_height="20dp"
             android:layout_marginStart="10dp"
+            android:fontFamily="monospace"
             android:background="@drawable/notification_elapsed_pill"
             android:gravity="center"
             android:includeFontPadding="true"
@@ -96,7 +98,7 @@
             android:maxLines="1"
             android:paddingStart="9dp"
             android:paddingEnd="9dp"
-            android:textColor="#B9D8C8"
+            android:textColor="#F3D38A"
             android:textSize="12sp"
             android:textStyle="bold" />
     </LinearLayout>

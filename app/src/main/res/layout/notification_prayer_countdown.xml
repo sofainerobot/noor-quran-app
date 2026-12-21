@@ -22,7 +22,7 @@
         android:gravity="end"
         android:includeFontPadding="true"
         android:maxLines="1"
-        android:textColor="#B9D8C8"
+        android:textColor="#F3D38A"
         android:textSize="12sp" />
 
     <TextView
@@ -34,7 +34,7 @@
         android:ellipsize="end"
         android:gravity="end"
         android:maxLines="1"
-        android:textColor="#FFFFFF"
+        android:textColor="#FFF8E7"
         android:includeFontPadding="true"
         android:lineHeight="30dp"
         android:textSize="16sp"
@@ -46,7 +46,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="3dp"
         android:gravity="end"
-        android:textColor="#D7E8DF"
+        android:textColor="#EDE3C8"
         android:includeFontPadding="true"
         android:lineHeight="22dp"
         android:maxLines="1"
@@ -58,7 +58,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="1dp"
         android:gravity="end"
-        android:textColor="#FFD54F"
+        android:textColor="#F3D38A"
         android:includeFontPadding="true"
         android:lineHeight="36dp"
         android:maxLines="1"
@@ -85,8 +85,10 @@
 
         <Chronometer
             android:id="@+id/prayer_countdown_elapsed"
-            android:layout_width="wrap_content"
+            android:layout_width="104dp"
+            android:minWidth="104dp"
             android:layout_height="wrap_content"
+            android:fontFamily="monospace"
             android:background="@drawable/notification_elapsed_pill"
             android:gravity="center"
             android:includeFontPadding="true"
@@ -96,7 +98,7 @@
             android:paddingEnd="12dp"
             android:paddingTop="2dp"
             android:paddingBottom="2dp"
-            android:textColor="#B9D8C8"
+            android:textColor="#F3D38A"
             android:textSize="15sp"
             android:textStyle="bold" />
     </LinearLayout>

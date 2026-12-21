@@ -33,6 +33,7 @@ import com.example.prayer.PrayerTimesResult
 import com.example.ui.components.FloatingQuranNavBar
 import com.example.ui.components.NavTabSpec
 import com.example.ui.screens.AcademyScreen
+import com.example.ui.screens.AdminPanelScreen
 import com.example.ui.screens.HomeDashboardScreen
 import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.LibraryScreen
@@ -240,5 +241,25 @@ class DesignScreenshotsTest {
         composeRule.onNodeWithTag("academy_back").performClick()
         composeRule.onNodeWithTag("academy_dashboard_btn").performScrollTo().performClick()
         shot("10-academy-dashboard")
+    }
+
+    @Test fun adminPanel() {
+        composeRule.setContent {
+            QuranAppTheme(themeMode = AppThemeMode.DARK, isArabicUi = true) {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    Box(
+                        Modifier.width(360.dp).height(800.dp)
+                            .background(androidx.compose.ui.graphics.Color(0xFF04150F))
+                            .testTag("shot_root")
+                    ) { AdminPanelScreen(onClose = {}) }
+                }
+            }
+        }
+        composeRule.waitForIdle()
+        val bitmap = composeRule.onNodeWithTag("shot_root").captureToImage().asAndroidBitmap()
+        val dir = File("screenshots-out").apply { mkdirs() }
+        FileOutputStream(File(dir, "13-admin-panel.png")).use { out ->
+            bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, out)
+        }
     }
 }

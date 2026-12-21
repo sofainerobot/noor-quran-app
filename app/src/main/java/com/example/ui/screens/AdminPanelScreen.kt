@@ -2,6 +2,7 @@ package com.example.ui.screens
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -44,6 +45,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -52,6 +55,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.example.R
 import com.example.admin.AdminNotifications
 import com.example.admin.FcmSender
 import com.example.admin.OWNER_EMAIL
@@ -157,6 +161,12 @@ private fun AdminHeroHeader(title: String, subtitle: String, onClose: () -> Unit
                 color = Color.White
             )
         }
+        Image(
+            painter = painterResource(id = R.drawable.img_nav_mosque_silhouette),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxWidth().height(44.dp)
+        )
         Spacer(Modifier.height(4.dp))
         Text(
             subtitle,
@@ -250,8 +260,8 @@ private fun AdminPrimaryButton(
         enabled = enabled,
         shape = NoorPillShape,
         colors = ButtonDefaults.buttonColors(
-            containerColor = NoorPalette.Emerald,
-            contentColor = Color.White
+            containerColor = NoorPalette.Champagne,
+            contentColor = Color(0xFF3A2A05)
         ),
         modifier = Modifier.fillMaxWidth().height(52.dp),
         onClick = onClick
