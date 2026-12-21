@@ -396,7 +396,7 @@ private fun NextPrayerCard(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(172.dp)
+            .height(184.dp)
             .clip(RoundedCornerShape(24.dp))
             .background(Brush.linearGradient(listOf(CardGreen2, CardGreen)))
             .border(1.dp, GoldBorder.copy(alpha = 0.55f), RoundedCornerShape(24.dp))
@@ -405,7 +405,7 @@ private fun NextPrayerCard(
     ) {
         // Prayers column (right in RTL, as the reference)
         Column(
-            modifier = Modifier.width(122.dp).fillMaxHeight().padding(vertical = 10.dp, horizontal = 8.dp),
+            modifier = Modifier.width(116.dp).fillMaxHeight().padding(vertical = 10.dp, horizontal = 8.dp),
             verticalArrangement = Arrangement.SpaceEvenly
         ) {
             if (prayers.isEmpty()) {
@@ -488,8 +488,9 @@ private fun NextPrayerCard(
                 Text(
                     text = countdown,
                     fontFamily = CairoFontFamily,
-                    fontSize = 34.sp,
-                    lineHeight = 40.sp,
+                    fontSize = 26.sp,
+                    lineHeight = 34.sp,
+                    softWrap = false,
                     fontWeight = FontWeight.ExtraBold,
                     color = GoldLight,
                     maxLines = 1,
@@ -499,8 +500,9 @@ private fun NextPrayerCard(
                 Text(
                     text = "--:--:--",
                     fontFamily = CairoFontFamily,
-                    fontSize = 34.sp,
-                    lineHeight = 40.sp,
+                    fontSize = 26.sp,
+                    lineHeight = 34.sp,
+                    softWrap = false,
                     fontWeight = FontWeight.ExtraBold,
                     color = GoldLight,
                     maxLines = 1
@@ -519,7 +521,7 @@ private fun NextPrayerCard(
             painter = painterResource(id = R.drawable.img_home_praying_arch),
             contentDescription = null,
             contentScale = ContentScale.Crop,
-            modifier = Modifier.width(88.dp).fillMaxHeight()
+            modifier = Modifier.width(76.dp).fillMaxHeight()
         )
     }
 }

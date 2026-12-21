@@ -15,6 +15,14 @@ import com.example.R
 class AdhanReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action == ACTION_COUNTDOWN_DISMISSED) {
+            // سفيان 2026-12-21: clear-all / manual swipe must NOT remove
+            // the prayer notification for good — re-post it IMMEDIATELY.
+            // The only permanent off switch is the in-app toggle:
+            // refreshCountdown() checks countdownEnabled() and stays
+            // silent when the user turned it off inside the app.
+            PrayerAlarmStore.refreshCountdown(context)
+            // Backup restore in case the immediate re-post was dropped
+            // by the OEM shade while the clear-all animation ran.
             AdhanScheduler.scheduleCountdownRestore(context)
             return
         }

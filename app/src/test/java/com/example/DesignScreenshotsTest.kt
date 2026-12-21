@@ -244,7 +244,9 @@ class DesignScreenshotsTest {
             }
         }
         fun shot(name: String) {
+            composeRule.mainClock.autoAdvance = false
             val bitmap = drawRoot()
+            composeRule.mainClock.autoAdvance = true
             val dir = File("screenshots-out").apply { mkdirs() }
             FileOutputStream(File(dir, "$name.png")).use { out ->
                 bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, out)

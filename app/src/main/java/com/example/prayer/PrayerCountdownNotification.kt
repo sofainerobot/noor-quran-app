@@ -143,6 +143,8 @@ object PrayerCountdownNotification {
                 .setStyle(NotificationCompat.DecoratedCustomViewStyle())
                 .setShowWhen(false)
                 .setOngoing(true)
+                .setAutoCancel(false)
+                .setCategory(NotificationCompat.CATEGORY_SERVICE)
                 .setSilent(true)
                 .setOnlyAlertOnce(true)
                 .setContentIntent(pending)

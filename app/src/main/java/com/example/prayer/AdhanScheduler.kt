@@ -187,7 +187,7 @@ object AdhanScheduler {
         // Wake at prayer rollover, and at least every 5 minutes as a
         // watchdog: if the user/OEM dismissed the ongoing notification,
         // the refresh re-posts it so it returns within 5 minutes.
-        val at = minOf(targetEpochMs + 1_500L, System.currentTimeMillis() + 5 * 60 * 1000L)
+        val at = minOf(targetEpochMs + 1_500L, System.currentTimeMillis() + 2 * 60 * 1000L)
         val canExact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
             alarmManager.canScheduleExactAlarms()
         runCatching {
@@ -201,7 +201,7 @@ object AdhanScheduler {
         }
     }
 
-    /** Notification was swiped away: bring it back after exactly 5 minutes. */
+    /** Backup restore 30s after a dismissal (immediate re-post is primary). */
     fun scheduleCountdownRestore(context: Context) {
         if (!PrayerAlarmStore.countdownEnabled(context)) return
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
@@ -212,7 +212,7 @@ object AdhanScheduler {
             context, 207, intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        val at = System.currentTimeMillis() + 5 * 60 * 1000L
+        val at = System.currentTimeMillis() + 30 * 1000L
         val canExact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
             alarmManager.canScheduleExactAlarms()
         runCatching {
