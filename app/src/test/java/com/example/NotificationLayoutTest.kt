@@ -86,7 +86,7 @@ class NotificationLayoutTest {
             "notification_prayer_countdown.xml",
             "notification_prayer_countdown_collapsed.xml"
         ).forEach { file ->
-            val xml = File("src/main/res/layout/$file").readText()
+            val xml = File("src/main/res/layout/$file").readText().replace(Regex("<!--[\\s\\S]*?-->"), "")
             val tags = Regex("""<([A-Za-z][A-Za-z0-9_.]*)[\s>]""")
                 .findAll(xml).map { it.groupValues[1] }.toSet()
             assertTrue("$file has unsupported tags: ${tags - allowed}", (tags - allowed).isEmpty())

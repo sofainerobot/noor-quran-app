@@ -19,7 +19,8 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.captureToImage
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -69,7 +70,7 @@ import org.robolectric.annotation.GraphicsMode
 class DesignScreenshotsTest {
 
     @get:Rule
-    val composeRule = createComposeRule()
+    val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     private val settings = UserSettings()
     private val strings = stringsFor(AppLanguage.ARABIC)
@@ -84,7 +85,25 @@ class DesignScreenshotsTest {
         "Indeed, with hardship comes ease."
     )
 
+    private fun drawRoot(): android.graphics.Bitmap {
+        composeRule.mainClock.advanceTimeBy(900)
+        val view = composeRule.activity.window.decorView
+        val w = (360 * view.resources.displayMetrics.density).toInt()
+        val h = (800 * view.resources.displayMetrics.density).toInt()
+        view.measure(
+            android.view.View.MeasureSpec.makeMeasureSpec(w, android.view.View.MeasureSpec.EXACTLY),
+            android.view.View.MeasureSpec.makeMeasureSpec(h, android.view.View.MeasureSpec.EXACTLY)
+        )
+        view.layout(0, 0, w, h)
+        val bitmap = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
+        view.draw(android.graphics.Canvas(bitmap))
+        return bitmap
+    }
+
     private fun capture(name: String, content: @Composable () -> Unit) {
+        // Infinite animations (countdown pulse etc.) never reach idle:
+        // drive the clock manually and capture a settled frame.
+        composeRule.mainClock.autoAdvance = false
         composeRule.setContent {
             QuranAppTheme(themeMode = AppThemeMode.DARK, isArabicUi = true) {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
@@ -97,8 +116,7 @@ class DesignScreenshotsTest {
                 }
             }
         }
-        composeRule.waitForIdle()
-        val bitmap = composeRule.onNodeWithTag("shot_root").captureToImage().asAndroidBitmap()
+        val bitmap = drawRoot()
         val dir = File("screenshots-out").apply { mkdirs() }
         FileOutputStream(File(dir, "$name.png")).use { out ->
             bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, out)
@@ -203,6 +221,7 @@ class DesignScreenshotsTest {
     }
 
     @Test fun academyFlow() {
+        composeRule.mainClock.autoAdvance = false
         composeRule.setContent {
             QuranAppTheme(themeMode = AppThemeMode.DARK, isArabicUi = true) {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
@@ -225,8 +244,7 @@ class DesignScreenshotsTest {
             }
         }
         fun shot(name: String) {
-            composeRule.waitForIdle()
-            val bitmap = composeRule.onNodeWithTag("shot_root").captureToImage().asAndroidBitmap()
+            val bitmap = drawRoot()
             val dir = File("screenshots-out").apply { mkdirs() }
             FileOutputStream(File(dir, "$name.png")).use { out ->
                 bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, out)
@@ -244,6 +262,19 @@ class DesignScreenshotsTest {
     }
 
     @Test fun adminPanel() {
+        val ctx = androidx.test.core.app.ApplicationProvider
+            .getApplicationContext<android.content.Context>()
+        if (com.google.firebase.FirebaseApp.getApps(ctx).isEmpty()) {
+            com.google.firebase.FirebaseApp.initializeApp(
+                ctx,
+                com.google.firebase.FirebaseOptions.Builder()
+                    .setApplicationId("1:0:android:0")
+                    .setApiKey("test")
+                    .setProjectId("test")
+                    .build()
+            )
+        }
+        composeRule.mainClock.autoAdvance = false
         composeRule.setContent {
             QuranAppTheme(themeMode = AppThemeMode.DARK, isArabicUi = true) {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
@@ -255,8 +286,7 @@ class DesignScreenshotsTest {
                 }
             }
         }
-        composeRule.waitForIdle()
-        val bitmap = composeRule.onNodeWithTag("shot_root").captureToImage().asAndroidBitmap()
+        val bitmap = drawRoot()
         val dir = File("screenshots-out").apply { mkdirs() }
         FileOutputStream(File(dir, "13-admin-panel.png")).use { out ->
             bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, out)

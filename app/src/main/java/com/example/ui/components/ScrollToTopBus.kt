@@ -40,3 +40,18 @@ fun RegisterScrollToTop(bus: ScrollToTopBus?, listState: LazyListState) {
         }
     }
 }
+
+@Composable
+fun RegisterScrollToTop(bus: ScrollToTopBus?, scrollState: androidx.compose.foundation.ScrollState) {
+    if (bus == null) return
+    val scope = rememberCoroutineScope()
+    DisposableEffect(bus, scrollState) {
+        val h: () -> Unit = {
+            scope.launch { scrollState.scrollTo(0) }
+        }
+        bus.handler = h
+        onDispose {
+            if (bus.handler === h) bus.handler = null
+        }
+    }
+}

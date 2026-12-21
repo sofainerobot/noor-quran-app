@@ -85,8 +85,8 @@
 
         <Chronometer
             android:id="@+id/prayer_countdown_elapsed"
-            android:layout_width="104dp"
-            android:minWidth="104dp"
+            android:layout_width="120dp"
+            android:minWidth="120dp"
             android:layout_height="wrap_content"
             android:fontFamily="monospace"
             android:background="@drawable/notification_elapsed_pill"

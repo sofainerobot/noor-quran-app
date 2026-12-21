@@ -125,7 +125,7 @@ fun AcademyScreen(
     studyHubContent: @Composable () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var route by rememberSaveable { mutableStateOf<AcademyRoute>(AcademyRoute.Home) }
+    var route by androidx.compose.runtime.remember { mutableStateOf<AcademyRoute>(AcademyRoute.Home) }
     val gold = NoorPalette.Champagne
 
     Box(
