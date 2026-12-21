@@ -58,6 +58,7 @@ import java.util.Locale
 
 enum class MainTab {
     HOME,
+    MUSHAF,
     STUDY,
     PRAYER,
     SPIRITUAL,

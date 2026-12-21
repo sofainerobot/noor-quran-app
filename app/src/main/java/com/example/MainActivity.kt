@@ -28,6 +28,14 @@ import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Bookmarks
 import androidx.compose.material.icons.filled.Explore
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Mosque
+import androidx.compose.material.icons.filled.School
+import androidx.compose.material.icons.filled.Spa
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Mosque
+import androidx.compose.material.icons.outlined.School
+import androidx.compose.material.icons.outlined.Spa
 import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Bookmarks
@@ -67,6 +75,7 @@ import com.example.ui.components.NavTabSpec
 import com.example.ui.components.NoorQuranSplashOverlay
 import com.example.ui.components.RandomAyahDialog
 import com.example.ui.screens.AdminPanelScreen
+import com.example.ui.screens.HomeDashboardScreen
 import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.LibraryScreen
 import com.example.ui.screens.PrayerScreen
@@ -339,37 +348,37 @@ fun QuranAppRoot(
                         NavTabSpec(
                             tab = MainTab.HOME,
                             label = strings.homeTab,
-                            activeIcon = Icons.AutoMirrored.Filled.MenuBook,
-                            inactiveIcon = Icons.AutoMirrored.Outlined.MenuBook,
+                            activeIcon = Icons.Filled.Home,
+                            inactiveIcon = Icons.Outlined.Home,
                             testTag = "nav_home"
                         ),
                         NavTabSpec(
-                            tab = MainTab.STUDY,
-                            label = strings.studyTab,
-                            activeIcon = Icons.Filled.Psychology,
-                            inactiveIcon = Icons.Outlined.Psychology,
-                            testTag = "nav_study"
+                            tab = MainTab.MUSHAF,
+                            label = strings.mushafTab,
+                            activeIcon = Icons.AutoMirrored.Filled.MenuBook,
+                            inactiveIcon = Icons.AutoMirrored.Outlined.MenuBook,
+                            testTag = "nav_mushaf"
                         ),
                         NavTabSpec(
                             tab = MainTab.PRAYER,
                             label = strings.prayerTab,
-                            activeIcon = Icons.Filled.Explore,
-                            inactiveIcon = Icons.Outlined.Explore,
+                            activeIcon = Icons.Filled.Mosque,
+                            inactiveIcon = Icons.Outlined.Mosque,
                             testTag = "nav_prayer"
                         ),
                         NavTabSpec(
                             tab = MainTab.SPIRITUAL,
                             label = strings.spiritualTab,
-                            activeIcon = Icons.Filled.AutoAwesome,
-                            inactiveIcon = Icons.Outlined.AutoAwesome,
+                            activeIcon = Icons.Filled.Spa,
+                            inactiveIcon = Icons.Outlined.Spa,
                             testTag = "nav_spiritual"
                         ),
                         NavTabSpec(
-                            tab = MainTab.LIBRARY,
-                            label = strings.libraryTab,
-                            activeIcon = Icons.Filled.Bookmarks,
-                            inactiveIcon = Icons.Outlined.Bookmarks,
-                            testTag = "nav_library"
+                            tab = MainTab.STUDY,
+                            label = strings.studyTab,
+                            activeIcon = Icons.Filled.School,
+                            inactiveIcon = Icons.Outlined.School,
+                            testTag = "nav_study"
                         )
                     ) }
 
@@ -413,10 +422,10 @@ fun QuranAppRoot(
                             // Mushaf (HOME) stays composed while hidden so tapping its
                             // bottom-nav button returns instantly instead of rebuilding
                             // the whole index screen. Other tabs behave as before.
-                            val homeVisible = selectedTab == MainTab.HOME
+                            val mushafVisible = selectedTab == MainTab.MUSHAF
                             HomeScreen(
-                                    scrollToTopBus = if (homeVisible) scrollToTopBus else null,
-                                    modifier = if (homeVisible) Modifier else Modifier
+                                    scrollToTopBus = if (mushafVisible) scrollToTopBus else null,
+                                    modifier = if (mushafVisible) Modifier else Modifier
                                         .drawWithContent { }
                                         .clearAndSetSemantics { }
                                         .pointerInput(Unit) {
@@ -443,7 +452,7 @@ fun QuranAppRoot(
                                     nextPrayerNameEn = prayerState.nextPrayerNameEn,
                                     prayerCountdownFlow = viewModel.prayerCountdownText,
                                     onOpenPrayerTab = { viewModel.selectTab(MainTab.PRAYER) },
-                                    isVisible = homeVisible,
+                                    isVisible = mushafVisible,
                                     onSearchQueryChange = { viewModel.updateHomeSearch(it) },
                                     onVoiceSearchQuery = { spoken ->
                                         viewModel.handleVoiceQuery(spoken, fromLibrary = false)
@@ -459,7 +468,37 @@ fun QuranAppRoot(
                                     onOpenLibraryTab = { viewModel.selectTab(MainTab.LIBRARY) }
                             )
                             when (selectedTab) {
-                                MainTab.HOME -> Unit
+                                MainTab.HOME -> HomeDashboardScreen(
+                                    settings = settings,
+                                    strings = strings,
+                                    isArabicUi = isArabicUi,
+                                    dailyVerse = viewModel.dailyVerse,
+                                    prayerTimes = prayerState.prayerTimes,
+                                    nextPrayerNameAr = prayerState.nextPrayerNameAr,
+                                    nextPrayerNameEn = prayerState.nextPrayerNameEn,
+                                    prayerCountdownFlow = viewModel.prayerCountdownText,
+                                    adhkarCounts = adhkarCounts,
+                                    hasUpdate = (remoteUpdate ?: availableUpdate) != null,
+                                    isVisible = true,
+                                    onOpenSettings = { viewModel.openSettings(true) },
+                                    onOpenNotifications = {
+                                        // Re-show the update prompt if one is
+                                        // available; otherwise open settings
+                                        // (notifications/adhan controls).
+                                        if ((remoteUpdate ?: availableUpdate) != null) {
+                                            dismissedUpdateCode = 0L
+                                        } else {
+                                            viewModel.openSettings(true)
+                                        }
+                                    },
+                                    onOpenPrayerTab = { viewModel.selectTab(MainTab.PRAYER) },
+                                    onOpenSpiritualTab = { viewModel.selectTab(MainTab.SPIRITUAL) },
+                                    onOpenStudyTab = { viewModel.selectTab(MainTab.STUDY) },
+                                    onOpenLibraryTab = { viewModel.selectTab(MainTab.LIBRARY) },
+                                    onOpenSurah = { surah, ayah -> viewModel.openSurah(surah, ayah) },
+                                    scrollToTopBus = scrollToTopBus
+                                )
+                                MainTab.MUSHAF -> Unit
                                 MainTab.STUDY -> StudyHubScreen(
                                     scrollToTopBus = scrollToTopBus,
                                     settings = settings,

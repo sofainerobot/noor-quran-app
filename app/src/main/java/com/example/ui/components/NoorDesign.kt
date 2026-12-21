@@ -42,17 +42,17 @@ import kotlin.math.sin
 
 /** Noor Quran ultimate identity: deep emerald, champagne, arch geometry. */
 object NoorPalette {
-    val DeepEmerald = Color(0xFF06382B)
-    val Emerald = Color(0xFF0B5C46)
-    val EmeraldBright = Color(0xFF148F77)
-    val Champagne = Color(0xFFE7C77A)
+    val DeepEmerald = Color(0xFF04150F)
+    val Emerald = Color(0xFF0A3D27)
+    val EmeraldBright = Color(0xFF0E4D30)
+    val Champagne = Color(0xFFE8C476)
     val ChampagneDeep = Color(0xFF8A6414)
     val Ivory = Color(0xFFFBF7EE)
-    val Night = Color(0xFF081310)
+    val Night = Color(0xFF04150F)
 }
 
 val NoorArchShape = RoundedCornerShape(topStart = 36.dp, topEnd = 36.dp, bottomStart = 20.dp, bottomEnd = 20.dp)
-val NoorCardShape = RoundedCornerShape(22.dp)
+val NoorCardShape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp, bottomStart = 20.dp, bottomEnd = 20.dp)
 val NoorPillShape = RoundedCornerShape(999.dp)
 
 /** Subtle eight-point geometric pattern drawn behind heroes; never a card. */

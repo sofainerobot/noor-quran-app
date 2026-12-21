@@ -7,6 +7,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -22,6 +23,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -49,11 +51,14 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.audio.AppSoundManager
 import com.example.audio.LocalButtonSoundEnabled
 import com.example.model.AccentStyle
@@ -340,9 +345,14 @@ data class NavTabSpec<T>(
 )
 
 /**
- * Noor dock: full-width bar, labels always visible, active tab gets an
- * emerald arch medallion with a champagne dot. No gold pill, never covers
- * content (it lives in the Scaffold bottomBar slot).
+ * Bottom navigation matching سفيان's reference (2026-12-21): five
+ * INDEPENDENT clickable arch-topped emerald tiles with thin gold borders,
+ * gold icons, label + small gold dash. The centre tile (Prayer) is raised
+ * and larger. Switching tabs animates scale + gold glow to the newly
+ * active tile; the active tile is gold-illuminated, inactive ones dimmer.
+ * The mosque silhouette is only a decorative backdrop strip above the
+ * tiles — the reference image is NOT used as a whole nav-bar picture;
+ * every button is its own Compose element with its own icon/label/shape.
  */
 @Composable
 fun <T> FloatingQuranNavBar(
@@ -351,57 +361,154 @@ fun <T> FloatingQuranNavBar(
     onSelect: (T) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val buttonSoundEnabled = LocalButtonSoundEnabled.current
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        color = if (isDark) Color(0xFF0C1A16) else Color(0xFFFFFCF4),
-        shadowElevation = 12.dp,
-        tonalElevation = 2.dp
+    val gold = Color(0xFFE8C476)
+    val goldLight = Color(0xFFF3D38A)
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(
+                Brush.verticalGradient(
+                    listOf(Color(0xFF06231A), Color(0xFF04150F))
+                )
+            )
     ) {
-        Column {
-            Box(Modifier.fillMaxWidth().height(1.dp).background(
-                Brush.horizontalGradient(listOf(Color.Transparent, NoorPalette.Champagne.copy(alpha = 0.65f), Color.Transparent))))
-            Row(
-                modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 6.dp, vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                items.forEach { item ->
-                    val isSelected = item.tab == selectedTab
-                    val iconTint by animateColorAsState(
-                        if (isSelected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant, label = "nav_tint")
-                    val labelColor by animateColorAsState(
-                        if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, label = "nav_label")
-                    Column(
-                        modifier = Modifier.weight(1f).clip(RoundedCornerShape(18.dp))
-                            .clickable {
-                                AppSoundManager.playButtonClick(buttonSoundEnabled)
-                                onSelect(item.tab)
-                            }
-                            .defaultMinSize(minHeight = 56.dp).padding(vertical = 4.dp)
-                            .testTag(item.testTag),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
-                    ) {
-                        Box(
-                            modifier = Modifier.size(width = 46.dp, height = 32.dp)
-                                .clip(RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp, bottomStart = 12.dp, bottomEnd = 12.dp))
-                                .background(if (isSelected) Brush.linearGradient(listOf(NoorPalette.Emerald, NoorPalette.DeepEmerald)) else Brush.linearGradient(listOf(Color.Transparent, Color.Transparent)))
-                                .border(1.dp, if (isSelected) NoorPalette.Champagne.copy(alpha = 0.75f) else Color.Transparent,
-                                    RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp, bottomStart = 12.dp, bottomEnd = 12.dp)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(if (isSelected) item.activeIcon else item.inactiveIcon, item.label, tint = iconTint, modifier = Modifier.size(21.dp))
+        // Decorative mosque-silhouette arch backdrop above the tiles.
+        Image(
+            painter = painterResource(id = R.drawable.img_nav_mosque_silhouette),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            alignment = Alignment.BottomCenter,
+            modifier = Modifier.fillMaxWidth().height(30.dp)
+        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .padding(horizontal = 8.dp)
+                .padding(top = 2.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.Bottom,
+            horizontalArrangement = Arrangement.spacedBy(7.dp)
+        ) {
+            items.forEachIndexed { index, item ->
+                val isSelected = item.tab == selectedTab
+                val isCenter = index == items.size / 2
+                // Smooth transition: scale + glow animate to the active tile.
+                val scale by animateFloatAsState(
+                    targetValue = when {
+                        isSelected && isCenter -> 1.10f
+                        isSelected -> 1.06f
+                        isCenter -> 1.05f
+                        else -> 1f
+                    },
+                    animationSpec = spring(
+                        dampingRatio = Spring.DampingRatioMediumBouncy,
+                        stiffness = Spring.StiffnessMediumLow
+                    ),
+                    label = "nav_tile_scale"
+                )
+                val glowAlpha by animateFloatAsState(
+                    targetValue = if (isSelected) 0.95f else 0f,
+                    animationSpec = spring(stiffness = Spring.StiffnessLow),
+                    label = "nav_tile_glow"
+                )
+                val borderColor by animateColorAsState(
+                    targetValue = if (isSelected) goldLight else gold.copy(alpha = 0.45f),
+                    label = "nav_tile_border"
+                )
+                val iconTint by animateColorAsState(
+                    targetValue = if (isSelected) goldLight else gold.copy(alpha = 0.75f),
+                    label = "nav_tile_icon"
+                )
+                val labelColor by animateColorAsState(
+                    targetValue = if (isSelected) goldLight else Color(0xFFFFF8E7).copy(alpha = 0.88f),
+                    label = "nav_tile_label"
+                )
+                val archShape = RoundedCornerShape(
+                    topStart = 26.dp, topEnd = 26.dp,
+                    bottomStart = 16.dp, bottomEnd = 16.dp
+                )
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .offset(y = if (isCenter) (-7).dp else 0.dp)
+                        .graphicsLayer {
+                            scaleX = scale
+                            scaleY = scale
                         }
-                        Spacer(Modifier.height(3.dp))
-                        Text(item.label, color = labelColor, fontSize = 11.sp,
-                            fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.SemiBold,
-                            maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Box(Modifier.padding(top = 2.dp).size(4.dp).clip(CircleShape)
-                            .background(if (isSelected) NoorPalette.Champagne else Color.Transparent))
-                    }
+                        .shadow(
+                            elevation = if (isSelected) 18.dp else 4.dp,
+                            shape = archShape,
+                            ambientColor = gold.copy(alpha = glowAlpha),
+                            spotColor = gold.copy(alpha = glowAlpha)
+                        )
+                        .clip(archShape)
+                        .background(
+                            Brush.verticalGradient(
+                                if (isSelected) {
+                                    listOf(Color(0xFF0E4D30), Color(0xFF07301F))
+                                } else {
+                                    listOf(Color(0xFF0A3D27), Color(0xFF052417))
+                                }
+                            )
+                        )
+                        .border(
+                            width = if (isSelected) 1.8.dp else 1.dp,
+                            color = borderColor,
+                            shape = archShape
+                        )
+                        .clickable {
+                            AppSoundManager.playButtonClick(buttonSoundEnabled)
+                            onSelect(item.tab)
+                        }
+                        .defaultMinSize(minHeight = if (isCenter) 76.dp else 68.dp)
+                        .padding(vertical = 8.dp, horizontal = 2.dp)
+                        .testTag(item.testTag),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Icon(
+                        imageVector = if (isSelected) item.activeIcon else item.inactiveIcon,
+                        contentDescription = item.label,
+                        tint = iconTint,
+                        modifier = Modifier.size(if (isCenter) 30.dp else 26.dp)
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = item.label,
+                        color = labelColor,
+                        fontSize = 12.sp,
+                        fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Box(
+                        Modifier
+                            .padding(top = 3.dp)
+                            .width(if (isSelected) 20.dp else 14.dp)
+                            .height(2.5.dp)
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(gold.copy(alpha = if (isSelected) 1f else 0.65f))
+                    )
                 }
             }
         }
+        // Gold light line under the centre tile.
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(2.dp)
+                .background(
+                    Brush.horizontalGradient(
+                        listOf(
+                            Color.Transparent,
+                            gold.copy(alpha = 0.25f),
+                            goldLight,
+                            gold.copy(alpha = 0.25f),
+                            Color.Transparent
+                        )
+                    )
+                )
+        )
     }
 }
