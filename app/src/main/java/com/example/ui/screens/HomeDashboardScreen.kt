@@ -303,8 +303,8 @@ private fun HeroHeader(
                 fontFamily = if (isArabicUi) AmiriFontFamily else CairoFontFamily,
                 // Shrinks as system font grows so the greeting stays
                 // on ONE line even at large font scale.
-                fontSize = (16.5f / kotlin.math.pow(m, 0.65f)).sp,
-                lineHeight = (21f / kotlin.math.pow(m, 0.65f)).sp,
+                fontSize = (16.5f / Math.pow(m.toDouble(), 0.65).toFloat()).sp,
+                lineHeight = (21f / Math.pow(m.toDouble(), 0.65).toFloat()).sp,
                 fontWeight = FontWeight.ExtraBold,
                 color = Cream,
                 maxLines = 1,
