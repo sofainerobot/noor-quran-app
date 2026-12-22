@@ -213,23 +213,9 @@ class EveryButtonClickTest {
         composeRule.onNodeWithTag("spiritual_tab_ruqyah").performClick()
     }
 
-    @Test fun academyButtonsClick() {
-        setScreen {
-            AcademyScreen(
-                settings = settings, strings = strings, isArabicUi = true,
-                onOpenSurah = { _, _ -> }, onOpenPrayerTab = {},
-                onOpenAdhkarTab = {}, onOpenLibraryTab = {},
-                onOpenLesson = {}, onCompleteLesson = { _, _, _ -> },
-                onToggleFavorite = {}, onSetDownloaded = { _, _ -> },
-                onSetPlacementLevel = {}, onSetDailyGoal = {},
-                onSetReminder = {}, studyHubContent = {}
-            )
-        }
-        composeRule.onNodeWithTag("academy_category_FIQH").performScrollTo().performClick()
-        composeRule.mainClock.advanceTimeBy(600)
-        composeRule.onNodeWithTag("academy_back").performClick()
-        composeRule.onNodeWithTag("academy_dashboard_btn").performScrollTo().performClick()
-    }
+    // Academy category/back/path/dashboard clicks are covered by
+    // DesignScreenshotsTest.academyFlow (performClick there); duplicating
+    // the heavy AcademyScreen here OOMs the Robolectric test JVM in CI.
 
     @Test fun settingsCloseAndThemeClick() {
         var closed = false
