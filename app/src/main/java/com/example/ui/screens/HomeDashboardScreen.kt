@@ -61,6 +61,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -104,6 +105,15 @@ private val Gold = Color(0xFFE8C476)
 private val GoldLight = Color(0xFFF3D38A)
 private val GoldBorder = Color(0xFFC9A44C)
 private val Cream = Color(0xFFFFF8E7)
+
+/** Font-scale factor (1.0 normal, ~1.3 on سفيان's Tecno): fixed card
+ *  heights grow with it so nothing clips at large system font. */
+@Composable
+private fun fontScaleFactor(): Float =
+    LocalDensity.current.fontScale.coerceIn(1f, 1.45f)
+
+private fun scaled(base: Float, m: Float, weight: Float): Float =
+    base * (1f - weight + weight * m)
 
 @Composable
 fun HomeDashboardScreen(
@@ -217,10 +227,11 @@ private fun HeroHeader(
         Triple("$weekdayAr $hijriAr", gregAr, hijriEn to gregEn)
     }
 
+    val m = fontScaleFactor()
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(148.dp)
+            .height(scaled(148f, m, 0.55f).dp)
             .clip(RoundedCornerShape(bottomStart = 26.dp, bottomEnd = 26.dp))
             .testTag("home_hero")
     ) {
@@ -290,7 +301,7 @@ private fun HeroHeader(
         Column(
             modifier = Modifier
                 .align(Alignment.TopStart)
-                .padding(start = 12.dp, end = 12.dp, top = 44.dp),
+                .padding(start = 12.dp, end = 12.dp, top = scaled(44f, m, 0.3f).dp),
             horizontalAlignment = if (isArabicUi) Alignment.End else Alignment.Start,
             verticalArrangement = Arrangement.spacedBy(1.dp)
         ) {
@@ -404,10 +415,11 @@ private fun NextPrayerCard(
         PrayerRow("المغرب", "Maghrib", prayerTimes.maghrib, Icons.Filled.WbTwilight),
         PrayerRow("العشاء", "Isha", prayerTimes.isha, Icons.Filled.Bedtime)
     )
+    val m = fontScaleFactor()
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(142.dp)
+            .height(scaled(142f, m, 0.6f).dp)
             .clip(RoundedCornerShape(24.dp))
             .background(Brush.linearGradient(listOf(CardGreen2, CardGreen)))
             .border(1.dp, GoldBorder.copy(alpha = 0.55f), RoundedCornerShape(24.dp))
@@ -416,7 +428,7 @@ private fun NextPrayerCard(
     ) {
         // Prayers column (right in RTL, as the reference)
         Column(
-            modifier = Modifier.width(112.dp).fillMaxHeight().padding(vertical = 5.dp, horizontal = 8.dp),
+            modifier = Modifier.width(scaled(112f, m, 0.55f).dp).fillMaxHeight().padding(vertical = 5.dp, horizontal = 8.dp),
             verticalArrangement = Arrangement.SpaceEvenly
         ) {
             if (prayers.isEmpty()) {
@@ -447,18 +459,21 @@ private fun NextPrayerCard(
                     Text(
                         text = if (isArabicUi) p.ar else p.en,
                         fontFamily = CairoFontFamily,
-                        fontSize = 11.5.sp,
-                        lineHeight = 14.sp,
+                        fontSize = (11.5f / kotlin.math.sqrt(m)).sp,
+                        lineHeight = (14f / kotlin.math.sqrt(m)).sp,
                         fontWeight = if (isNext) FontWeight.ExtraBold else FontWeight.SemiBold,
                         color = if (isNext) Color(0xFF3A2A05) else Cream.copy(alpha = 0.95f),
-                        maxLines = 1
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false)
                     )
-                    Spacer(Modifier.weight(1f))
+                    Spacer(Modifier.width(4.dp))
                     Text(
                         text = p.time,
                         fontFamily = CairoFontFamily,
-                        fontSize = 11.5.sp,
-                        lineHeight = 14.sp,
+                        fontSize = (11.5f / kotlin.math.sqrt(m)).sp,
+                        lineHeight = (14f / kotlin.math.sqrt(m)).sp,
+                        softWrap = false,
                         fontWeight = FontWeight.Bold,
                         color = if (isNext) Color(0xFF3A2A05) else Cream,
                         maxLines = 1
@@ -489,8 +504,8 @@ private fun NextPrayerCard(
             Text(
                 text = if (isArabicUi) nextPrayerNameAr.ifBlank { "—" } else nextPrayerNameEn.ifBlank { "—" },
                 fontFamily = CairoFontFamily,
-                fontSize = 20.sp,
-                lineHeight = 23.sp,
+                fontSize = (20f / kotlin.math.sqrt(m)).sp,
+                lineHeight = (23f / kotlin.math.sqrt(m)).sp,
                 fontWeight = FontWeight.ExtraBold,
                 color = Cream,
                 maxLines = 1
@@ -500,8 +515,8 @@ private fun NextPrayerCard(
                 Text(
                     text = countdown,
                     fontFamily = CairoFontFamily,
-                    fontSize = 20.sp,
-                    lineHeight = 23.sp,
+                    fontSize = (20f / kotlin.math.sqrt(m)).sp,
+                    lineHeight = (23f / kotlin.math.sqrt(m)).sp,
                     softWrap = false,
                     fontWeight = FontWeight.ExtraBold,
                     color = GoldLight,
@@ -512,8 +527,8 @@ private fun NextPrayerCard(
                 Text(
                     text = "--:--:--",
                     fontFamily = CairoFontFamily,
-                    fontSize = 20.sp,
-                    lineHeight = 23.sp,
+                    fontSize = (20f / kotlin.math.sqrt(m)).sp,
+                    lineHeight = (23f / kotlin.math.sqrt(m)).sp,
                     softWrap = false,
                     fontWeight = FontWeight.ExtraBold,
                     color = GoldLight,
@@ -534,7 +549,7 @@ private fun NextPrayerCard(
             painter = painterResource(id = R.drawable.img_home_praying_arch),
             contentDescription = null,
             contentScale = ContentScale.Crop,
-            modifier = Modifier.width(84.dp).fillMaxHeight()
+            modifier = Modifier.width(scaled(84f, m, -0.35f).dp).fillMaxHeight()
         )
     }
 }
@@ -550,10 +565,11 @@ private fun AyahOfDayCard(
     onOpenVerse: () -> Unit
 ) {
     val surah = QuranCatalog.getSurah(dailyVerse.surahNumber)
+    val m = fontScaleFactor()
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(102.dp)
+            .height(scaled(102f, m, 0.65f).dp)
             .clip(RoundedCornerShape(24.dp))
             .border(1.dp, GoldBorder.copy(alpha = 0.55f), RoundedCornerShape(24.dp))
             .clickable(onClick = onOpenVerse)
@@ -584,8 +600,8 @@ private fun AyahOfDayCard(
                     modifier = Modifier
                         .align(Alignment.BottomStart)
                         .padding(start = 12.dp, bottom = 10.dp)
-                        .width(134.dp)
-                        .height(34.dp)
+                        .width(scaled(134f, m, 0.35f).dp)
+                        .height(scaled(34f, m, 0.5f).dp)
                         .clip(RoundedCornerShape(999.dp))
                         .background(Brush.linearGradient(listOf(GoldLight, Gold)))
                         .clickable(onClick = onContinueReading)
@@ -619,7 +635,7 @@ private fun AyahOfDayCard(
                 Column(
                     modifier = Modifier
                         .align(Alignment.TopEnd)
-                        .fillMaxWidth(0.68f)
+                        .fillMaxWidth(if (m > 1.1f) 0.60f else 0.68f)
                         .fillMaxHeight()
                         .padding(end = 14.dp, top = 9.dp, bottom = 8.dp),
                     horizontalAlignment = Alignment.End
@@ -652,12 +668,12 @@ private fun AyahOfDayCard(
                         Text(
                             text = "﴿ ${dailyVerse.arabicSnippet} ﴾",
                             fontFamily = AmiriFontFamily,
-                            fontSize = 14.5.sp,
-                            lineHeight = 19.sp,
+                            fontSize = (14.5f / kotlin.math.sqrt(m)).sp,
+                            lineHeight = (19f / kotlin.math.sqrt(m)).sp,
                             fontWeight = FontWeight.Bold,
                             color = Cream,
                             textAlign = TextAlign.Center,
-                            maxLines = 1,
+                            maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -697,6 +713,7 @@ private fun SectionTiles(
         Tile("الصلاة", "Prayer", "مواقيت وأذان", "Times & adhan", R.drawable.ic_ref_mosque_nav, onOpenPrayerTab),
         Tile("القبلة", "Qibla", "اتجاه القبلة بدقة", "Accurate qibla direction", R.drawable.ic_ref_kaaba, onOpenPrayerTab)
     )
+    val m = fontScaleFactor()
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         tiles.chunked(3).forEach { rowTiles ->
             Row(
@@ -707,7 +724,7 @@ private fun SectionTiles(
                     Box(
                         modifier = Modifier
                             .weight(1f)
-                            .height(76.dp)
+                            .height(scaled(76f, m, 0.55f).dp)
                             .clip(RoundedCornerShape(20.dp))
                             .background(Brush.verticalGradient(listOf(CardGreen2, CardGreen)))
                             .border(1.dp, GoldBorder.copy(alpha = 0.45f), RoundedCornerShape(20.dp))
@@ -786,6 +803,7 @@ private fun TaskAndStatsRow(
         (prayersDone / 5f)) / 3f
     val taskDone = ayahsToday >= 10
 
+    val m = fontScaleFactor()
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -794,7 +812,7 @@ private fun TaskAndStatsRow(
         Column(
             modifier = Modifier
                 .weight(1f)
-                .height(106.dp)
+                .height(scaled(106f, m, 0.65f).dp)
                 .clip(RoundedCornerShape(22.dp))
                 .background(Brush.verticalGradient(listOf(CardGreen2, CardGreen)))
                 .border(1.dp, GoldBorder.copy(alpha = 0.5f), RoundedCornerShape(22.dp))
@@ -862,7 +880,7 @@ private fun TaskAndStatsRow(
         Column(
             modifier = Modifier
                 .weight(1f)
-                .height(106.dp)
+                .height(scaled(106f, m, 0.65f).dp)
                 .clip(RoundedCornerShape(22.dp))
                 .background(Brush.verticalGradient(listOf(CardGreen2, CardGreen)))
                 .border(1.dp, GoldBorder.copy(alpha = 0.5f), RoundedCornerShape(22.dp))
@@ -887,7 +905,10 @@ private fun TaskAndStatsRow(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
                     StatLine(
                         label = if (isArabicUi) "الأذكار المكتملة" else "Adhkar completed",
                         value = "$adhkarDone / 4",
@@ -901,7 +922,7 @@ private fun TaskAndStatsRow(
                         iconTint = GoldLight
                     )
                 }
-                ProgressRing(progress = progress)
+                ProgressRing(progress = progress, sizeDp = scaled(54f, m, -0.45f))
             }
         }
     }
@@ -913,7 +934,8 @@ private fun StatLine(label: String, value: String, icon: ImageVector, iconTint: 
         Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(15.dp))
         Spacer(Modifier.width(4.dp))
         Text(label, fontFamily = CairoFontFamily, fontSize = 10.5.sp, lineHeight = 13.sp,
-            color = Cream.copy(alpha = 0.9f), maxLines = 1)
+            color = Cream.copy(alpha = 0.9f), maxLines = 1,
+            overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
         Spacer(Modifier.width(5.dp))
         Text(value, fontFamily = CairoFontFamily, fontSize = 11.sp, lineHeight = 13.sp,
             fontWeight = FontWeight.Bold, color = GoldLight, maxLines = 1)
@@ -921,9 +943,9 @@ private fun StatLine(label: String, value: String, icon: ImageVector, iconTint: 
 }
 
 @Composable
-private fun ProgressRing(progress: Float) {
+private fun ProgressRing(progress: Float, sizeDp: Float = 54f) {
     val clamped = progress.coerceIn(0f, 1f)
-    Box(modifier = Modifier.size(54.dp), contentAlignment = Alignment.Center) {
+    Box(modifier = Modifier.size(sizeDp.dp), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val stroke = 9.dp.toPx()
             val inset = stroke / 2f

@@ -16,7 +16,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.captureToImage
 import androidx.activity.ComponentActivity
@@ -101,11 +103,15 @@ class DesignScreenshotsTest {
         return bitmap
     }
 
-    private fun capture(name: String, content: @Composable () -> Unit) {
+    private fun capture(name: String, fontScale: Float = 1f, content: @Composable () -> Unit) {
         // Infinite animations (countdown pulse etc.) never reach idle:
         // drive the clock manually and capture a settled frame.
         composeRule.mainClock.autoAdvance = false
         composeRule.setContent {
+            val baseDensity = LocalDensity.current
+            CompositionLocalProvider(
+                LocalDensity provides Density(baseDensity.density, fontScale)
+            ) {
             QuranAppTheme(themeMode = AppThemeMode.DARK, isArabicUi = true) {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                     Box(
@@ -115,6 +121,7 @@ class DesignScreenshotsTest {
                             .testTag("shot_root")
                     ) { content() }
                 }
+            }
             }
         }
         val bitmap = drawRoot()
@@ -262,6 +269,40 @@ class DesignScreenshotsTest {
         composeRule.onNodeWithTag("academy_back").performClick()
         composeRule.onNodeWithTag("academy_dashboard_btn").performScrollTo().performClick()
         shot("10-academy-dashboard")
+    }
+
+    @Test fun homeLargeFont() = capture("15-home-largefont", fontScale = 1.3f) {
+        Column(Modifier.fillMaxSize()) {
+            Box(Modifier.weight(1f)) {
+                HomeDashboardScreen(
+                    settings = settings, strings = strings, isArabicUi = true,
+                    dailyVerse = verse, prayerTimes = prayerTimes,
+                    nextPrayerNameAr = "المغرب", nextPrayerNameEn = "Maghrib",
+                    prayerCountdownFlow = MutableStateFlow("01:27:02"),
+                    adhkarCounts = emptyMap(), hasUpdate = true,
+                    onOpenSettings = {}, onOpenNotifications = {},
+                    onOpenPrayerTab = {}, onOpenSpiritualTab = {},
+                    onOpenStudyTab = {}, onOpenLibraryTab = {},
+                    onOpenSurah = { _, _ -> }
+                )
+            }
+            FloatingQuranNavBar(navSpecs(), MainTab.HOME, onSelect = {})
+        }
+    }
+
+    @Test fun prayerLargeFont() = capture("16-prayer-largefont", fontScale = 1.3f) {
+        PrayerScreen(
+            settings = settings,
+            prayerState = PrayerUiState(
+                prayerTimes = prayerTimes, nextPrayerNameAr = "المغرب",
+                nextPrayerNameEn = "Maghrib", countdownText = "01:26:30",
+                errorMessage = "تعذّر تحديد الموقع. فعّل خدمة الموقع (GPS) أو اختر المدينة يدويًا."
+            ),
+            strings = strings, isArabicUi = true, isRamadan = false,
+            onRequestGpsLocation = {}, onSelectCity = {}, onRefreshTimes = {},
+            onToggleAdhan = {}, onToggleAdhanSound = {}, onAdhanVoiceChange = {},
+            onLogTaraweeh = {}
+        )
     }
 
     @Test fun settings() = capture("14-settings") {

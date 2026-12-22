@@ -298,7 +298,8 @@ class QuranViewModel(application: Application) : AndroidViewModel(application) {
                 val ipLoc = IpLocationDetector.detectLocationByIp()
                 if (ipLoc != null) {
                     val label = if (ipLoc.country.isNotBlank()) "${ipLoc.city}, ${ipLoc.country}" else ipLoc.city
-                    prefs.savePrayerLocation(ipLoc.city, ipLoc.country, ipLoc.latitude, ipLoc.longitude, isGps = false)
+                    // IP location is a display fallback only: never saved,
+                    // so it can never overwrite a chosen city (بغلية→الجزائر).
                     refreshPrayerTimes(ipLoc.latitude, ipLoc.longitude, label, autoDetected = true)
                 }
             }
@@ -807,9 +808,19 @@ class QuranViewModel(application: Application) : AndroidViewModel(application) {
                     prefs.savePrayerLocation(loc.cityName, loc.countryName, loc.latitude, loc.longitude, isGps = true)
                     refreshPrayerTimes(loc.latitude, loc.longitude, label, autoDetected = false)
                 },
-                onFailure = { err ->
+                onFailure = {
+                    // Failed GPS keeps the saved city untouched; message
+                    // follows the app language (فصحى in Arabic UI).
+                    val isAr = settings.value.appLanguage == AppLanguage.ARABIC
                     _prayerState.update {
-                        it.copy(isFetchingGps = false, errorMessage = err.message)
+                        it.copy(
+                            isFetchingGps = false,
+                            errorMessage = if (isAr) {
+                                "تعذّر تحديد الموقع. فعّل خدمة الموقع (GPS) أو اختر المدينة يدويًا."
+                            } else {
+                                "Location unavailable. Enable GPS or choose a city manually."
+                            }
+                        )
                     }
                 }
             )

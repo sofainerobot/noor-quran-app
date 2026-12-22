@@ -177,8 +177,7 @@ fun PrayerScreen(
     ) { permissions ->
         val granted = permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true ||
             permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true
-        if (granted) {
-            locationPrefs.edit().putBoolean("manual_city_chosen", false).apply()
+        if (granted && !locationPrefs.getBoolean("manual_city_chosen", false)) {
             onRequestGpsLocation()
         }
         // Denied: keep the IP/timezone fallback; no forced manual picker.
@@ -205,11 +204,11 @@ fun PrayerScreen(
                 context, Manifest.permission.ACCESS_FINE_LOCATION
             ) == PackageManager.PERMISSION_GRANTED
         when {
-            hasLocation -> {
-                if (!locationPrefs.getBoolean("manual_city_chosen", false)) {
-                    onRequestGpsLocation()
-                }
-            }
+            // A saved city (manual, GPS or chosen) is never overwritten by
+            // auto-GPS on open: GPS runs only from its button. This kept
+            // replacing بغلية with الجزائر when geocoding failed/coarsened.
+            hasLocation -> Unit
+            settings.hasSavedPrayerLocation -> Unit
             !locationPrefs.getBoolean("location_permission_asked", false) -> {
                 locationPrefs.edit()
                     .putBoolean("location_permission_asked", true).apply()
@@ -400,6 +399,55 @@ fun PrayerScreen(
                                 ),
                                 color = Color(0xFFDFB96B)
                             )
+                            Text(
+                                text = if (isArabicUi) "متبقي حتى الأذان" else "until the adhan",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = Color.White.copy(alpha = 0.85f)
+                            )
+                            if (pt != null) {
+                                val chips = listOf(
+                                    Triple("الفجر", "Fajr", pt.fajr),
+                                    Triple("الظهر", "Dhuhr", pt.dhuhr),
+                                    Triple("العصر", "Asr", pt.asr),
+                                    Triple("المغرب", "Maghrib", pt.maghrib),
+                                    Triple("العشاء", "Isha", pt.isha)
+                                )
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    chips.forEach { (ar, en, time) ->
+                                        val isNext = en == prayerState.nextPrayerNameEn
+                                        Column(
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .clip(RoundedCornerShape(14.dp))
+                                                .background(
+                                                    if (isNext) Color(0xFFF3D38A)
+                                                    else Color.White.copy(alpha = 0.10f)
+                                                )
+                                                .padding(vertical = 8.dp, horizontal = 2.dp),
+                                            horizontalAlignment = Alignment.CenterHorizontally
+                                        ) {
+                                            Text(
+                                                text = if (isArabicUi) ar else en,
+                                                style = MaterialTheme.typography.labelMedium,
+                                                fontWeight = FontWeight.Bold,
+                                                color = if (isNext) Color(0xFF3A2A05) else Color.White,
+                                                maxLines = 1
+                                            )
+                                            Text(
+                                                text = time,
+                                                style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
+                                                fontWeight = FontWeight.ExtraBold,
+                                                color = if (isNext) Color(0xFF3A2A05) else Color(0xFFDFB96B),
+                                                maxLines = 1,
+                                                softWrap = false
+                                            )
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
                 }
