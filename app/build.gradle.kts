@@ -171,9 +171,9 @@ tasks.matching { it.name == "assembleDebug" }.configureEach {
 }
 
 // CI verify: print real renders base64 so they can be inspected.
+val verifyProjectDir = project.projectDir
 tasks.matching { it.name == "testDebugUnitTest" }.configureEach {
   doLast {
-    val verifyProjectDir = project.projectDir
     listOf("01-home-nav.png", "03-prayer.png", "04-adhkar.png",
             "07-academy-home.png", "14-settings.png").forEach { name ->
       val f = listOf(verifyProjectDir.resolve("screenshots-out/$name"), verifyProjectDir.parentFile.resolve("screenshots-out/$name")).firstOrNull { it.exists() } ?: verifyProjectDir.resolve("screenshots-out/$name")
