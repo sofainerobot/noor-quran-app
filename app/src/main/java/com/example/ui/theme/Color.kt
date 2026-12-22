@@ -39,8 +39,8 @@ val SepiaMutedInk = Color(0xFF5F6448)
 val SepiaOutline = Color(0xFFB98F3E)
 
 // Dark (reference: deep emerald + gold)
-val JadePrimaryDark = Color(0xFF2FBF8F)
-val OnJadePrimaryDark = Color(0xFF032E23)
+val JadePrimaryDark = Color(0xFFE8C476)
+val OnJadePrimaryDark = Color(0xFF3A2A05)
 val ForestContainerDark = Color(0xFF0A3D27)
 val OnForestContainerDark = Color(0xFFD8F5E6)
 

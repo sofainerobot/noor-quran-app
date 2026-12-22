@@ -85,7 +85,7 @@ fun PremiumButton(
     style: PremiumButtonStyle = PremiumButtonStyle.EMERALD_PRIMARY,
     enabled: Boolean = true,
     isLoading: Boolean = false,
-    contentPadding: PaddingValues = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
+    contentPadding: PaddingValues = PaddingValues(horizontal = 10.dp, vertical = 12.dp)
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
@@ -102,9 +102,9 @@ fun PremiumButton(
     val gradientColors = when (style) {
         PremiumButtonStyle.EMERALD_PRIMARY -> if (enabled) {
             when (accentStyle) {
-                AccentStyle.EMERALD -> listOf(Color(0xFF0E6B53), Color(0xFF148F77))
+                AccentStyle.EMERALD -> listOf(Color(0xFF0E4D30), Color(0xFF0A3D27))
                 AccentStyle.GOLD -> listOf(Color(0xFF8C6419), Color(0xFFC4922B))
-                AccentStyle.TEAL -> listOf(Color(0xFF085E69), Color(0xFF0F8E9B))
+                AccentStyle.TEAL -> listOf(Color(0xFF0E4D30), Color(0xFF0A3D27))
             }
         } else {
             listOf(Color(0xFF28423B), Color(0xFF28423B))
@@ -130,9 +130,9 @@ fun PremiumButton(
 
     val glowColor = when (style) {
         PremiumButtonStyle.EMERALD_PRIMARY -> when (accentStyle) {
-            AccentStyle.EMERALD -> Color(0xFF16A085)
+            AccentStyle.EMERALD -> Color(0xFFC9A44C)
             AccentStyle.GOLD -> Color(0xFFC4922B)
-            AccentStyle.TEAL -> Color(0xFF14B8C4)
+            AccentStyle.TEAL -> Color(0xFFC9A44C)
         }
         PremiumButtonStyle.GOLD_HIGHLIGHT -> Color(0xFFDFB96B)
         PremiumButtonStyle.OUTLINED_GLASS -> MaterialTheme.colorScheme.secondary.copy(alpha = 0.35f)

@@ -10,6 +10,7 @@ import android.os.VibratorManager
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -53,7 +54,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.PrimaryScrollableTabRow
+import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
@@ -219,10 +220,9 @@ NoorScreenHeader(screenTitle, if (isArabicUi) "سكينة يومية بتصمي�
             }
 
             item {
-                PrimaryScrollableTabRow(
+                PrimaryTabRow(
                     selectedTabIndex = selectedSubTab,
                     containerColor = Color.Transparent,
-                    edgePadding = 0.dp,
                     modifier = Modifier.clipToBounds()
                 ) {
                     Tab(
@@ -231,6 +231,7 @@ NoorScreenHeader(screenTitle, if (isArabicUi) "سكينة يومية بتصمي�
                         text = {
                             Text(
                                 text = strings.adhkarTitle,
+                                fontSize = 12.sp,
                                 maxLines = 1,
                                 softWrap = false,
                                 overflow = TextOverflow.Ellipsis
@@ -245,6 +246,7 @@ NoorScreenHeader(screenTitle, if (isArabicUi) "سكينة يومية بتصمي�
                         text = {
                             Text(
                                 text = strings.tasbihTitle,
+                                fontSize = 12.sp,
                                 maxLines = 1,
                                 softWrap = false,
                                 overflow = TextOverflow.Ellipsis
@@ -259,6 +261,7 @@ NoorScreenHeader(screenTitle, if (isArabicUi) "سكينة يومية بتصمي�
                         text = {
                             Text(
                                 text = strings.ruqyahTitle,
+                                fontSize = 12.sp,
                                 maxLines = 1,
                                 softWrap = false,
                                 overflow = TextOverflow.Ellipsis
@@ -273,6 +276,7 @@ NoorScreenHeader(screenTitle, if (isArabicUi) "سكينة يومية بتصمي�
                         text = {
                             Text(
                                 text = strings.names99Title,
+                                fontSize = 12.sp,
                                 maxLines = 1,
                                 softWrap = false,
                                 overflow = TextOverflow.Ellipsis
@@ -287,6 +291,7 @@ NoorScreenHeader(screenTitle, if (isArabicUi) "سكينة يومية بتصمي�
                         text = {
                             Text(
                                 text = strings.prophetsTitle,
+                                fontSize = 12.sp,
                                 maxLines = 1,
                                 softWrap = false,
                                 overflow = TextOverflow.Ellipsis
@@ -341,13 +346,13 @@ NoorScreenHeader(screenTitle, if (isArabicUi) "سكينة يومية بتصمي�
                                         }
                                         Column(
                                             Modifier.weight(1f).clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp, bottomStart = 18.dp, bottomEnd = 18.dp))
-                                                .background(if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f))
+                                                .background(if (selected) NoorPalette.EmeraldBright else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)).border(if (selected) 1.5.dp else 0.dp, NoorPalette.Champagne, RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp, bottomStart = 18.dp, bottomEnd = 18.dp))
                                                 .clickable { selectedAdhkarCategory = cat }
                                                 .padding(16.dp)
                                                 .testTag("adhkar_cat_${cat.name.lowercase()}"),
                                             verticalArrangement = Arrangement.spacedBy(8.dp)
                                         ) {
-                                            Icon(icon, null, tint = if (selected) NoorPalette.Champagne else MaterialTheme.colorScheme.primary, modifier = Modifier.size(28.dp))
+                                            Icon(icon, null, tint = NoorPalette.Champagne, modifier = Modifier.size(28.dp))
                                             Text(if (isArabicUi) cat.titleAr else cat.titleEn, style = MaterialTheme.typography.titleSmall,
                                                 fontWeight = FontWeight.ExtraBold, color = if (selected) Color.White else MaterialTheme.colorScheme.onSurface, maxLines = 2)
                                             LinearProgressIndicator(

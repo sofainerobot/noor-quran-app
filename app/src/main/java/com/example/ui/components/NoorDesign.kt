@@ -104,7 +104,7 @@ fun NoorHero(
 fun NoorEyebrow(text: String, color: Color = NoorPalette.Champagne) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Box(Modifier.size(7.dp).clip(CircleShape).background(color))
-        Text(text.uppercase(), style = MaterialTheme.typography.labelMedium, color = color, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.2.sp)
+        Text(text.uppercase(), style = MaterialTheme.typography.labelMedium, color = color, fontWeight = FontWeight.ExtraBold, letterSpacing = if (text.any { it in '\u0600'..'\u06FF' }) 0.sp else 1.2.sp)
         Box(Modifier.width(28.dp).height(1.dp).background(color.copy(alpha = 0.55f)))
     }
 }
@@ -115,11 +115,11 @@ fun NoorScreenHeader(
     modifier: Modifier = Modifier,
     trailing: (@Composable () -> Unit)? = null
 ) {
-    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier.fillMaxWidth().padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             NoorEyebrow(if (isArabicUi) "نور القرآن" else "NOOR QURAN", MaterialTheme.colorScheme.secondary)
             Spacer(Modifier.height(4.dp))
-            Text(title, style = MaterialTheme.typography.headlineMedium, fontFamily = if (isArabicUi) AmiriFontFamily else MaterialTheme.typography.headlineMedium.fontFamily, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onBackground, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(title, style = MaterialTheme.typography.headlineMedium.copy(fontSize = 27.sp, lineHeight = 36.sp), fontFamily = if (isArabicUi) AmiriFontFamily else MaterialTheme.typography.headlineMedium.fontFamily, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onBackground, maxLines = 2, overflow = TextOverflow.Ellipsis)
             if (!subtitle.isNullOrBlank()) Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         trailing?.invoke()

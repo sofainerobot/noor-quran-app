@@ -394,8 +394,8 @@ fun PrayerScreen(
                                 style = TextStyle(
                                     fontFamily = CairoFontFamily,
                                     fontWeight = FontWeight.ExtraBold,
-                                    fontSize = 56.sp,
-                                    lineHeight = 56.sp,
+                                    fontSize = 44.sp,
+                                    lineHeight = 50.sp,
                                     fontFeatureSettings = "tnum"
                                 ),
                                 color = Color(0xFFDFB96B)

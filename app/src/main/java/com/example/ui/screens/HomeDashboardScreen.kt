@@ -202,9 +202,15 @@ private fun HeroHeader(
         val weekdayAr = listOf("الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت")[
             (cal.get(Calendar.DAY_OF_WEEK) - 1).coerceIn(0, 6)
         ]
-        val hijriAr = prayerTimes?.hijriDateAr?.takeIf { it.isNotBlank() }
+        val hijriRaw = prayerTimes?.hijriDateAr?.takeIf { it.isNotBlank() }
             ?: "${hijri.day} ${HijriCalendarHelper.monthNameAr(hijri.month)} ${hijri.year} هـ"
-        val gregAr = SimpleDateFormat("d MMMM yyyy", Locale("ar")).format(Date()) + " م"
+        // Source string may already start with the weekday: never duplicate it.
+        val hijriAr = listOf("الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت")
+            .fold(hijriRaw) { acc, day -> acc.removePrefix(day).trim() }
+            .map { ch -> if (ch in '٠'..'٩') '0' + (ch - '٠') else ch }.joinToString("")
+        val gregMonths = listOf("يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
+            "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر")
+        val gregAr = "${cal.get(Calendar.DAY_OF_MONTH)} ${gregMonths[cal.get(Calendar.MONTH)]} ${cal.get(Calendar.YEAR)} م"
         val hijriEn = prayerTimes?.hijriDateEn?.takeIf { it.isNotBlank() }
             ?: "${hijri.day} ${HijriCalendarHelper.monthNameEn(hijri.month)} ${hijri.year} AH"
         val gregEn = SimpleDateFormat("d MMMM yyyy", Locale.ENGLISH).format(Date())
@@ -214,7 +220,7 @@ private fun HeroHeader(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(186.dp)
+            .height(224.dp)
             .clip(RoundedCornerShape(bottomStart = 26.dp, bottomEnd = 26.dp))
             .testTag("home_hero")
     ) {
@@ -258,10 +264,10 @@ private fun HeroHeader(
                     testTag = "home_open_settings"
                 )
                 Text(
-                    text = "اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى مُحَمَّدٍ ﷺ",
+                    text = "اللهم صل وسلم على محمد",
                     fontFamily = AmiriFontFamily,
-                    fontSize = 19.sp,
-                    lineHeight = 28.sp,
+                    fontSize = 18.sp,
+                    lineHeight = 26.sp,
                     fontWeight = FontWeight.Bold,
                     color = GoldLight,
                     textAlign = TextAlign.Center,
@@ -300,7 +306,8 @@ private fun HeroHeader(
             Text(
                 text = if (isArabicUi) "مرحباً بك،" else "Welcome,",
                 fontFamily = CairoFontFamily,
-                fontSize = 19.sp,
+                fontSize = 18.sp,
+                lineHeight = 24.sp,
                 fontWeight = FontWeight.Bold,
                 color = Cream,
                 maxLines = 1
@@ -308,7 +315,7 @@ private fun HeroHeader(
             Text(
                 text = if (isArabicUi) "مستخدمنا الكريم" else "our dear user",
                 fontFamily = CairoFontFamily,
-                fontSize = 24.sp,
+                fontSize = 23.sp,
                 lineHeight = 30.sp,
                 fontWeight = FontWeight.ExtraBold,
                 color = Cream,
@@ -401,7 +408,7 @@ private fun NextPrayerCard(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(146.dp)
+            .height(186.dp)
             .clip(RoundedCornerShape(24.dp))
             .background(Brush.linearGradient(listOf(CardGreen2, CardGreen)))
             .border(1.dp, GoldBorder.copy(alpha = 0.55f), RoundedCornerShape(24.dp))
@@ -435,7 +442,7 @@ private fun NextPrayerCard(
                     Text(
                         text = p.time,
                         fontFamily = CairoFontFamily,
-                        fontSize = 13.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         color = if (isNext) Color(0xFF3A2A05) else Cream,
                         maxLines = 1
@@ -444,7 +451,7 @@ private fun NextPrayerCard(
                         Text(
                             text = if (isArabicUi) p.ar else p.en,
                             fontFamily = CairoFontFamily,
-                            fontSize = 13.sp,
+                            fontSize = 12.sp,
                             fontWeight = if (isNext) FontWeight.ExtraBold else FontWeight.SemiBold,
                             color = if (isNext) Color(0xFF3A2A05) else Cream.copy(alpha = 0.92f),
                             maxLines = 1
@@ -482,7 +489,7 @@ private fun NextPrayerCard(
             Text(
                 text = if (isArabicUi) nextPrayerNameAr.ifBlank { "—" } else nextPrayerNameEn.ifBlank { "—" },
                 fontFamily = CairoFontFamily,
-                fontSize = 32.sp,
+                fontSize = 30.sp,
                 lineHeight = 36.sp,
                 fontWeight = FontWeight.ExtraBold,
                 color = Cream,
@@ -493,7 +500,7 @@ private fun NextPrayerCard(
                 Text(
                     text = countdown,
                     fontFamily = CairoFontFamily,
-                    fontSize = 29.sp,
+                    fontSize = 27.sp,
                     lineHeight = 34.sp,
                     softWrap = false,
                     fontWeight = FontWeight.ExtraBold,
@@ -505,7 +512,7 @@ private fun NextPrayerCard(
                 Text(
                     text = "--:--:--",
                     fontFamily = CairoFontFamily,
-                    fontSize = 29.sp,
+                    fontSize = 27.sp,
                     lineHeight = 34.sp,
                     softWrap = false,
                     fontWeight = FontWeight.ExtraBold,
@@ -545,7 +552,7 @@ private fun AyahOfDayCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(126.dp)
+            .height(160.dp)
             .clip(RoundedCornerShape(24.dp))
             .background(Brush.linearGradient(listOf(CardGreen, Color(0xFF052417))))
             .border(1.dp, GoldBorder.copy(alpha = 0.55f), RoundedCornerShape(24.dp))
@@ -583,8 +590,8 @@ private fun AyahOfDayCard(
                     Text(
                         text = "﴿ ${dailyVerse.arabicSnippet} ﴾",
                         fontFamily = AmiriFontFamily,
-                        fontSize = 19.sp,
-                        lineHeight = 32.sp,
+                        fontSize = 18.sp,
+                        lineHeight = 30.sp,
                         fontWeight = FontWeight.Bold,
                         color = Cream,
                         textAlign = TextAlign.Center,
@@ -616,7 +623,7 @@ private fun AyahOfDayCard(
                     painter = painterResource(id = R.drawable.img_home_mushaf),
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxWidth().height(66.dp).clip(RoundedCornerShape(14.dp))
+                    modifier = Modifier.fillMaxWidth().height(60.dp).clip(RoundedCornerShape(14.dp))
                 )
                 Row(
                     modifier = Modifier
@@ -677,7 +684,7 @@ private fun SectionTiles(
                     Column(
                         modifier = Modifier
                             .weight(1f)
-                            .height(88.dp)
+                            .height(110.dp)
                             .clip(RoundedCornerShape(20.dp))
                             .background(Brush.verticalGradient(listOf(CardGreen2, CardGreen)))
                             .border(1.dp, GoldBorder.copy(alpha = 0.45f), RoundedCornerShape(20.dp))
@@ -703,7 +710,8 @@ private fun SectionTiles(
                         Text(
                             text = if (isArabicUi) tile.ar else tile.en,
                             fontFamily = CairoFontFamily,
-                            fontSize = 15.sp,
+                            fontSize = 14.sp,
+                            lineHeight = 19.sp,
                             fontWeight = FontWeight.ExtraBold,
                             color = Cream,
                             maxLines = 1,
@@ -712,7 +720,8 @@ private fun SectionTiles(
                         Text(
                             text = if (isArabicUi) tile.subAr else tile.subEn,
                             fontFamily = CairoFontFamily,
-                            fontSize = 11.sp,
+                            fontSize = 10.sp,
+                            lineHeight = 15.sp,
                             color = Cream.copy(alpha = 0.75f),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -757,7 +766,7 @@ private fun TaskAndStatsRow(
         Column(
             modifier = Modifier
                 .weight(1f)
-                .height(116.dp)
+                .height(138.dp)
                 .clip(RoundedCornerShape(22.dp))
                 .background(Brush.verticalGradient(listOf(CardGreen2, CardGreen)))
                 .border(1.dp, GoldBorder.copy(alpha = 0.5f), RoundedCornerShape(22.dp))
@@ -825,7 +834,7 @@ private fun TaskAndStatsRow(
         Column(
             modifier = Modifier
                 .weight(1f)
-                .height(116.dp)
+                .height(138.dp)
                 .clip(RoundedCornerShape(22.dp))
                 .background(Brush.verticalGradient(listOf(CardGreen2, CardGreen)))
                 .border(1.dp, GoldBorder.copy(alpha = 0.5f), RoundedCornerShape(22.dp))

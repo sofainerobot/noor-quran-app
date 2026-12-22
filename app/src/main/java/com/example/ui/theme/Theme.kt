@@ -78,7 +78,7 @@ private fun buildLightColors(accentStyle: AccentStyle, sepia: Boolean): ColorSch
         )
 
         AccentStyle.TEAL -> lightColorScheme(
-            primary = Color(0xFF0B6D78),
+            primary = Color(0xFF07503A),
             onPrimary = Color.White,
             primaryContainer = Color(0xFFCDEEF1),
             onPrimaryContainer = Color(0xFF042D32),
@@ -147,7 +147,7 @@ private fun buildDarkColors(accentStyle: AccentStyle): ColorScheme = when (accen
     )
 
     AccentStyle.TEAL -> darkColorScheme(
-        primary = Color(0xFF4DD0E1),
+        primary = Color(0xFFE8C476),
         onPrimary = Color(0xFF022A30),
         primaryContainer = Color(0xFF0D3D45),
         onPrimaryContainer = Color(0xFFBDF4FA),
