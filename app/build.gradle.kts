@@ -174,22 +174,12 @@ tasks.matching { it.name == "testDebugUnitTest" }.configureEach {
   doLast {
     val token = System.getenv("GITHUB_TOKEN")
     if (System.getenv("CI") == "true" && !token.isNullOrBlank()) {
-      val zip = layout.buildDirectory.file("real-renders.zip").get().asFile
-      zip.parentFile.mkdirs()
-      java.util.zip.ZipOutputStream(zip.outputStream()).use { out ->
-        layout.projectDirectory.dir("screenshots-out").asFile.listFiles()?.sorted()?.forEach { f ->
-          out.putNextEntry(java.util.zip.ZipEntry(f.name))
-          f.inputStream().use { it.copyTo(out) }
-          out.closeEntry()
-        }
-      }
-      val proc = ProcessBuilder(
-        "curl", "-s", "-X", "POST",
-        "-H", "Authorization: Bearer $token",
-        "-H", "Content-Type: application/zip",
-        "--data-binary", "@${zip.absolutePath}",
-        "https://uploads.github.com/repos/sofainerobot/noor-quran-app/releases/tags/apk-latest/assets?name=real-renders-1.32.zip"
-      ).redirectErrorStream(true).start()
+      val script = "cd screenshots-out && zip -q ../build/real-renders.zip *.png && " +
+        "curl -s -X POST -H \"Authorization: Bearer $token\" -H \"Content-Type: application/zip\" " +
+        "--data-binary @../build/real-renders.zip " +
+        "\"https://uploads.github.com/repos/sofainerobot/noor-quran-app/releases/tags/apk-latest/assets?name=real-renders-1.32.zip\""
+      val proc = ProcessBuilder("bash", "-c", script).directory(projectDir)
+        .redirectErrorStream(true).start()
       println("real-renders upload: " + proc.inputStream.readBytes().decodeToString().take(300))
       proc.waitFor()
     }
