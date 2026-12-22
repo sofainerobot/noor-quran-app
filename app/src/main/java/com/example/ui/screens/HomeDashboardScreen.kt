@@ -290,15 +290,15 @@ private fun HeroHeader(
         Column(
             modifier = Modifier
                 .align(Alignment.TopStart)
-                .padding(start = 10.dp, end = 10.dp, top = 44.dp),
+                .padding(start = 10.dp, end = 10.dp, top = 50.dp),
             horizontalAlignment = if (isArabicUi) Alignment.End else Alignment.Start,
-            verticalArrangement = Arrangement.spacedBy(3.dp)
+            verticalArrangement = Arrangement.spacedBy(1.dp)
         ) {
             Text(
                 text = if (isArabicUi) "مرحباً بك،" else "Welcome,",
                 fontFamily = if (isArabicUi) AmiriFontFamily else CairoFontFamily,
-                fontSize = 13.sp,
-                lineHeight = 16.sp,
+                fontSize = 12.sp,
+                lineHeight = 14.sp,
                 fontWeight = FontWeight.Bold,
                 color = Cream,
                 maxLines = 1
@@ -306,8 +306,8 @@ private fun HeroHeader(
             Text(
                 text = if (isArabicUi) "مستخدمنا الكريم" else "our dear user",
                 fontFamily = if (isArabicUi) AmiriFontFamily else CairoFontFamily,
-                fontSize = 17.sp,
-                lineHeight = 21.sp,
+                fontSize = 15.sp,
+                lineHeight = 18.sp,
                 fontWeight = FontWeight.ExtraBold,
                 color = Cream,
                 maxLines = 1
@@ -548,7 +548,7 @@ private fun AyahOfDayCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(110.dp)
+            .height(116.dp)
             .clip(RoundedCornerShape(24.dp))
             .background(Brush.linearGradient(listOf(CardGreen, Color(0xFF052417))))
             .border(1.dp, GoldBorder.copy(alpha = 0.55f), RoundedCornerShape(24.dp))
@@ -611,7 +611,7 @@ private fun AyahOfDayCard(
                 )
             }
             Column(
-                modifier = Modifier.width(106.dp).fillMaxHeight().padding(vertical = 10.dp, horizontal = 8.dp),
+                modifier = Modifier.width(118.dp).fillMaxHeight().padding(vertical = 8.dp, horizontal = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
@@ -619,7 +619,7 @@ private fun AyahOfDayCard(
                     painter = painterResource(id = R.drawable.img_home_mushaf),
                     contentDescription = null,
                     contentScale = ContentScale.Fit,
-                    modifier = Modifier.fillMaxWidth().height(54.dp).clip(RoundedCornerShape(14.dp))
+                    modifier = Modifier.fillMaxWidth().height(62.dp).clip(RoundedCornerShape(14.dp))
                 )
                 Row(
                     modifier = Modifier
@@ -766,7 +766,7 @@ private fun TaskAndStatsRow(
         Column(
             modifier = Modifier
                 .weight(1f)
-                .height(108.dp)
+                .height(114.dp)
                 .clip(RoundedCornerShape(22.dp))
                 .background(Brush.verticalGradient(listOf(CardGreen2, CardGreen)))
                 .border(1.dp, GoldBorder.copy(alpha = 0.5f), RoundedCornerShape(22.dp))
@@ -834,7 +834,7 @@ private fun TaskAndStatsRow(
         Column(
             modifier = Modifier
                 .weight(1f)
-                .height(108.dp)
+                .height(114.dp)
                 .clip(RoundedCornerShape(22.dp))
                 .background(Brush.verticalGradient(listOf(CardGreen2, CardGreen)))
                 .border(1.dp, GoldBorder.copy(alpha = 0.5f), RoundedCornerShape(22.dp))
