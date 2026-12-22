@@ -25,7 +25,10 @@ data class GpsCoordinateResult(
     val latitude: Double,
     val longitude: Double,
     val cityName: String,
-    val countryName: String
+    val countryName: String,
+    val provider: String = "",
+    val accuracyM: Float = 0f,
+    val ageSec: Long = 0L
 )
 
 object LocationAndCompassHelper {
@@ -39,8 +42,24 @@ object LocationAndCompassHelper {
         nowMs - timeMs in -60_000..MAX_FIX_AGE_MS &&
             (accuracyM <= 0f || accuracyM <= MAX_FIX_ACCURACY_M)
 
+    /** Last-known fallback tier: indoors on Tecno the strict tier rejects
+     *  every cached fix and GPS "never works". City-level prayer times
+     *  tolerate this; diagnostic shows age/accuracy to the user. */
+    fun isFallbackFix(timeMs: Long, accuracyM: Float, nowMs: Long): Boolean =
+        nowMs - timeMs in -60_000..(2 * 60 * 60 * 1000L) &&
+            (accuracyM <= 0f || accuracyM <= 25_000f)
+
+    fun isLocationEnabled(context: Context): Boolean = runCatching {
+        val lm = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
+        lm.isProviderEnabled(LocationManager.GPS_PROVIDER) ||
+            lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER)
+    }.getOrDefault(false)
+
     private fun Location.usable(): Boolean =
         isUsableFix(time, if (hasAccuracy()) accuracy else 0f, System.currentTimeMillis())
+
+    private fun Location.fallbackUsable(): Boolean =
+        isFallbackFix(time, if (hasAccuracy()) accuracy else 0f, System.currentTimeMillis())
 
     @SuppressLint("MissingPermission")
     suspend fun fetchCurrentGpsLocation(context: Context): Result<GpsCoordinateResult> {
@@ -58,7 +77,10 @@ object LocationAndCompassHelper {
                 latitude = loc.latitude,
                 longitude = loc.longitude,
                 cityName = city,
-                countryName = country
+                countryName = country,
+                provider = loc.provider ?: "",
+                accuracyM = if (loc.hasAccuracy()) loc.accuracy else 0f,
+                ageSec = ((System.currentTimeMillis() - loc.time) / 1000L).coerceAtLeast(0L)
             )
         )
     }
@@ -75,7 +97,7 @@ object LocationAndCompassHelper {
                         if (cont.isActive) cont.resume(location)
                     } else {
                         client.lastLocation.addOnSuccessListener { last ->
-                            if (cont.isActive) cont.resume(last?.takeIf { it.usable() })
+                            if (cont.isActive) cont.resume(last?.takeIf { it.fallbackUsable() })
                         }.addOnFailureListener {
                             if (cont.isActive) cont.resume(null)
                         }
@@ -100,7 +122,7 @@ object LocationAndCompassHelper {
             )
             providers.firstNotNullOfOrNull { provider ->
                 runCatching { lm.getLastKnownLocation(provider) }.getOrNull()
-                    ?.takeIf { it.usable() }
+                    ?.takeIf { it.fallbackUsable() }
             }
         }.getOrNull()
     }

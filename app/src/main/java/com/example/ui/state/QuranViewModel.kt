@@ -114,7 +114,8 @@ data class PrayerUiState(
     val qiblaBearingDeg: Double = 136.0,
     val distanceToMakkahKm: Int = 0,
     val isAutoDetectedLocation: Boolean = false,
-    val errorMessage: String? = null
+    val errorMessage: String? = null,
+    val gpsStatus: String? = null
 )
 
 class QuranViewModel(application: Application) : AndroidViewModel(application) {
@@ -804,12 +805,26 @@ class QuranViewModel(application: Application) : AndroidViewModel(application) {
     // --- Prayer Times, GPS, & Adhan ---
     fun fetchPrayerWithGps() {
         viewModelScope.launch {
-            _prayerState.update { it.copy(isFetchingGps = true, errorMessage = null) }
+            val isAr0 = settings.value.appLanguage == AppLanguage.ARABIC
+            _prayerState.update {
+                it.copy(
+                    isFetchingGps = true, errorMessage = null,
+                    gpsStatus = if (isAr0) "جارٍ تحديد الموقع…" else "Locating…"
+                )
+            }
             val gpsRes = LocationAndCompassHelper.fetchCurrentGpsLocation(getApplication())
             gpsRes.fold(
                 onSuccess = { loc ->
                     val label = if (loc.countryName.isNotBlank()) "${loc.cityName}, ${loc.countryName}" else loc.cityName
                     prefs.savePrayerLocation(loc.cityName, loc.countryName, loc.latitude, loc.longitude, isGps = true)
+                    val isAr1 = settings.value.appLanguage == AppLanguage.ARABIC
+                    _prayerState.update {
+                        it.copy(gpsStatus = if (isAr1) {
+                            "تم تحديد الموقع: ${loc.cityName} (الدقة ${loc.accuracyM.toInt()} م، ${loc.provider})"
+                        } else {
+                            "Located: ${loc.cityName} (accuracy ${loc.accuracyM.toInt()} m, ${loc.provider})"
+                        })
+                    }
                     refreshPrayerTimes(loc.latitude, loc.longitude, label, autoDetected = false)
                 },
                 onFailure = {
@@ -819,10 +834,14 @@ class QuranViewModel(application: Application) : AndroidViewModel(application) {
                     _prayerState.update {
                         it.copy(
                             isFetchingGps = false,
-                            errorMessage = if (isAr) {
-                                "تعذّر تحديد الموقع. فعّل خدمة الموقع (GPS) أو اختر المدينة يدويًا."
+                            gpsStatus = null,
+                            errorMessage = if (!LocationAndCompassHelper.isLocationEnabled(getApplication())) {
+                                if (isAr) "خدمة الموقع مغلقة. فعّلها من الإعدادات ثم أعد المحاولة."
+                                else "Location services are off. Enable them in Settings and retry."
+                            } else if (isAr) {
+                                "تعذّر تحديد الموقع. اقترب من نافذة أو اختر المدينة يدويًا."
                             } else {
-                                "Location unavailable. Enable GPS or choose a city manually."
+                                "Location unavailable. Move near a window or choose a city manually."
                             }
                         )
                     }

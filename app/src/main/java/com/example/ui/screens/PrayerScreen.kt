@@ -321,13 +321,41 @@ fun PrayerScreen(
                     }
                 }
 
-                prayerState.errorMessage?.let { err ->
+                prayerState.gpsStatus?.let { status ->
                     item {
                         Text(
-                            text = err,
-                            color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.bodySmall
+                            text = status,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.testTag("prayer_gps_status")
                         )
+                    }
+                }
+
+                prayerState.errorMessage?.let { err ->
+                    item {
+                        Column {
+                            Text(
+                                text = err,
+                                color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                            PremiumButton(
+                                text = if (isArabicUi) "فتح إعدادات الموقع" else "Open location settings",
+                                icon = Icons.Filled.MyLocation,
+                                style = PremiumButtonStyle.OUTLINED_GLASS,
+                                onClick = {
+                                    runCatching {
+                                        context.startActivity(
+                                            android.content.Intent(
+                                                android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS
+                                            )
+                                        )
+                                    }
+                                },
+                                modifier = Modifier.testTag("prayer_open_location_settings")
+                            )
+                        }
                     }
                 }
 
