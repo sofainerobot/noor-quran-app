@@ -23,7 +23,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.BarChart
@@ -32,6 +31,7 @@ import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.LibraryBooks
 import androidx.compose.material.icons.filled.Mosque
 import androidx.compose.material.icons.filled.NightsStay
@@ -257,7 +257,7 @@ private fun HeroHeader(
                 Text(
                     text = "اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى مُحَمَّدٍ",
                     fontFamily = AmiriFontFamily,
-                    fontSize = 16.sp,
+                    fontSize = 17.sp,
                     lineHeight = 24.sp,
                     fontWeight = FontWeight.Bold,
                     color = GoldLight,
@@ -276,8 +276,8 @@ private fun HeroHeader(
                         Box(
                             Modifier
                                 .align(Alignment.TopEnd)
-                                .padding(top = 2.dp, end = 2.dp)
-                                .size(11.dp)
+                                .padding(top = 1.dp, end = 1.dp)
+                                .size(10.dp)
                                 .clip(CircleShape)
                                 .background(Color(0xFFE53935))
                                 .border(1.5.dp, DeepBg, CircleShape)
@@ -290,15 +290,15 @@ private fun HeroHeader(
         Column(
             modifier = Modifier
                 .align(Alignment.TopStart)
-                .padding(start = 10.dp, end = 10.dp, top = 50.dp),
+                .padding(start = 12.dp, end = 12.dp, top = 44.dp),
             horizontalAlignment = if (isArabicUi) Alignment.End else Alignment.Start,
             verticalArrangement = Arrangement.spacedBy(1.dp)
         ) {
             Text(
                 text = if (isArabicUi) "مرحباً بك،" else "Welcome,",
                 fontFamily = if (isArabicUi) AmiriFontFamily else CairoFontFamily,
-                fontSize = 12.sp,
-                lineHeight = 14.sp,
+                fontSize = 15.sp,
+                lineHeight = 18.sp,
                 fontWeight = FontWeight.Bold,
                 color = Cream,
                 maxLines = 1
@@ -306,14 +306,14 @@ private fun HeroHeader(
             Text(
                 text = if (isArabicUi) "مستخدمنا الكريم" else "our dear user",
                 fontFamily = if (isArabicUi) AmiriFontFamily else CairoFontFamily,
-                fontSize = 15.sp,
-                lineHeight = 18.sp,
+                fontSize = 19.sp,
+                lineHeight = 23.sp,
                 fontWeight = FontWeight.ExtraBold,
                 color = Cream,
                 maxLines = 1
             )
             Box(
-                Modifier.width(92.dp).height(2.dp).clip(RoundedCornerShape(999.dp))
+                Modifier.width(124.dp).height(2.dp).clip(RoundedCornerShape(999.dp))
                     .background(Brush.horizontalGradient(listOf(Color.Transparent, GoldLight, Color.Transparent)))
             )
             DateLine(
@@ -365,10 +365,10 @@ private fun CircleIconButton(
 ) {
     Box(
         modifier = Modifier
-            .size(42.dp)
+            .size(48.dp)
             .clip(CircleShape)
-            .background(Color(0xFF0A3D27).copy(alpha = 0.85f))
-            .border(1.dp, GoldBorder.copy(alpha = 0.65f), CircleShape)
+            .background(Color(0xFF06281A).copy(alpha = 0.88f))
+            .border(1.2.dp, GoldBorder.copy(alpha = 0.8f), CircleShape)
             .clickable(onClick = onClick)
             .testTag(testTag),
         contentAlignment = Alignment.Center
@@ -377,7 +377,7 @@ private fun CircleIconButton(
             painter = painterResource(id = iconRes),
             contentDescription = description,
             contentScale = ContentScale.Fit,
-            modifier = Modifier.size(25.dp)
+            modifier = Modifier.size(29.dp)
         )
     }
 }
@@ -411,7 +411,7 @@ private fun NextPrayerCard(
     ) {
         // Prayers column (right in RTL, as the reference)
         Column(
-            modifier = Modifier.width(104.dp).fillMaxHeight().padding(vertical = 5.dp, horizontal = 8.dp),
+            modifier = Modifier.width(112.dp).fillMaxHeight().padding(vertical = 5.dp, horizontal = 8.dp),
             verticalArrangement = Arrangement.SpaceEvenly
         ) {
             if (prayers.isEmpty()) {
@@ -429,36 +429,35 @@ private fun NextPrayerCard(
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(999.dp))
                         .background(if (isNext) Brush.linearGradient(listOf(GoldLight, Gold)) else Brush.linearGradient(listOf(Color.Transparent, Color.Transparent)))
-                        .padding(horizontal = 8.dp, vertical = 2.5.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
+                        .padding(horizontal = 9.dp, vertical = 3.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
+                    // Reference order (RTL): gold icon at right edge, name, time at left.
+                    Icon(
+                        p.icon, contentDescription = null,
+                        tint = if (isNext) Color(0xFF3A2A05) else GoldLight,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = if (isArabicUi) p.ar else p.en,
+                        fontFamily = CairoFontFamily,
+                        fontSize = 12.sp,
+                        lineHeight = 15.sp,
+                        fontWeight = if (isNext) FontWeight.ExtraBold else FontWeight.SemiBold,
+                        color = if (isNext) Color(0xFF3A2A05) else Cream.copy(alpha = 0.95f),
+                        maxLines = 1
+                    )
+                    Spacer(Modifier.weight(1f))
                     Text(
                         text = p.time,
                         fontFamily = CairoFontFamily,
-                        fontSize = 11.sp,
-                        lineHeight = 14.sp,
+                        fontSize = 12.sp,
+                        lineHeight = 15.sp,
                         fontWeight = FontWeight.Bold,
                         color = if (isNext) Color(0xFF3A2A05) else Cream,
                         maxLines = 1
                     )
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            text = if (isArabicUi) p.ar else p.en,
-                            fontFamily = CairoFontFamily,
-                            fontSize = 11.sp,
-                            lineHeight = 14.sp,
-                            fontWeight = if (isNext) FontWeight.ExtraBold else FontWeight.SemiBold,
-                            color = if (isNext) Color(0xFF3A2A05) else Cream.copy(alpha = 0.92f),
-                            maxLines = 1
-                        )
-                        Spacer(Modifier.width(5.dp))
-                        Icon(
-                            p.icon, contentDescription = null,
-                            tint = if (isNext) Color(0xFF3A2A05) else Gold,
-                            modifier = Modifier.size(14.dp)
-                        )
-                    }
                 }
             }
         }
@@ -485,8 +484,8 @@ private fun NextPrayerCard(
             Text(
                 text = if (isArabicUi) nextPrayerNameAr.ifBlank { "—" } else nextPrayerNameEn.ifBlank { "—" },
                 fontFamily = CairoFontFamily,
-                fontSize = 22.sp,
-                lineHeight = 26.sp,
+                fontSize = 24.sp,
+                lineHeight = 28.sp,
                 fontWeight = FontWeight.ExtraBold,
                 color = Cream,
                 maxLines = 1
@@ -496,8 +495,8 @@ private fun NextPrayerCard(
                 Text(
                     text = countdown,
                     fontFamily = CairoFontFamily,
-                    fontSize = 21.sp,
-                    lineHeight = 25.sp,
+                    fontSize = 24.sp,
+                    lineHeight = 28.sp,
                     softWrap = false,
                     fontWeight = FontWeight.ExtraBold,
                     color = GoldLight,
@@ -508,8 +507,8 @@ private fun NextPrayerCard(
                 Text(
                     text = "--:--:--",
                     fontFamily = CairoFontFamily,
-                    fontSize = 21.sp,
-                    lineHeight = 25.sp,
+                    fontSize = 24.sp,
+                    lineHeight = 28.sp,
                     softWrap = false,
                     fontWeight = FontWeight.ExtraBold,
                     color = GoldLight,
@@ -548,86 +547,43 @@ private fun AyahOfDayCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(112.dp)
+            .height(118.dp)
             .clip(RoundedCornerShape(24.dp))
-            .background(Brush.linearGradient(listOf(CardGreen, Color(0xFF052417))))
             .border(1.dp, GoldBorder.copy(alpha = 0.55f), RoundedCornerShape(24.dp))
             .clickable(onClick = onOpenVerse)
             .testTag("home_ayah_of_day")
     ) {
-        Row(Modifier.fillMaxSize()) {
-            Column(
-                modifier = Modifier.weight(1f).fillMaxHeight().padding(horizontal = 14.dp, vertical = 8.dp),
-                horizontalAlignment = if (isArabicUi) Alignment.End else Alignment.Start
-            ) {
+        // Full-bleed scenic background (mushaf, light rays, pattern) as the
+        // reference; darkened toward the text side, never plain green.
+        Image(
+            painter = painterResource(id = R.drawable.img_ayah_card_bg),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
+        )
+        Box(
+            Modifier.fillMaxSize().background(
+                Brush.horizontalGradient(
+                    0f to Color.Transparent,
+                    0.38f to Color(0xFF052417).copy(alpha = 0.25f),
+                    0.62f to Color(0xFF052417).copy(alpha = 0.88f),
+                    1f to Color(0xFF052417).copy(alpha = 0.96f)
+                )
+            )
+        )
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            Box(Modifier.fillMaxSize()) {
+                // Compact gold pill under the mushaf, bottom-left, as reference.
                 Row(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(999.dp))
-                        .border(1.dp, GoldBorder.copy(alpha = 0.7f), RoundedCornerShape(999.dp))
-                        .padding(horizontal = 14.dp, vertical = 5.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        Icons.AutoMirrored.Filled.MenuBook, contentDescription = null,
-                        tint = GoldLight, modifier = Modifier.size(17.dp)
-                    )
-                    Spacer(Modifier.width(6.dp))
-                    Text(
-                        text = if (isArabicUi) "آية اليوم" else "Ayah of the day",
-                        fontFamily = CairoFontFamily,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = GoldLight,
-                        maxLines = 1
-                    )
-                }
-                Spacer(Modifier.height(4.dp))
-                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                    Text(
-                        text = "﴿ ${dailyVerse.arabicSnippet} ﴾",
-                        fontFamily = AmiriFontFamily,
-                        fontSize = 14.sp,
-                        lineHeight = 20.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Cream,
-                        textAlign = TextAlign.Center,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-                Text(
-                    text = if (isArabicUi) {
-                        "سورة ${surah.nameArabic} - الآية ${dailyVerse.ayahNumber}"
-                    } else {
-                        "${surah.nameEnglish} - Ayah ${dailyVerse.ayahNumber}"
-                    },
-                    fontFamily = CairoFontFamily,
-                    fontSize = 13.sp,
-                    color = Cream.copy(alpha = 0.85f),
-                    textAlign = TextAlign.Center,
-                    maxLines = 1,
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
-            Column(
-                modifier = Modifier.width(118.dp).fillMaxHeight().padding(vertical = 8.dp, horizontal = 8.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.SpaceBetween
-            ) {
-                Image(
-                    painter = painterResource(id = R.drawable.img_home_mushaf),
-                    contentDescription = null,
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier.fillMaxWidth().height(58.dp).clip(RoundedCornerShape(14.dp))
-                )
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
+                        .align(Alignment.BottomStart)
+                        .padding(start = 12.dp, bottom = 10.dp)
+                        .width(134.dp)
+                        .height(34.dp)
                         .clip(RoundedCornerShape(999.dp))
                         .background(Brush.linearGradient(listOf(GoldLight, Gold)))
                         .clickable(onClick = onContinueReading)
-                        .padding(horizontal = 10.dp, vertical = 9.dp)
+                        .padding(horizontal = 10.dp)
                         .testTag("home_continue_reading"),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center
@@ -640,13 +596,78 @@ private fun AyahOfDayCard(
                         color = Color(0xFF3A2A05),
                         maxLines = 1
                     )
-                    Spacer(Modifier.width(4.dp))
-                    Icon(
-                        if (isArabicUi) Icons.AutoMirrored.Filled.KeyboardArrowLeft
-                        else Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                        contentDescription = null,
-                        tint = Color(0xFF3A2A05),
-                        modifier = Modifier.size(18.dp)
+                    Spacer(Modifier.width(5.dp))
+                    Box(
+                        Modifier.size(19.dp).clip(CircleShape)
+                            .border(1.4.dp, Color(0xFF3A2A05), CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            Icons.Filled.KeyboardArrowRight,
+                            contentDescription = null,
+                            tint = Color(0xFF3A2A05),
+                            modifier = Modifier.size(14.dp)
+                        )
+                    }
+                }
+                Column(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .fillMaxWidth(0.68f)
+                        .fillMaxHeight()
+                        .padding(end = 14.dp, top = 9.dp, bottom = 8.dp),
+                    horizontalAlignment = Alignment.End
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(Color(0xFF052417).copy(alpha = 0.55f))
+                            .border(1.dp, GoldBorder.copy(alpha = 0.75f), RoundedCornerShape(999.dp))
+                            .padding(horizontal = 16.dp, vertical = 5.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = if (isArabicUi) "آية اليوم" else "Ayah of the day",
+                            fontFamily = CairoFontFamily,
+                            fontSize = 14.5.sp,
+                            lineHeight = 18.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = GoldLight,
+                            maxLines = 1
+                        )
+                        Spacer(Modifier.width(7.dp))
+                        Icon(
+                            Icons.AutoMirrored.Filled.MenuBook, contentDescription = null,
+                            tint = GoldLight, modifier = Modifier.size(18.dp)
+                        )
+                    }
+                    Spacer(Modifier.height(7.dp))
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                        Text(
+                            text = "﴿ ${dailyVerse.arabicSnippet} ﴾",
+                            fontFamily = AmiriFontFamily,
+                            fontSize = 16.sp,
+                            lineHeight = 23.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Cream,
+                            textAlign = TextAlign.Center,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                    Text(
+                        text = if (isArabicUi) {
+                            "سورة ${surah.nameArabic} - الآية ${dailyVerse.ayahNumber}"
+                        } else {
+                            "${surah.nameEnglish} - Ayah ${dailyVerse.ayahNumber}"
+                        },
+                        fontFamily = CairoFontFamily,
+                        fontSize = 12.5.sp,
+                        color = Cream.copy(alpha = 0.88f),
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                        modifier = Modifier.fillMaxWidth()
                     )
                 }
             }
@@ -680,19 +701,20 @@ private fun SectionTiles(
                     Box(
                         modifier = Modifier
                             .weight(1f)
-                            .height(72.dp)
+                            .height(78.dp)
                             .clip(RoundedCornerShape(20.dp))
                             .background(Brush.verticalGradient(listOf(CardGreen2, CardGreen)))
                             .border(1.dp, GoldBorder.copy(alpha = 0.45f), RoundedCornerShape(20.dp))
                             .clickable(onClick = tile.onClick)
-                            .padding(horizontal = 6.dp, vertical = 3.dp)
+                            .padding(horizontal = 6.dp, vertical = 5.dp)
                             .testTag("home_tile_${tile.en}")
                     ) {
+                        // Reference: ">" on the physical left edge of each tile.
                         Icon(
-                            Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            Icons.Filled.KeyboardArrowRight,
                             contentDescription = null,
-                            tint = Cream.copy(alpha = 0.75f),
-                            modifier = Modifier.align(Alignment.CenterStart).size(15.dp)
+                            tint = Cream.copy(alpha = 0.8f),
+                            modifier = Modifier.align(Alignment.CenterEnd).size(16.dp)
                         )
                         Column(
                             modifier = Modifier.fillMaxSize(),
@@ -703,14 +725,14 @@ private fun SectionTiles(
                             painter = painterResource(id = tile.iconRes),
                             contentDescription = null,
                             contentScale = ContentScale.Fit,
-                            modifier = Modifier.size(width = 34.dp, height = 26.dp)
+                            modifier = Modifier.size(38.dp)
                         )
-                        Spacer(Modifier.height(3.dp))
+                        Spacer(Modifier.height(2.dp))
                         Text(
                             text = if (isArabicUi) tile.ar else tile.en,
                             fontFamily = CairoFontFamily,
-                            fontSize = 12.5.sp,
-                            lineHeight = 16.sp,
+                            fontSize = 13.sp,
+                            lineHeight = 17.sp,
                             fontWeight = FontWeight.ExtraBold,
                             color = Cream,
                             maxLines = 1,
@@ -719,8 +741,8 @@ private fun SectionTiles(
                         Text(
                             text = if (isArabicUi) tile.subAr else tile.subEn,
                             fontFamily = CairoFontFamily,
-                            fontSize = 9.sp,
-                            lineHeight = 12.sp,
+                            fontSize = 10.sp,
+                            lineHeight = 14.sp,
                             color = Cream.copy(alpha = 0.75f),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -863,12 +885,14 @@ private fun TaskAndStatsRow(
                     StatLine(
                         label = if (isArabicUi) "الأذكار المكتملة" else "Adhkar completed",
                         value = "$adhkarDone / 4",
-                        done = adhkarDone >= 4
+                        icon = Icons.Filled.CheckCircle,
+                        iconTint = Color(0xFF35D07F)
                     )
                     StatLine(
                         label = if (isArabicUi) "آيات المقروءة" else "Ayahs read",
                         value = "$ayahsToday / $ayahGoal",
-                        done = ayahsToday >= ayahGoal
+                        icon = Icons.AutoMirrored.Filled.MenuBook,
+                        iconTint = GoldLight
                     )
                 }
                 ProgressRing(progress = progress)
@@ -878,34 +902,29 @@ private fun TaskAndStatsRow(
 }
 
 @Composable
-private fun StatLine(label: String, value: String, done: Boolean) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
+private fun StatLine(label: String, value: String, icon: ImageVector, iconTint: Color) {
+    Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            if (done) {
-                Icon(
-                    Icons.Filled.CheckCircle, contentDescription = null,
-                    tint = Color(0xFF35D07F), modifier = Modifier.size(15.dp)
-                )
-                Spacer(Modifier.width(4.dp))
-            }
+            Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(15.dp))
+            Spacer(Modifier.width(4.dp))
             Text(
                 text = label,
                 fontFamily = CairoFontFamily,
-                fontSize = 10.5.sp,
-                lineHeight = 13.sp,
-                color = Cream.copy(alpha = 0.88f),
+                fontSize = 11.sp,
+                lineHeight = 14.sp,
+                color = Cream.copy(alpha = 0.9f),
                 maxLines = 1
             )
         }
-        Spacer(Modifier.width(6.dp))
         Text(
             text = value,
             fontFamily = CairoFontFamily,
-            fontSize = 11.sp,
-            lineHeight = 13.sp,
+            fontSize = 11.5.sp,
+            lineHeight = 14.sp,
             fontWeight = FontWeight.Bold,
-            color = GoldLight,
-            maxLines = 1
+            color = Cream,
+            maxLines = 1,
+            modifier = Modifier.padding(start = 19.dp)
         )
     }
 }
@@ -913,7 +932,7 @@ private fun StatLine(label: String, value: String, done: Boolean) {
 @Composable
 private fun ProgressRing(progress: Float) {
     val clamped = progress.coerceIn(0f, 1f)
-    Box(modifier = Modifier.size(44.dp), contentAlignment = Alignment.Center) {
+    Box(modifier = Modifier.size(54.dp), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val stroke = 9.dp.toPx()
             val inset = stroke / 2f
@@ -934,7 +953,7 @@ private fun ProgressRing(progress: Float) {
         Text(
             text = "${(clamped * 100).toInt()}%",
             fontFamily = CairoFontFamily,
-            fontSize = 17.sp,
+            fontSize = 15.sp,
             fontWeight = FontWeight.ExtraBold,
             color = Cream,
             maxLines = 1
