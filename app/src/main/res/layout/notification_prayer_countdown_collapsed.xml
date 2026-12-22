@@ -86,8 +86,8 @@
 
         <Chronometer
             android:id="@+id/prayer_countdown_elapsed"
-            android:layout_width="94dp"
-            android:minWidth="94dp"
+            android:layout_width="110dp"
+            android:minWidth="110dp"
             android:layout_height="20dp"
             android:layout_marginStart="10dp"
             android:fontFamily="monospace"
@@ -96,8 +96,8 @@
             android:includeFontPadding="true"
             android:lineHeight="20dp"
             android:maxLines="1"
-            android:paddingStart="9dp"
-            android:paddingEnd="9dp"
+            android:paddingStart="6dp"
+            android:paddingEnd="6dp"
             android:textColor="#F3D38A"
             android:textSize="12sp"
             android:textStyle="bold" />

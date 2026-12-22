@@ -351,35 +351,40 @@ fun QuranAppRoot(
                             label = strings.homeTab,
                             activeIcon = Icons.Filled.Home,
                             inactiveIcon = Icons.Outlined.Home,
-                            testTag = "nav_home"
+                            testTag = "nav_home",
+                            iconRes = R.drawable.ic_ref_home
                         ),
                         NavTabSpec(
                             tab = MainTab.MUSHAF,
                             label = strings.mushafTab,
                             activeIcon = Icons.AutoMirrored.Filled.MenuBook,
                             inactiveIcon = Icons.AutoMirrored.Outlined.MenuBook,
-                            testTag = "nav_mushaf"
+                            testTag = "nav_mushaf",
+                            iconRes = R.drawable.ic_ref_book
                         ),
                         NavTabSpec(
                             tab = MainTab.PRAYER,
                             label = strings.prayerTab,
                             activeIcon = Icons.Filled.Mosque,
                             inactiveIcon = Icons.Outlined.Mosque,
-                            testTag = "nav_prayer"
+                            testTag = "nav_prayer",
+                            iconRes = R.drawable.ic_ref_mosque_nav
                         ),
                         NavTabSpec(
                             tab = MainTab.SPIRITUAL,
                             label = strings.spiritualTab,
                             activeIcon = Icons.Filled.Spa,
                             inactiveIcon = Icons.Outlined.Spa,
-                            testTag = "nav_spiritual"
+                            testTag = "nav_spiritual",
+                            iconRes = R.drawable.ic_ref_tasbih_nav
                         ),
                         NavTabSpec(
                             tab = MainTab.STUDY,
                             label = strings.studyTab,
                             activeIcon = Icons.Filled.School,
                             inactiveIcon = Icons.Outlined.School,
-                            testTag = "nav_study"
+                            testTag = "nav_study",
+                            iconRes = R.drawable.ic_ref_cap_nav
                         )
                     ) }
 
