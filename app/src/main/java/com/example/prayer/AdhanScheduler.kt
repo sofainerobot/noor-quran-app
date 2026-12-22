@@ -188,17 +188,7 @@ object AdhanScheduler {
         // watchdog: if the user/OEM dismissed the ongoing notification,
         // the refresh re-posts it so it returns within 5 minutes.
         val at = minOf(targetEpochMs + 1_500L, System.currentTimeMillis() + 2 * 60 * 1000L)
-        val canExact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
-            alarmManager.canScheduleExactAlarms()
-        runCatching {
-            if (canExact) {
-                alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
-            } else {
-                alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
-            }
-        }.onFailure {
-            runCatching { alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending) }
-        }
+        armRollover(context, alarmManager, pending, at)
     }
 
     /** Backup restore 30s after a dismissal (immediate re-post is primary). */
@@ -213,13 +203,44 @@ object AdhanScheduler {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val at = System.currentTimeMillis() + 30 * 1000L
-        val canExact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
-            alarmManager.canScheduleExactAlarms()
+        armRollover(context, alarmManager, pending, at)
+    }
+
+    /**
+     * Rollover via setAlarmClock: exact alarms were deferred/killed by
+     * OEM battery savers, leaving the countdown stale on Fajr until
+     * the app was opened. AlarmClock is never deferred.
+     */
+    private fun armRollover(
+        context: Context,
+        alarmManager: AlarmManager,
+        pending: PendingIntent,
+        at: Long
+    ) {
+        val showPending = PendingIntent.getActivity(
+            context,
+            209,
+            Intent(context, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            },
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
         runCatching {
-            if (canExact) alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
-            else alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
+            alarmManager.setAlarmClock(AlarmManager.AlarmClockInfo(at, showPending), pending)
         }.onFailure {
-            runCatching { alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending) }
+            val canExact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+                alarmManager.canScheduleExactAlarms()
+            runCatching {
+                if (canExact) {
+                    alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
+                } else {
+                    alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
+                }
+            }.onFailure {
+                runCatching {
+                    alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
+                }
+            }
         }
     }
 

@@ -233,6 +233,31 @@ object PrayerAlarmStore {
             }
             .minByOrNull { it.second }
 
+    /**
+     * Pure next-prayer choice (unit-tested): first slot still ahead
+     * today, else tomorrow's earliest slot at tomorrow's calculated
+     * time. [tomorrowHhmm] maps slot id to tomorrow's HH:mm.
+     */
+    fun nextSlotPure(
+        slots: List<Slot>,
+        nowMs: Long,
+        tomorrowHhmm: Map<Int, String> = emptyMap()
+    ): Pair<Slot, Long>? {
+        val today = Calendar.getInstance().apply { timeInMillis = nowMs }
+        val tomorrow = (today.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, 1) }
+        return slots.mapNotNull { slot ->
+            val todayAt = epochOnDay(today, slot.hhmm)
+            when {
+                todayAt != null && todayAt > nowMs -> slot to todayAt
+                tomorrowHhmm[slot.id] != null -> {
+                    val hhmm = tomorrowHhmm.getValue(slot.id)
+                    epochOnDay(tomorrow, hhmm)?.let { slot.copy(hhmm = hhmm) to it }
+                }
+                else -> nextOccurrenceMs(slot.hhmm, nowMs)?.let { slot to it }
+            }
+        }.minByOrNull { it.second }
+    }
+
     /** Rebuild everything from stored state: adhan alarms + countdown. */
     fun restoreAll(context: Context) {
         recomputeIfStale(context)
@@ -251,6 +276,9 @@ object PrayerAlarmStore {
     /** Re-post the countdown for the next prayer and arm its rollover alarm. */
     fun refreshCountdown(context: Context) {
         if (!countdownEnabled(context)) return
+        // New day without opening the app: recompute today's times
+        // offline before choosing the next prayer.
+        recomputeIfStale(context)
         val (slot, at) = nextSlot(context) ?: return
         PrayerCountdownNotification.show(context, slot.ar, slot.en, at, isArabicUi(context), slot.hhmm)
     }

@@ -115,7 +115,14 @@ class AdhanPlaybackService : Service() {
         val prefs = getSharedPreferences("adhan_prefs", Context.MODE_PRIVATE)
         val voice = AdhanVoices.byId(prefs.getString("adhan_voice_id", null))
         val local = AdhanAudioStore.localFile(this, voice)
-        val source = if (AdhanAudioStore.isDownloaded(this, voice)) local.absolutePath else voice.url
+        if (!AdhanAudioStore.isDownloaded(this, voice)) {
+            // No internet dependency at prayer time: the bundled full
+            // adhan plays offline, phone/app closed. Streaming the
+            // selected voice here died on weak/no connection.
+            playFallbackTone()
+            return
+        }
+        val source = local.absolutePath
 
         val mp = MediaPlayer()
         player = mp

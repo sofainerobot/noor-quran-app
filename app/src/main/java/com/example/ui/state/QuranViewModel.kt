@@ -942,18 +942,32 @@ class QuranViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun setCountdownNotificationEnabled(enabled: Boolean) {
+        // Persist to adhan_prefs NOW: receivers read only that store.
+        // Without this, refreshCountdown() in the receiver saw the old
+        // (disabled) value and the notification stayed stale on Fajr
+        // until the app was opened again.
+        com.example.prayer.PrayerAlarmStore.saveToggles(
+            getApplication(), null, enabled,
+            settings.value.appLanguage == AppLanguage.ARABIC
+        )
         viewModelScope.launch {
             prefs.setCountdownNotificationEnabled(enabled)
             lastCountdownNotifKey = ""
             if (enabled) {
                 updateNextPrayerCountdown()
+                com.example.prayer.PrayerAlarmStore.refreshCountdown(getApplication())
             } else {
                 com.example.prayer.PrayerCountdownNotification.cancel(getApplication())
+                com.example.prayer.AdhanScheduler.cancelCountdownRefresh(getApplication())
             }
         }
     }
 
     fun setAdhanNotificationsEnabled(enabled: Boolean) {
+        com.example.prayer.PrayerAlarmStore.saveToggles(
+            getApplication(), enabled, null,
+            settings.value.appLanguage == AppLanguage.ARABIC
+        )
         viewModelScope.launch {
             prefs.setAdhanNotificationsEnabled(enabled)
             if (enabled) {

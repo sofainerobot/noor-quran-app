@@ -30,6 +30,7 @@ class AdhanReceiver : BroadcastReceiver() {
             PrayerAlarmStore.refreshCountdown(context)
             return
         }
+        if (!PrayerAlarmStore.adhanEnabled(context)) return
         val prayerNameAr = intent.getStringExtra(EXTRA_PRAYER_AR) ?: "الصلاة"
         val prayerNameEn = intent.getStringExtra(EXTRA_PRAYER_EN) ?: "Prayer"
         val prayerTime = intent.getStringExtra(EXTRA_PRAYER_TIME) ?: ""
