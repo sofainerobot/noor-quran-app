@@ -17,7 +17,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import org.xmlpull.v1.XmlPullParser
 
 /**
  * سفيان 2026-12-22: turned the lanterns OFF in admin and they still
@@ -76,28 +75,19 @@ class LanternToggleTest {
             R.layout.notification_prayer_countdown,
             R.layout.notification_prayer_countdown_collapsed
         )) {
-            val parser = context.resources.getLayout(layout)
-            var gravity: String? = null
-            var event = parser.eventType
-            while (event != XmlPullParser.END_DOCUMENT) {
-                if (event == XmlPullParser.START_TAG && parser.name == "ImageView") {
-                    for (i in 0 until parser.attributeCount) {
-                        if (parser.getAttributeName(i) == "layout_gravity") {
-                            gravity = parser.getAttributeValue(i)
-                        }
-                    }
-                }
-                event = parser.next()
-            }
-            assertNotNull("lantern gravity missing in $layout", gravity)
-            // 0x05 = Gravity.RIGHT (physical), 0x30 = TOP. Compiled
-            // layouts store gravity as an int; accept the raw form too.
-            val gravityInt = gravity!!.removePrefix("0x")
-                .toIntOrNull(if (gravity.startsWith("0x")) 16 else 10)
-            assertTrue(
-                "lantern must hang on the right side, gravity=$gravity",
-                gravity.contains("right") ||
-                    gravityInt?.let { it and 0x07 == 0x05 } == true
+            val root = android.widget.RemoteViews(context.packageName, layout)
+                .apply(context, null)
+            val lantern = root.findViewById<View>(R.id.prayer_countdown_lantern)
+            assertNotNull(lantern)
+            val lp = lantern.layoutParams as android.widget.FrameLayout.LayoutParams
+            assertEquals(
+                "lantern must hang on the physical right, gravity=" + lp.gravity,
+                android.view.Gravity.RIGHT,
+                lp.gravity and android.view.Gravity.HORIZONTAL_GRAVITY_MASK
+            )
+            assertEquals(
+                android.view.Gravity.TOP,
+                lp.gravity and android.view.Gravity.VERTICAL_GRAVITY_MASK
             )
         }
     }
