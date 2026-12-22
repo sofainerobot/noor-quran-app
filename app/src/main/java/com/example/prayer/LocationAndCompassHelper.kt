@@ -30,6 +30,18 @@ data class GpsCoordinateResult(
 
 object LocationAndCompassHelper {
 
+    /** A cached fix older than this, or coarser than this, is not the
+     *  user's city: accepting it replaced بغلية with a stale الجزائر. */
+    const val MAX_FIX_AGE_MS = 10 * 60 * 1000L
+    const val MAX_FIX_ACCURACY_M = 5_000f
+
+    fun isUsableFix(timeMs: Long, accuracyM: Float, nowMs: Long): Boolean =
+        nowMs - timeMs in -60_000..MAX_FIX_AGE_MS &&
+            (accuracyM <= 0f || accuracyM <= MAX_FIX_ACCURACY_M)
+
+    private fun Location.usable(): Boolean =
+        isUsableFix(time, if (hasAccuracy()) accuracy else 0f, System.currentTimeMillis())
+
     @SuppressLint("MissingPermission")
     suspend fun fetchCurrentGpsLocation(context: Context): Result<GpsCoordinateResult> {
         // Fused with a hard timeout (it can hang forever indoors with no
@@ -59,11 +71,11 @@ object LocationAndCompassHelper {
             cont.invokeOnCancellation { cts.cancel() }
             client.getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, cts.token)
                 .addOnSuccessListener { location ->
-                    if (location != null) {
+                    if (location != null && location.usable()) {
                         if (cont.isActive) cont.resume(location)
                     } else {
                         client.lastLocation.addOnSuccessListener { last ->
-                            if (cont.isActive) cont.resume(last)
+                            if (cont.isActive) cont.resume(last?.takeIf { it.usable() })
                         }.addOnFailureListener {
                             if (cont.isActive) cont.resume(null)
                         }
@@ -88,6 +100,7 @@ object LocationAndCompassHelper {
             )
             providers.firstNotNullOfOrNull { provider ->
                 runCatching { lm.getLastKnownLocation(provider) }.getOrNull()
+                    ?.takeIf { it.usable() }
             }
         }.getOrNull()
     }
@@ -122,10 +135,17 @@ object LocationAndCompassHelper {
         lon: Double
     ): Pair<String, String> = withContext(Dispatchers.IO) {
         runCatching {
-            val geocoder = Geocoder(context, Locale.getDefault())
+            val geocoder = Geocoder(context, Locale("ar"))
             val addresses = geocoder.getFromLocation(lat, lon, 1)
             val first = addresses?.firstOrNull()
-            val city = first?.locality ?: first?.subAdminArea ?: first?.adminArea ?: "GPS Location"
+            // Nearest commune from the offline dataset first (بغلية),
+            // then geocoder locality; wilaya capital only as last resort.
+            val nearest = first?.countryCode?.let { code ->
+                runCatching { LocationDataset.nearestPlace(context, code, lat, lon) }.getOrNull()
+            }
+            val city = nearest?.cityAr?.takeIf { it.isNotBlank() }
+                ?: first?.subLocality ?: first?.locality
+                ?: first?.subAdminArea ?: first?.adminArea ?: "موقعي"
             val rawCountry = first?.countryName ?: ""
             val country = if (PrayerLocationsCatalog.isBlockedRegion(first?.countryCode, rawCountry, rawCountry)) {
                 if (Locale.getDefault().language == "ar") "فلسطين" else "Palestine"

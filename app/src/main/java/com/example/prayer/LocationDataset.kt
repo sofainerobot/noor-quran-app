@@ -323,6 +323,33 @@ object LocationDataset {
             data
         }
 
+    /** Haversine distance in km (pure, unit-tested). */
+    fun distanceKm(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
+        val r = 6371.0
+        val dLat = Math.toRadians(lat2 - lat1)
+        val dLon = Math.toRadians(lon2 - lon1)
+        val a = kotlin.math.sin(dLat / 2) * kotlin.math.sin(dLat / 2) +
+            kotlin.math.cos(Math.toRadians(lat1)) * kotlin.math.cos(Math.toRadians(lat2)) *
+            kotlin.math.sin(dLon / 2) * kotlin.math.sin(dLon / 2)
+        return 2 * r * kotlin.math.asin(kotlin.math.sqrt(a))
+    }
+
+    /** Nearest known place in [countryCode] within [maxKm], offline.
+     *  Names a GPS fix by its real commune (بغلية) instead of the wilaya
+     *  capital (الجزائر) a coarse geocoder returns. */
+    suspend fun nearestPlace(
+        context: Context, countryCode: String, lat: Double, lon: Double, maxKm: Double = 25.0
+    ): CityOption? {
+        val country = WorldCountriesData.countries.firstOrNull {
+            it.code.equals(countryCode, ignoreCase = true)
+        } ?: return null
+        val data = loadCountry(context, country)
+        return data.places
+            .map { it to distanceKm(lat, lon, it.latitude, it.longitude) }
+            .filter { it.second <= maxKm }
+            .minByOrNull { it.second }?.first
+    }
+
     private fun openGz(context: Context, path: String): BufferedReader? {
         // AAPT may strip the .gz suffix and store the asset already decompressed.
         try {

@@ -27,7 +27,9 @@ class AdhanReceiver : BroadcastReceiver() {
             return
         }
         if (intent.action == ACTION_COUNTDOWN_REFRESH) {
-            PrayerAlarmStore.refreshCountdown(context)
+            // Watchdog while app/phone closed: re-arm adhan alarms too,
+            // not only the countdown, so a killed alarm self-heals.
+            PrayerAlarmStore.restoreAll(context)
             return
         }
         if (!PrayerAlarmStore.adhanEnabled(context)) return

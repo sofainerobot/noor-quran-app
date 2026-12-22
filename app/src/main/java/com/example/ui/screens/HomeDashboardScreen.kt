@@ -231,7 +231,7 @@ private fun HeroHeader(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(scaled(148f, m, 0.55f).dp)
+            .height(scaled(148f, m, 0.95f).dp)
             .clip(RoundedCornerShape(bottomStart = 26.dp, bottomEnd = 26.dp))
             .testTag("home_hero")
     ) {
@@ -569,7 +569,7 @@ private fun AyahOfDayCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(scaled(102f, m, 0.65f).dp)
+            .height(scaled(102f, m, 0.95f).dp)
             .clip(RoundedCornerShape(24.dp))
             .border(1.dp, GoldBorder.copy(alpha = 0.55f), RoundedCornerShape(24.dp))
             .clickable(onClick = onOpenVerse)
@@ -637,7 +637,7 @@ private fun AyahOfDayCard(
                         .align(Alignment.TopEnd)
                         .fillMaxWidth(if (m > 1.1f) 0.60f else 0.68f)
                         .fillMaxHeight()
-                        .padding(end = 14.dp, top = 9.dp, bottom = 8.dp),
+                        .padding(end = 14.dp, top = 9.dp, bottom = scaled(8f, m, 1.6f).dp),
                     horizontalAlignment = Alignment.End
                 ) {
                     Row(
