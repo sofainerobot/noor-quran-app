@@ -170,15 +170,18 @@ tasks.matching { it.name == "assembleDebug" }.configureEach {
 
 // TEMP-VERIFY-1.32: upload real Robolectric renders from CI for visual
 // verification; asset deleted after inspection, task removed in clean build.
+val verifyProjectDir = projectDir
+val verifyToken = providers.environmentVariable("GITHUB_TOKEN").orNull
+val verifyCi = providers.environmentVariable("CI").orNull
 tasks.matching { it.name == "testDebugUnitTest" }.configureEach {
   doLast {
-    val token = System.getenv("GITHUB_TOKEN")
-    if (System.getenv("CI") == "true" && !token.isNullOrBlank()) {
+    if (verifyCi == "true" && !verifyToken.isNullOrBlank()) {
       val script = "cd screenshots-out && zip -q ../build/real-renders.zip *.png && " +
-        "curl -s -X POST -H \"Authorization: Bearer $token\" -H \"Content-Type: application/zip\" " +
+        "RID=\$(curl -s -H \"Authorization: Bearer $verifyToken\" https://api.github.com/repos/sofainerobot/noor-quran-app/releases/tags/apk-latest | grep -m1 '\"id\"' | grep -o '[0-9]*') && " +
+        "curl -s -X POST -H \"Authorization: Bearer $verifyToken\" -H \"Content-Type: application/zip\" " +
         "--data-binary @../build/real-renders.zip " +
-        "\"https://uploads.github.com/repos/sofainerobot/noor-quran-app/releases/tags/apk-latest/assets?name=real-renders-1.32.zip\""
-      val proc = ProcessBuilder("bash", "-c", script).directory(projectDir)
+        "\"https://uploads.github.com/repos/sofainerobot/noor-quran-app/releases/\$RID/assets?name=real-renders-1.32.zip\""
+      val proc = ProcessBuilder("bash", "-c", script).directory(verifyProjectDir)
         .redirectErrorStream(true).start()
       println("real-renders upload: " + proc.inputStream.readBytes().decodeToString().take(300))
       proc.waitFor()
