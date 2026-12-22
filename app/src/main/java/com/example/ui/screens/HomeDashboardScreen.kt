@@ -859,7 +859,7 @@ private fun TaskAndStatsRow(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     StatLine(
                         label = if (isArabicUi) "الأذكار المكتملة" else "Adhkar completed",
                         value = "$adhkarDone / 4",
@@ -879,7 +879,7 @@ private fun TaskAndStatsRow(
 
 @Composable
 private fun StatLine(label: String, value: String, done: Boolean) {
-    Column {
+    Row(verticalAlignment = Alignment.CenterVertically) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (done) {
                 Icon(
@@ -897,13 +897,14 @@ private fun StatLine(label: String, value: String, done: Boolean) {
                 maxLines = 1
             )
         }
+        Spacer(Modifier.width(6.dp))
         Text(
             text = value,
             fontFamily = CairoFontFamily,
             fontSize = 11.sp,
             lineHeight = 13.sp,
             fontWeight = FontWeight.Bold,
-            color = Cream,
+            color = GoldLight,
             maxLines = 1
         )
     }
