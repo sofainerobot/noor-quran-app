@@ -41,6 +41,10 @@ object AdhanScheduler {
         )
 
         for (slot in slots) {
+            if (!PrayerAlarmStore.prayerAdhanEnabled(context, slot.id)) {
+                cancelAdhanAlert(context, slot.id)
+                continue
+            }
             var clean = slot.hhmm.substringBefore(" ").trim()
             val parts = clean.split(":")
             if (parts.size < 2) continue
@@ -264,6 +268,19 @@ object AdhanScheduler {
         if (restore != null) {
             alarmManager.cancel(restore)
             restore.cancel()
+        }
+    }
+
+    fun cancelAdhanAlert(context: Context, id: Int) {
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val intent = Intent(context, AdhanReceiver::class.java)
+        val pending = PendingIntent.getBroadcast(
+            context, id, intent,
+            PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
+        )
+        if (pending != null) {
+            alarmManager.cancel(pending)
+            pending.cancel()
         }
     }
 

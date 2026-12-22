@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -411,7 +412,7 @@ private fun AcademyHome(
                     val count = AcademyCatalog.byCategory(category).size
                     val done = AcademyCatalog.byCategory(category).count { it.id in completed }
                     Column(
-                        modifier = Modifier.weight(1f).height(118.dp)
+                        modifier = Modifier.weight(1f).heightIn(min = 118.dp)
                             .clip(RoundedCornerShape(20.dp))
                             .background(Brush.verticalGradient(listOf(Color(0xFF0A3D27), Color(0xFF052417))))
                             .border(1.dp, NoorPalette.Champagne.copy(alpha = 0.45f), RoundedCornerShape(20.dp))
@@ -446,7 +447,7 @@ private fun AcademyHome(
             title = if (isArabicUi) "الحفظ والختمة والتجويد والمسابقات" else "Hifz, khatmah, tajweed & quizzes",
             modifier = Modifier.fillMaxWidth(), testTag = "academy_study_hub_btn", onClick = onStudyHub
         )
-        Spacer(Modifier.height(70.dp))
+        Spacer(Modifier.height(16.dp))
     }
 }
 
@@ -503,7 +504,7 @@ private fun LessonListScreen(
                     fontFamily = CairoFontFamily, color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            Spacer(Modifier.height(70.dp))
+            Spacer(Modifier.height(16.dp))
         }
     }
 }
@@ -744,7 +745,7 @@ private fun LessonScreen(
                 },
                 onClick = onStartQuiz, testTag = "academy_start_quiz"
             )
-            Spacer(Modifier.height(70.dp))
+            Spacer(Modifier.height(16.dp))
         }
     }
 }
@@ -914,7 +915,7 @@ private fun QuizScreen(
                     )
                 }
             }
-            Spacer(Modifier.height(70.dp))
+            Spacer(Modifier.height(16.dp))
         }
     }
 }
@@ -1186,7 +1187,7 @@ private fun DashboardScreen(
                     }
                 }
             }
-            Spacer(Modifier.height(70.dp))
+            Spacer(Modifier.height(16.dp))
         }
     }
 }
@@ -1234,7 +1235,7 @@ private fun SearchScreen(
             results.forEach { lesson ->
                 LessonCard(lesson, settings, isArabicUi) { onLesson(lesson.id) }
             }
-            Spacer(Modifier.height(70.dp))
+            Spacer(Modifier.height(16.dp))
         }
     }
 }
@@ -1330,7 +1331,7 @@ private fun PlacementScreen(
                     )
                 }
             }
-            Spacer(Modifier.height(70.dp))
+            Spacer(Modifier.height(16.dp))
         }
     }
 }
@@ -1420,7 +1421,7 @@ private fun ActionTile(
     onClick: () -> Unit
 ) {
     Row(
-        modifier = modifier.height(58.dp).clip(RoundedCornerShape(18.dp))
+        modifier = modifier.heightIn(min = 58.dp).clip(RoundedCornerShape(18.dp))
             .background(MaterialTheme.colorScheme.surface)
             .border(1.dp, NoorPalette.Champagne.copy(alpha = 0.45f), RoundedCornerShape(18.dp))
             .clickable(onClick = onClick)

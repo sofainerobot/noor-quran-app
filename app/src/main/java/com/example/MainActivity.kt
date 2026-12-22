@@ -409,7 +409,7 @@ fun QuranAppRoot(
                                 )
                                 FloatingQuranNavBar(
                                     items = navTabs,
-                                    selectedTab = selectedTab,
+                                    selectedTab = if (selectedTab == MainTab.LIBRARY) MainTab.HOME else selectedTab,
                                     onSelect = { tab ->
                                         // Re-tapping the current tab scrolls its list back to top
                                         if (tab == selectedTab) scrollToTopBus.trigger()

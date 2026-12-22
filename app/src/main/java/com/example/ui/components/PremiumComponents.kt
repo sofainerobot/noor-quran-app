@@ -226,11 +226,9 @@ fun PremiumGradientCard(
     )
 
     val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    val gradient = if (isDark) {
-        listOf(Color(0xFF0A3D27), Color(0xFF052417))
-    } else {
-        listOf(Color(0xFFFFF8E7), Color(0xFFF3EAD2))
-    }
+    // Identity-dark card in every theme: callers use cream/gold text,
+    // which was invisible on the old cream light-theme gradient.
+    val gradient = listOf(Color(0xFF0A3D27), Color(0xFF052417))
 
     val borderColor = if (isHighlighted) {
         MaterialTheme.colorScheme.secondary.copy(alpha = 0.75f)

@@ -98,7 +98,8 @@ class AdhanPlaybackService : Service() {
         // Duplicate trigger for the prayer already playing: ignore it.
         // Restarting here cut the adhan and replayed from zero.
         if (player != null && playingNotifId == notifId) return START_NOT_STICKY
-        if (!AdhanIdempotency.claim(this, notifId)) {
+        val isTest = intent?.getBooleanExtra(AdhanReceiver.EXTRA_TEST, false) == true
+        if (!isTest && !AdhanIdempotency.claim(this, notifId)) {
             stopSelf()
             return START_NOT_STICKY
         }
@@ -134,6 +135,8 @@ class AdhanPlaybackService : Service() {
                     .build()
             )
             mp.setWakeMode(applicationContext, PowerManager.PARTIAL_WAKE_LOCK)
+            val volume = PrayerAlarmStore.adhanVolume(this)
+            mp.setVolume(volume, volume)
             mp.setDataSource(source)
             mp.setOnPreparedListener {
                 prepareTimeout?.let { r -> handler.removeCallbacks(r) }
@@ -184,6 +187,8 @@ class AdhanPlaybackService : Service() {
                     .build()
             )
             mp.setWakeMode(applicationContext, PowerManager.PARTIAL_WAKE_LOCK)
+            val volume = PrayerAlarmStore.adhanVolume(this)
+            mp.setVolume(volume, volume)
             mp.setDataSource(this, uri)
             mp.setOnPreparedListener { it.start() }
             mp.setOnCompletionListener {
@@ -294,12 +299,30 @@ class AdhanPlaybackService : Service() {
     companion object {
         const val ACTION_STOP = "com.example.prayer.STOP_ADHAN"
 
+        /** User-pressed practical test: plays the real adhan now,
+         *  bypassing idempotency, with the stop notification. */
+        fun startTest(context: Context) {
+            val intent = Intent(context, AdhanPlaybackService::class.java).apply {
+                putExtra(AdhanReceiver.EXTRA_PRAYER_AR, "اختبار الأذان")
+                putExtra(AdhanReceiver.EXTRA_PRAYER_EN, "Adhan test")
+                putExtra(AdhanReceiver.EXTRA_PRAYER_TIME, "")
+                putExtra(AdhanReceiver.EXTRA_NOTIF_ID, 299)
+                putExtra(AdhanReceiver.EXTRA_TEST, true)
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                context.startForegroundService(intent)
+            } else {
+                context.startService(intent)
+            }
+        }
+
         fun start(context: Context, source: Intent) {
             val intent = Intent(context, AdhanPlaybackService::class.java).apply {
                 putExtra(AdhanReceiver.EXTRA_PRAYER_AR, source.getStringExtra(AdhanReceiver.EXTRA_PRAYER_AR))
                 putExtra(AdhanReceiver.EXTRA_PRAYER_EN, source.getStringExtra(AdhanReceiver.EXTRA_PRAYER_EN))
                 putExtra(AdhanReceiver.EXTRA_PRAYER_TIME, source.getStringExtra(AdhanReceiver.EXTRA_PRAYER_TIME))
                 putExtra(AdhanReceiver.EXTRA_NOTIF_ID, source.getIntExtra(AdhanReceiver.EXTRA_NOTIF_ID, 1001))
+                putExtra(AdhanReceiver.EXTRA_TEST, source.getBooleanExtra(AdhanReceiver.EXTRA_TEST, false))
             }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 context.startForegroundService(intent)

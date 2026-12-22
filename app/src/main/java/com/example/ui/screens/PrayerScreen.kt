@@ -52,6 +52,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
@@ -59,6 +60,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -257,7 +259,7 @@ fun PrayerScreen(
                     isArabicUi = isArabicUi,
                     trailing = {
                         IconButton(onClick = onRefreshTimes) {
-                            Icon(Icons.Filled.Refresh, contentDescription = strings.retry)
+                            Icon(Icons.Filled.Refresh, contentDescription = strings.retry, tint = com.example.ui.components.NoorPalette.Champagne)
                         }
                     }
                 )
@@ -748,6 +750,160 @@ NoorSectionTitle(if (isArabicUi) "طريقة الحساب والمذهب" else "
                                     onVoiceSelected = onAdhanVoiceChange
                                 )
                             }
+
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.25f))
+
+                            // Per-prayer adhan switches + volume + real test.
+                            // State lives in adhan_prefs (receivers read it).
+                            var adhanVolume by remember {
+                                mutableFloatStateOf(
+                                    com.example.prayer.PrayerAlarmStore.adhanVolume(context)
+                                )
+                            }
+                            Text(
+                                text = if (isArabicUi) "الأذان لكل صلاة" else "Adhan per prayer",
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                            val prayerToggles = listOf(
+                                201 to if (isArabicUi) "الفجر" else "Fajr",
+                                202 to if (isArabicUi) "الظهر" else "Dhuhr",
+                                203 to if (isArabicUi) "العصر" else "Asr",
+                                204 to if (isArabicUi) "المغرب" else "Maghrib",
+                                205 to if (isArabicUi) "العشاء" else "Isha"
+                            )
+                            prayerToggles.forEach { (prayerId, label) ->
+                                var prayerOn by remember(prayerId) {
+                                    mutableStateOf(
+                                        com.example.prayer.PrayerAlarmStore
+                                            .prayerAdhanEnabled(context, prayerId)
+                                    )
+                                }
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(label, style = MaterialTheme.typography.bodyMedium)
+                                    Switch(
+                                        checked = prayerOn,
+                                        onCheckedChange = { on ->
+                                            prayerOn = on
+                                            com.example.prayer.PrayerAlarmStore
+                                                .setPrayerAdhanEnabled(context, prayerId, on)
+                                        },
+                                        modifier = Modifier.testTag("adhan_prayer_switch_$prayerId")
+                                    )
+                                }
+                            }
+
+                            Text(
+                                text = if (isArabicUi) {
+                                    "مستوى صوت الأذان: ${(adhanVolume * 100).roundToInt()}٪"
+                                } else {
+                                    "Adhan volume: ${(adhanVolume * 100).roundToInt()}%"
+                                },
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.Medium
+                            )
+                            Slider(
+                                value = adhanVolume,
+                                onValueChange = { v ->
+                                    adhanVolume = v
+                                    com.example.prayer.PrayerAlarmStore
+                                        .setAdhanVolume(context, v)
+                                },
+                                valueRange = 0f..1f,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("adhan_volume_slider")
+                            )
+
+                            // Permission health: adhan cannot sound if any
+                            // of these is off — show state + fix buttons.
+                            val notifGranted = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+                                ContextCompat.checkSelfPermission(
+                                    context, Manifest.permission.POST_NOTIFICATIONS
+                                ) == PackageManager.PERMISSION_GRANTED
+                            val alarmManager = context.getSystemService(
+                                android.content.Context.ALARM_SERVICE
+                            ) as android.app.AlarmManager
+                            val exactGranted = Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+                                alarmManager.canScheduleExactAlarms()
+                            val powerManager = context.getSystemService(
+                                android.content.Context.POWER_SERVICE
+                            ) as android.os.PowerManager
+                            val batteryOk = powerManager
+                                .isIgnoringBatteryOptimizations(context.packageName)
+                            Text(
+                                text = if (isArabicUi) {
+                                    "حالة أذونات الأذان: الإشعارات " +
+                                        (if (notifGranted) "مفعّلة" else "معطّلة") +
+                                        " • المنبه الدقيق " +
+                                        (if (exactGranted) "مفعّل" else "معطّل") +
+                                        " • البطارية " +
+                                        (if (batteryOk) "مستثناة" else "غير مستثناة")
+                                } else {
+                                    "Adhan permissions: notifications " +
+                                        (if (notifGranted) "on" else "off") +
+                                        " • exact alarm " +
+                                        (if (exactGranted) "on" else "off") +
+                                        " • battery " +
+                                        (if (batteryOk) "exempt" else "not exempt")
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.testTag("adhan_permission_status")
+                            )
+                            if (!exactGranted && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                                PremiumButton(
+                                    text = if (isArabicUi) "تفعيل المنبه الدقيق" else "Enable exact alarms",
+                                    onClick = {
+                                        runCatching {
+                                            context.startActivity(
+                                                android.content.Intent(
+                                                    android.provider.Settings
+                                                        .ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                                                    android.net.Uri.parse("package:" + context.packageName)
+                                                )
+                                            )
+                                        }
+                                    },
+                                    modifier = Modifier.fillMaxWidth()
+                                        .testTag("adhan_exact_alarm_button")
+                                )
+                            }
+                            if (!batteryOk) {
+                                PremiumButton(
+                                    text = if (isArabicUi) {
+                                        "استثناء التطبيق من توفير البطارية"
+                                    } else {
+                                        "Exempt app from battery saving"
+                                    },
+                                    onClick = { requestBatteryExemptionIfNeeded(context) },
+                                    modifier = Modifier.fillMaxWidth()
+                                        .testTag("adhan_battery_button")
+                                )
+                            }
+
+                            PremiumButton(
+                                text = if (isArabicUi) "اختبار الأذان الآن" else "Test adhan now",
+                                onClick = {
+                                    com.example.prayer.AdhanPlaybackService.startTest(context)
+                                },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("adhan_test_button")
+                            )
+                            Text(
+                                text = if (isArabicUi) {
+                                    "يشغّل الأذان الحقيقي فورًا للتأكد من الصوت. لإيقافه استعمل زر «إيقاف الأذان» في الإشعار."
+                                } else {
+                                    "Plays the real adhan immediately to verify sound. Stop it from the notification."
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
                     }
                 }
@@ -769,7 +925,7 @@ NoorSectionTitle(if (isArabicUi) "طريقة الحساب والمذهب" else "
                 }
             }
 
-            item { Spacer(modifier = Modifier.height(92.dp)) }
+            item { Spacer(modifier = Modifier.height(16.dp)) }
         }
     }
 

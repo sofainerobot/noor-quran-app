@@ -101,6 +101,29 @@ object PrayerAlarmStore {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getBoolean("countdown_notification_enabled", false)
 
+    /** Per-prayer adhan switch (201..205), default on. Stored in
+     *  adhan_prefs so receivers/scheduler read it without DataStore. */
+    fun prayerAdhanEnabled(context: Context, prayerId: Int): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getBoolean("adhan_prayer_enabled_$prayerId", true)
+
+    fun setPrayerAdhanEnabled(context: Context, prayerId: Int, enabled: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putBoolean("adhan_prayer_enabled_$prayerId", enabled).apply()
+        if (enabled) restoreAll(context)
+        else AdhanScheduler.cancelAdhanAlert(context, prayerId)
+    }
+
+    /** Adhan playback volume 0f..1f, default full. */
+    fun adhanVolume(context: Context): Float =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getFloat("adhan_volume", 1f).coerceIn(0f, 1f)
+
+    fun setAdhanVolume(context: Context, volume: Float) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putFloat("adhan_volume", volume.coerceIn(0f, 1f)).apply()
+    }
+
     fun cityLabel(context: Context): String =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getString("city_label", "").orEmpty()
@@ -264,7 +287,7 @@ object PrayerAlarmStore {
         val all = slots(context)
         if (all.isEmpty()) return
         if (adhanEnabled(context)) {
-            all.filter { it.isAdhan }.forEach { slot ->
+            all.filter { it.isAdhan && prayerAdhanEnabled(context, it.id) }.forEach { slot ->
                 nextOccurrenceForSlot(context, slot)?.let { (hhmm, at) ->
                     AdhanScheduler.arm(context, slot.id, slot.ar, slot.en, hhmm, at)
                 }

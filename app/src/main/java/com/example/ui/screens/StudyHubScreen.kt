@@ -803,7 +803,7 @@ NoorChip(
                 }
             }
 
-            item { Spacer(modifier = Modifier.height(92.dp)) }
+            item { Spacer(modifier = Modifier.height(16.dp)) }
         }
     }
 }

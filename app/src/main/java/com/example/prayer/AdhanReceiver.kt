@@ -32,11 +32,18 @@ class AdhanReceiver : BroadcastReceiver() {
             PrayerAlarmStore.restoreAll(context)
             return
         }
-        if (!PrayerAlarmStore.adhanEnabled(context)) return
         val prayerNameAr = intent.getStringExtra(EXTRA_PRAYER_AR) ?: "الصلاة"
         val prayerNameEn = intent.getStringExtra(EXTRA_PRAYER_EN) ?: "Prayer"
         val prayerTime = intent.getStringExtra(EXTRA_PRAYER_TIME) ?: ""
         val notifId = intent.getIntExtra(EXTRA_NOTIF_ID, 1001)
+        val isTest = intent.getBooleanExtra(EXTRA_TEST, false)
+
+        // Re-arm tomorrow FIRST, before any enabled check: returning
+        // early used to kill the whole alarm chain permanently.
+        if (!isTest) AdhanScheduler.rescheduleTomorrow(context, intent)
+        PrayerAlarmStore.refreshCountdown(context)
+        if (!isTest && !PrayerAlarmStore.adhanEnabled(context)) return
+        if (!isTest && !PrayerAlarmStore.prayerAdhanEnabled(context, notifId)) return
 
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         ensureChannel(manager)
@@ -55,17 +62,15 @@ class AdhanReceiver : BroadcastReceiver() {
             .getSharedPreferences("adhan_prefs", Context.MODE_PRIVATE)
             .getBoolean("adhan_sound_enabled", true)
 
-        // Re-arm this prayer for tomorrow (exact one-shot alarms).
-        AdhanScheduler.rescheduleTomorrow(context, intent)
-        // Move the persistent countdown to the following prayer now,
-        // instead of letting it run negative.
-        PrayerAlarmStore.refreshCountdown(context)
-
         if (soundEnabled) {
             // Full selected adhan voice via foreground playback service;
             // it posts the notification (with a stop button) itself.
             val started = runCatching { AdhanPlaybackService.start(context, intent) }.isSuccess
             if (started) return
+            // FGS start refused (Android 12+/OEM): play the bundled
+            // adhan directly here instead of a silent notification.
+            AdhanDirectPlayer.playBundled(context, goAsync())
+            // fall through to post the visible notification too
         }
 
         val builder = NotificationCompat.Builder(context, CHANNEL_ID)
@@ -90,6 +95,7 @@ class AdhanReceiver : BroadcastReceiver() {
         const val EXTRA_PRAYER_EN = "prayer_en"
         const val EXTRA_PRAYER_TIME = "prayer_time"
         const val EXTRA_NOTIF_ID = "notif_id"
+        const val EXTRA_TEST = "adhan_test"
 
         fun ensureChannel(manager: NotificationManager) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
