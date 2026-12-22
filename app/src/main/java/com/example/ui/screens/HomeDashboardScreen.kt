@@ -227,8 +227,7 @@ private fun HeroHeader(
         Image(
             painter = painterResource(id = R.drawable.img_home_hero_mosque),
             contentDescription = null,
-            contentScale = ContentScale.Crop,
-            alignment = Alignment.CenterStart,
+            contentScale = ContentScale.FillBounds,
             modifier = Modifier.fillMaxSize()
         )
         Box(
