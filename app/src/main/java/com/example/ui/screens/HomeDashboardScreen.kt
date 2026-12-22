@@ -231,7 +231,7 @@ private fun HeroHeader(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(scaled(148f, m, 1.2f).dp)
+            .height(scaled(166f, m, 1.2f).dp)
             .clip(RoundedCornerShape(bottomStart = 26.dp, bottomEnd = 26.dp))
             .testTag("home_hero")
     ) {
@@ -301,7 +301,10 @@ private fun HeroHeader(
         Column(
             modifier = Modifier
                 .align(Alignment.TopStart)
-                .padding(start = 12.dp, end = 12.dp, top = scaled(44f, m, 0.65f).dp),
+                // Right-hand text block only, clear of the salawat line
+                // above and the minaret artwork on the left.
+                .fillMaxWidth(0.60f)
+                .padding(start = 12.dp, end = 12.dp, top = scaled(58f, m, 0.65f).dp),
             horizontalAlignment = if (isArabicUi) Alignment.End else Alignment.Start,
             verticalArrangement = Arrangement.spacedBy(1.dp)
         ) {

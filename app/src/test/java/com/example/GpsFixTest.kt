@@ -28,6 +28,17 @@ class GpsFixTest {
         assertFalse(LocationAndCompassHelper.isFallbackFix(0L, 20f, 3 * 3_600_000L))
         assertFalse(LocationAndCompassHelper.isFallbackFix(0L, 60_000f, 60_000L))
     }
+    @Test fun explicitPressRunsAfterPermissionDespiteManualCity() {
+        assertTrue(LocationAndCompassHelper.shouldRunGpsAfterPermission(true, true, true))
+        assertTrue(LocationAndCompassHelper.shouldRunGpsAfterPermission(true, false, false))
+        assertFalse(LocationAndCompassHelper.shouldRunGpsAfterPermission(true, false, true))
+        assertFalse(LocationAndCompassHelper.shouldRunGpsAfterPermission(false, true, false))
+    }
+    @Test fun bestAvailableTierAcceptsOldFixRejectsAncient() {
+        assertTrue(LocationAndCompassHelper.isBestAvailableFix(0L, 30_000f, 24 * 3_600_000L))
+        assertFalse(LocationAndCompassHelper.isBestAvailableFix(0L, 20f, 8 * 24 * 3_600_000L))
+        assertFalse(LocationAndCompassHelper.isBestAvailableFix(0L, 200_000f, 60_000L))
+    }
     @Test fun baghliaNearestDistanceSane() {
         // Baghlia (36.72, 3.78) to Algiers (36.75, 3.06) is ~64 km:
         // nearest-commune naming must not collapse it to the capital.

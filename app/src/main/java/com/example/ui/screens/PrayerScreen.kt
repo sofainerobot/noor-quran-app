@@ -172,15 +172,27 @@ fun PrayerScreen(
     val locationPrefs = remember(context) {
         context.getSharedPreferences("prayer_location", android.content.Context.MODE_PRIVATE)
     }
+    var gpsExplicitPress by remember { mutableStateOf(false) }
+    var gpsDenied by remember { mutableStateOf(false) }
     val locationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions()
     ) { permissions ->
         val granted = permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true ||
             permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true
-        if (granted && !locationPrefs.getBoolean("manual_city_chosen", false)) {
+        val explicit = gpsExplicitPress
+        gpsExplicitPress = false
+        if (LocationAndCompassHelper.shouldRunGpsAfterPermission(
+                granted, explicit, locationPrefs.getBoolean("manual_city_chosen", false)
+            )
+        ) {
+            gpsDenied = false
+            locationPrefs.edit().putBoolean("manual_city_chosen", false).apply()
             onRequestGpsLocation()
+        } else if (!granted && explicit) {
+            // Explicit press + denied: say so in Fusha, offer app settings;
+            // the saved city stays untouched.
+            gpsDenied = true
         }
-        // Denied: keep the IP/timezone fallback; no forced manual picker.
     }
 
     var pendingNotifAction by androidx.compose.runtime.remember {
@@ -287,15 +299,24 @@ fun PrayerScreen(
                             style = PremiumButtonStyle.EMERALD_PRIMARY,
                             isLoading = prayerState.isFetchingGps,
                             onClick = {
+                                gpsDenied = false
+                                val hasFine = ContextCompat.checkSelfPermission(
+                                    context,
+                                    Manifest.permission.ACCESS_FINE_LOCATION
+                                ) == PackageManager.PERMISSION_GRANTED
                                 val hasCoarse = ContextCompat.checkSelfPermission(
                                     context,
                                     Manifest.permission.ACCESS_COARSE_LOCATION
                                 ) == PackageManager.PERMISSION_GRANTED
-                                if (hasCoarse) {
+                                if (hasFine) {
                                     locationPrefs.edit()
                                         .putBoolean("manual_city_chosen", false).apply()
                                     onRequestGpsLocation()
                                 } else {
+                                    // No permission, or approximate-only:
+                                    // (re)request so GPS can actually fix;
+                                    // explicit flag survives the callback.
+                                    gpsExplicitPress = true
                                     locationPermissionLauncher.launch(
                                         arrayOf(
                                             Manifest.permission.ACCESS_COARSE_LOCATION,
@@ -329,6 +350,38 @@ fun PrayerScreen(
                             style = MaterialTheme.typography.bodySmall,
                             modifier = Modifier.testTag("prayer_gps_status")
                         )
+                    }
+                }
+
+                if (gpsDenied) {
+                    item {
+                        Column {
+                            Text(
+                                text = if (isArabicUi)
+                                    "لم يُمنح إذن الموقع. فعّله من إعدادات التطبيق ثم اضغط زر تحديد الموقع مجددًا، ومدينتك المحفوظة لم تتغير."
+                                else
+                                    "Location permission was not granted. Enable it in app settings, then press the GPS button again. Your saved city is unchanged.",
+                                color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.testTag("prayer_gps_denied")
+                            )
+                            PremiumButton(
+                                text = if (isArabicUi) "فتح إعدادات التطبيق" else "Open app settings",
+                                icon = Icons.Filled.MyLocation,
+                                style = PremiumButtonStyle.OUTLINED_GLASS,
+                                onClick = {
+                                    runCatching {
+                                        context.startActivity(
+                                            android.content.Intent(
+                                                android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                                android.net.Uri.fromParts("package", context.packageName, null)
+                                            )
+                                        )
+                                    }
+                                },
+                                modifier = Modifier.testTag("prayer_open_app_settings")
+                            )
+                        }
                     }
                 }
 

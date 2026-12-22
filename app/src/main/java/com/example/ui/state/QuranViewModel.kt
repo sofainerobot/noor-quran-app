@@ -820,7 +820,7 @@ class QuranViewModel(application: Application) : AndroidViewModel(application) {
                     val isAr1 = settings.value.appLanguage == AppLanguage.ARABIC
                     _prayerState.update {
                         it.copy(gpsStatus = if (isAr1) {
-                            "تم تحديد الموقع: ${loc.cityName} (الدقة ${loc.accuracyM.toInt()} م، ${loc.provider})"
+                            "تم تحديد الموقع: ${loc.cityName} (الدقة ${loc.accuracyM.toInt()} م، المزوّد ${loc.provider.ifBlank { "النظام" }}، عمر الموقع ${loc.ageSec / 60} دقيقة)"
                         } else {
                             "Located: ${loc.cityName} (accuracy ${loc.accuracyM.toInt()} m, ${loc.provider})"
                         })

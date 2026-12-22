@@ -49,6 +49,18 @@ object LocationAndCompassHelper {
         nowMs - timeMs in -60_000..(2 * 60 * 60 * 1000L) &&
             (accuracyM <= 0f || accuracyM <= 25_000f)
 
+    /** Last resort after live attempts fail: the best fix the device has
+     *  at all. Explicit-press only, and the diagnostic shows its age, so
+     *  GPS never simply "does not work" indoors on Tecno. */
+    fun isBestAvailableFix(timeMs: Long, accuracyM: Float, nowMs: Long): Boolean =
+        nowMs - timeMs in -60_000..(7 * 24 * 60 * 60 * 1000L) &&
+            (accuracyM <= 0f || accuracyM <= 100_000f)
+
+    /** Explicit GPS press must run after permission grant even when a
+     *  manual city was chosen before (the old callback swallowed it). */
+    fun shouldRunGpsAfterPermission(granted: Boolean, explicitPress: Boolean, manualCityChosen: Boolean): Boolean =
+        granted && (explicitPress || !manualCityChosen)
+
     fun isLocationEnabled(context: Context): Boolean = runCatching {
         val lm = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
         lm.isProviderEnabled(LocationManager.GPS_PROVIDER) ||
@@ -61,13 +73,30 @@ object LocationAndCompassHelper {
     private fun Location.fallbackUsable(): Boolean =
         isFallbackFix(time, if (hasAccuracy()) accuracy else 0f, System.currentTimeMillis())
 
+    private fun Location.bestAvailable(): Boolean =
+        isBestAvailableFix(time, if (hasAccuracy()) accuracy else 0f, System.currentTimeMillis())
+
     @SuppressLint("MissingPermission")
     suspend fun fetchCurrentGpsLocation(context: Context): Result<GpsCoordinateResult> {
-        // Fused with a hard timeout (it can hang forever indoors with no
-        // fix), then live GPS/network updates, then any last-known fix.
-        val loc: Location? = kotlinx.coroutines.withTimeoutOrNull(20_000) { tryFusedLocation(context) }
-            ?: tryLivePlatformLocation(context)
-            ?: tryPlatformLocationManager(context)
+        // Fused and live platform updates race in parallel (sequential
+        // 20s+15s waits read as "GPS does not work"), then last-known tiers.
+        val loc: Location? = kotlinx.coroutines.coroutineScope {
+            val fused = kotlinx.coroutines.async {
+                kotlinx.coroutines.withTimeoutOrNull(18_000) { tryFusedLocation(context) }
+            }
+            val live = kotlinx.coroutines.async { tryLivePlatformLocation(context) }
+            val first = kotlinx.coroutines.selects.select<Location?> {
+                fused.onAwait { it }
+                live.onAwait { it }
+            }
+            if (first != null) {
+                fused.cancel(); live.cancel(); first
+            } else {
+                // Winner returned null; give the other its remaining chance.
+                val other = if (fused.isCompleted) live.await() else fused.await()
+                other ?: tryPlatformLocationManager(context)
+            }
+        }
         if (loc == null) {
             return Result.failure(Exception("Location unavailable. Enable GPS or choose city manually."))
         }
@@ -120,10 +149,11 @@ object LocationAndCompassHelper {
                 LocationManager.NETWORK_PROVIDER,
                 LocationManager.PASSIVE_PROVIDER
             )
-            providers.firstNotNullOfOrNull { provider ->
+            val all = providers.mapNotNull { provider ->
                 runCatching { lm.getLastKnownLocation(provider) }.getOrNull()
-                    ?.takeIf { it.fallbackUsable() }
             }
+            all.filter { it.fallbackUsable() }.maxByOrNull { it.time }
+                ?: all.filter { it.bestAvailable() }.maxByOrNull { it.time }
         }.getOrNull()
     }
 
@@ -164,6 +194,13 @@ object LocationAndCompassHelper {
             // then geocoder locality; wilaya capital only as last resort.
             val nearest = first?.countryCode?.let { code ->
                 runCatching { LocationDataset.nearestPlace(context, code, lat, lon) }.getOrNull()
+            } ?: run {
+                // Geocoder often returns nothing offline: name the fix from
+                // the bundled dataset (nearest commune, e.g. بغلية).
+                listOf("DZ", "MA", "TN", "LY", "EG", "MR", "ML", "NE")
+                    .firstNotNullOfOrNull { code ->
+                        runCatching { LocationDataset.nearestPlace(context, code, lat, lon, 80.0) }.getOrNull()
+                    }
             }
             val city = nearest?.cityAr?.takeIf { it.isNotBlank() }
                 ?: first?.subLocality ?: first?.locality
@@ -176,7 +213,12 @@ object LocationAndCompassHelper {
             }
             city to country
         }.getOrElse {
-            String.format(Locale.US, "%.2f, %.2f", lat, lon) to ""
+            val nearest = listOf("DZ", "MA", "TN", "LY", "EG", "MR", "ML", "NE")
+                .firstNotNullOfOrNull { code ->
+                    runCatching { LocationDataset.nearestPlace(context, code, lat, lon, 80.0) }.getOrNull()
+                }
+            (nearest?.cityAr?.takeIf { it.isNotBlank() }
+                ?: String.format(Locale.US, "%.2f, %.2f", lat, lon)) to ""
         }
     }
 
