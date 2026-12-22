@@ -220,7 +220,7 @@ private fun HeroHeader(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(154.dp)
+            .height(160.dp)
             .clip(RoundedCornerShape(bottomStart = 26.dp, bottomEnd = 26.dp))
             .testTag("home_hero")
     ) {
@@ -249,7 +249,7 @@ private fun HeroHeader(
                 verticalAlignment = Alignment.Top
             ) {
                 CircleIconButton(
-                    iconRes = R.drawable.ic_ref_gear,
+                    iconVector = Icons.Filled.Settings,
                     description = if (isArabicUi) "الإعدادات" else "Settings",
                     onClick = onOpenSettings,
                     testTag = "home_open_settings"
@@ -290,7 +290,7 @@ private fun HeroHeader(
         Column(
             modifier = Modifier
                 .align(Alignment.TopStart)
-                .padding(start = 12.dp, end = 12.dp, top = 42.dp),
+                .padding(start = 12.dp, end = 12.dp, top = 48.dp),
             horizontalAlignment = if (isArabicUi) Alignment.End else Alignment.Start,
             verticalArrangement = Arrangement.spacedBy(1.dp)
         ) {
@@ -358,7 +358,8 @@ private fun DateLine(text: String, isArabicUi: Boolean) {
 
 @Composable
 private fun CircleIconButton(
-    iconRes: Int,
+    iconRes: Int? = null,
+    iconVector: ImageVector? = null,
     description: String,
     onClick: () -> Unit,
     testTag: String
@@ -373,12 +374,16 @@ private fun CircleIconButton(
             .testTag(testTag),
         contentAlignment = Alignment.Center
     ) {
-        Image(
-            painter = painterResource(id = iconRes),
-            contentDescription = description,
-            contentScale = ContentScale.Fit,
-            modifier = Modifier.size(29.dp)
-        )
+        if (iconVector != null) {
+            Icon(iconVector, contentDescription = description, tint = GoldLight, modifier = Modifier.size(27.dp))
+        } else if (iconRes != null) {
+            Image(
+                painter = painterResource(id = iconRes),
+                contentDescription = description,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.size(29.dp)
+            )
+        }
     }
 }
 
@@ -402,7 +407,7 @@ private fun NextPrayerCard(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(140.dp)
+            .height(134.dp)
             .clip(RoundedCornerShape(24.dp))
             .background(Brush.linearGradient(listOf(CardGreen2, CardGreen)))
             .border(1.dp, GoldBorder.copy(alpha = 0.55f), RoundedCornerShape(24.dp))
@@ -429,21 +434,21 @@ private fun NextPrayerCard(
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(999.dp))
                         .background(if (isNext) Brush.linearGradient(listOf(GoldLight, Gold)) else Brush.linearGradient(listOf(Color.Transparent, Color.Transparent)))
-                        .padding(horizontal = 9.dp, vertical = 2.dp),
+                        .padding(horizontal = 9.dp, vertical = 1.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     // Reference order (RTL): gold icon at right edge, name, time at left.
                     Icon(
                         p.icon, contentDescription = null,
                         tint = if (isNext) Color(0xFF3A2A05) else GoldLight,
-                        modifier = Modifier.size(16.dp)
+                        modifier = Modifier.size(14.dp)
                     )
-                    Spacer(Modifier.width(6.dp))
+                    Spacer(Modifier.width(5.dp))
                     Text(
                         text = if (isArabicUi) p.ar else p.en,
                         fontFamily = CairoFontFamily,
-                        fontSize = 12.sp,
-                        lineHeight = 15.sp,
+                        fontSize = 11.5.sp,
+                        lineHeight = 14.sp,
                         fontWeight = if (isNext) FontWeight.ExtraBold else FontWeight.SemiBold,
                         color = if (isNext) Color(0xFF3A2A05) else Cream.copy(alpha = 0.95f),
                         maxLines = 1
@@ -452,8 +457,8 @@ private fun NextPrayerCard(
                     Text(
                         text = p.time,
                         fontFamily = CairoFontFamily,
-                        fontSize = 12.sp,
-                        lineHeight = 15.sp,
+                        fontSize = 11.5.sp,
+                        lineHeight = 14.sp,
                         fontWeight = FontWeight.Bold,
                         color = if (isNext) Color(0xFF3A2A05) else Cream,
                         maxLines = 1
@@ -548,7 +553,7 @@ private fun AyahOfDayCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(110.dp)
+            .height(106.dp)
             .clip(RoundedCornerShape(24.dp))
             .border(1.dp, GoldBorder.copy(alpha = 0.55f), RoundedCornerShape(24.dp))
             .clickable(onClick = onOpenVerse)
@@ -702,12 +707,12 @@ private fun SectionTiles(
                     Box(
                         modifier = Modifier
                             .weight(1f)
-                            .height(72.dp)
+                            .height(70.dp)
                             .clip(RoundedCornerShape(20.dp))
                             .background(Brush.verticalGradient(listOf(CardGreen2, CardGreen)))
                             .border(1.dp, GoldBorder.copy(alpha = 0.45f), RoundedCornerShape(20.dp))
                             .clickable(onClick = tile.onClick)
-                            .padding(horizontal = 6.dp, vertical = 5.dp)
+                            .padding(horizontal = 6.dp, vertical = 3.dp)
                             .testTag("home_tile_${tile.en}")
                     ) {
                         // Reference: ">" on the physical left edge of each tile.
@@ -726,7 +731,7 @@ private fun SectionTiles(
                             painter = painterResource(id = tile.iconRes),
                             contentDescription = null,
                             contentScale = ContentScale.Fit,
-                            modifier = Modifier.size(34.dp)
+                            modifier = Modifier.size(30.dp)
                         )
                         Spacer(Modifier.height(2.dp))
                         Text(
@@ -789,7 +794,7 @@ private fun TaskAndStatsRow(
         Column(
             modifier = Modifier
                 .weight(1f)
-                .height(114.dp)
+                .height(110.dp)
                 .clip(RoundedCornerShape(22.dp))
                 .background(Brush.verticalGradient(listOf(CardGreen2, CardGreen)))
                 .border(1.dp, GoldBorder.copy(alpha = 0.5f), RoundedCornerShape(22.dp))
@@ -857,7 +862,7 @@ private fun TaskAndStatsRow(
         Column(
             modifier = Modifier
                 .weight(1f)
-                .height(114.dp)
+                .height(110.dp)
                 .clip(RoundedCornerShape(22.dp))
                 .background(Brush.verticalGradient(listOf(CardGreen2, CardGreen)))
                 .border(1.dp, GoldBorder.copy(alpha = 0.5f), RoundedCornerShape(22.dp))
@@ -904,29 +909,14 @@ private fun TaskAndStatsRow(
 
 @Composable
 private fun StatLine(label: String, value: String, icon: ImageVector, iconTint: Color) {
-    Column {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(15.dp))
-            Spacer(Modifier.width(4.dp))
-            Text(
-                text = label,
-                fontFamily = CairoFontFamily,
-                fontSize = 11.sp,
-                lineHeight = 14.sp,
-                color = Cream.copy(alpha = 0.9f),
-                maxLines = 1
-            )
-        }
-        Text(
-            text = value,
-            fontFamily = CairoFontFamily,
-            fontSize = 11.5.sp,
-            lineHeight = 14.sp,
-            fontWeight = FontWeight.Bold,
-            color = Cream,
-            maxLines = 1,
-            modifier = Modifier.padding(start = 19.dp)
-        )
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(15.dp))
+        Spacer(Modifier.width(4.dp))
+        Text(label, fontFamily = CairoFontFamily, fontSize = 10.5.sp, lineHeight = 13.sp,
+            color = Cream.copy(alpha = 0.9f), maxLines = 1)
+        Spacer(Modifier.width(5.dp))
+        Text(value, fontFamily = CairoFontFamily, fontSize = 11.sp, lineHeight = 13.sp,
+            fontWeight = FontWeight.Bold, color = GoldLight, maxLines = 1)
     }
 }
 
