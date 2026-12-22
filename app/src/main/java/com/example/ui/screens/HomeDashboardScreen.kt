@@ -140,9 +140,9 @@ fun HomeDashboardScreen(
                 .fillMaxSize()
                 .widthIn(max = 720.dp)
                 .verticalScroll(scrollState)
-                .padding(horizontal = 10.dp)
-                .padding(bottom = 18.dp),
-            verticalArrangement = Arrangement.spacedBy(9.dp)
+                .padding(horizontal = 8.dp)
+                .padding(bottom = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             HeroHeader(
                 settings = settings,
@@ -220,32 +220,24 @@ private fun HeroHeader(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(224.dp)
+            .height(148.dp)
             .clip(RoundedCornerShape(bottomStart = 26.dp, bottomEnd = 26.dp))
             .testTag("home_hero")
     ) {
         Image(
             painter = painterResource(id = R.drawable.img_home_hero_mosque),
             contentDescription = null,
-            contentScale = ContentScale.FillBounds,
+            contentScale = ContentScale.Crop,
+            alignment = Alignment.CenterStart,
             modifier = Modifier.fillMaxSize()
         )
         Box(
             Modifier.fillMaxSize().background(
                 Brush.horizontalGradient(
                     0f to Color.Transparent,
-                    0.45f to DeepBg.copy(alpha = 0.25f),
-                    0.78f to DeepBg.copy(alpha = 0.88f),
+                    0.52f to Color.Transparent,
+                    0.82f to DeepBg.copy(alpha = 0.82f),
                     1f to DeepBg
-                )
-            )
-        )
-        Box(
-            Modifier.fillMaxSize().background(
-                Brush.verticalGradient(
-                    0f to DeepBg.copy(alpha = 0.55f),
-                    0.35f to Color.Transparent,
-                    1f to DeepBg.copy(alpha = 0.35f)
                 )
             )
         )
@@ -265,8 +257,8 @@ private fun HeroHeader(
                 Text(
                     text = "اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى مُحَمَّدٍ",
                     fontFamily = AmiriFontFamily,
-                    fontSize = 20.sp,
-                    lineHeight = 30.sp,
+                    fontSize = 16.sp,
+                    lineHeight = 24.sp,
                     fontWeight = FontWeight.Bold,
                     color = GoldLight,
                     textAlign = TextAlign.Center,
@@ -305,8 +297,8 @@ private fun HeroHeader(
             Text(
                 text = if (isArabicUi) "مرحباً بك،" else "Welcome,",
                 fontFamily = if (isArabicUi) AmiriFontFamily else CairoFontFamily,
-                fontSize = 21.sp,
-                lineHeight = 28.sp,
+                fontSize = 16.sp,
+                lineHeight = 22.sp,
                 fontWeight = FontWeight.Bold,
                 color = Cream,
                 maxLines = 1
@@ -314,13 +306,16 @@ private fun HeroHeader(
             Text(
                 text = if (isArabicUi) "مستخدمنا الكريم" else "our dear user",
                 fontFamily = if (isArabicUi) AmiriFontFamily else CairoFontFamily,
-                fontSize = 26.sp,
-                lineHeight = 34.sp,
+                fontSize = 20.sp,
+                lineHeight = 27.sp,
                 fontWeight = FontWeight.ExtraBold,
                 color = Cream,
                 maxLines = 1
             )
-            Spacer(Modifier.height(4.dp))
+            Box(
+                Modifier.width(92.dp).height(2.dp).clip(RoundedCornerShape(999.dp))
+                    .background(Brush.horizontalGradient(listOf(Color.Transparent, GoldLight, Color.Transparent)))
+            )
             DateLine(
                 text = if (isArabicUi) today.first else today.third.first,
                 isArabicUi = isArabicUi
@@ -336,6 +331,13 @@ private fun HeroHeader(
 @Composable
 private fun DateLine(text: String, isArabicUi: Boolean) {
     Row(verticalAlignment = Alignment.CenterVertically) {
+        if (isArabicUi) {
+            Icon(
+                Icons.Filled.CalendarMonth, contentDescription = null,
+                tint = Gold, modifier = Modifier.size(15.dp)
+            )
+            Spacer(Modifier.width(5.dp))
+        }
         if (!isArabicUi) {
             Icon(
                 Icons.Filled.CalendarMonth, contentDescription = null,
@@ -346,18 +348,11 @@ private fun DateLine(text: String, isArabicUi: Boolean) {
         Text(
             text = text,
             fontFamily = CairoFontFamily,
-            fontSize = 14.sp,
+            fontSize = 12.sp,
             fontWeight = FontWeight.SemiBold,
             color = Cream.copy(alpha = 0.92f),
             maxLines = 1
         )
-        if (isArabicUi) {
-            Spacer(Modifier.width(6.dp))
-            Icon(
-                Icons.Filled.CalendarMonth, contentDescription = null,
-                tint = Gold, modifier = Modifier.size(17.dp)
-            )
-        }
     }
 }
 
@@ -370,7 +365,7 @@ private fun CircleIconButton(
 ) {
     Box(
         modifier = Modifier
-            .size(48.dp)
+            .size(42.dp)
             .clip(CircleShape)
             .background(Color(0xFF0A3D27).copy(alpha = 0.85f))
             .border(1.dp, GoldBorder.copy(alpha = 0.65f), CircleShape)
@@ -382,7 +377,7 @@ private fun CircleIconButton(
             painter = painterResource(id = iconRes),
             contentDescription = description,
             contentScale = ContentScale.Fit,
-            modifier = Modifier.size(30.dp)
+            modifier = Modifier.size(25.dp)
         )
     }
 }
@@ -407,7 +402,7 @@ private fun NextPrayerCard(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(186.dp)
+            .height(128.dp)
             .clip(RoundedCornerShape(24.dp))
             .background(Brush.linearGradient(listOf(CardGreen2, CardGreen)))
             .border(1.dp, GoldBorder.copy(alpha = 0.55f), RoundedCornerShape(24.dp))
@@ -416,7 +411,7 @@ private fun NextPrayerCard(
     ) {
         // Prayers column (right in RTL, as the reference)
         Column(
-            modifier = Modifier.width(112.dp).fillMaxHeight().padding(vertical = 10.dp, horizontal = 8.dp),
+            modifier = Modifier.width(104.dp).fillMaxHeight().padding(vertical = 10.dp, horizontal = 8.dp),
             verticalArrangement = Arrangement.SpaceEvenly
         ) {
             if (prayers.isEmpty()) {
@@ -480,7 +475,7 @@ private fun NextPrayerCard(
             Text(
                 text = if (isArabicUi) "الصلاة القادمة" else "Next prayer",
                 fontFamily = CairoFontFamily,
-                fontSize = 15.sp,
+                fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = Cream.copy(alpha = 0.92f),
                 maxLines = 1
@@ -488,8 +483,8 @@ private fun NextPrayerCard(
             Text(
                 text = if (isArabicUi) nextPrayerNameAr.ifBlank { "—" } else nextPrayerNameEn.ifBlank { "—" },
                 fontFamily = CairoFontFamily,
-                fontSize = 30.sp,
-                lineHeight = 36.sp,
+                fontSize = 24.sp,
+                lineHeight = 29.sp,
                 fontWeight = FontWeight.ExtraBold,
                 color = Cream,
                 maxLines = 1
@@ -499,8 +494,8 @@ private fun NextPrayerCard(
                 Text(
                     text = countdown,
                     fontFamily = CairoFontFamily,
-                    fontSize = 27.sp,
-                    lineHeight = 34.sp,
+                    fontSize = 23.sp,
+                    lineHeight = 28.sp,
                     softWrap = false,
                     fontWeight = FontWeight.ExtraBold,
                     color = GoldLight,
@@ -511,8 +506,8 @@ private fun NextPrayerCard(
                 Text(
                     text = "--:--:--",
                     fontFamily = CairoFontFamily,
-                    fontSize = 27.sp,
-                    lineHeight = 34.sp,
+                    fontSize = 23.sp,
+                    lineHeight = 28.sp,
                     softWrap = false,
                     fontWeight = FontWeight.ExtraBold,
                     color = GoldLight,
@@ -551,7 +546,7 @@ private fun AyahOfDayCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(160.dp)
+            .height(106.dp)
             .clip(RoundedCornerShape(24.dp))
             .background(Brush.linearGradient(listOf(CardGreen, Color(0xFF052417))))
             .border(1.dp, GoldBorder.copy(alpha = 0.55f), RoundedCornerShape(24.dp))
@@ -589,8 +584,8 @@ private fun AyahOfDayCard(
                     Text(
                         text = "﴿ ${dailyVerse.arabicSnippet} ﴾",
                         fontFamily = AmiriFontFamily,
-                        fontSize = 18.sp,
-                        lineHeight = 30.sp,
+                        fontSize = 15.sp,
+                        lineHeight = 23.sp,
                         fontWeight = FontWeight.Bold,
                         color = Cream,
                         textAlign = TextAlign.Center,
@@ -614,7 +609,7 @@ private fun AyahOfDayCard(
                 )
             }
             Column(
-                modifier = Modifier.width(122.dp).fillMaxHeight().padding(vertical = 10.dp, horizontal = 8.dp),
+                modifier = Modifier.width(106.dp).fillMaxHeight().padding(vertical = 10.dp, horizontal = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
@@ -622,7 +617,7 @@ private fun AyahOfDayCard(
                     painter = painterResource(id = R.drawable.img_home_mushaf),
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxWidth().height(60.dp).clip(RoundedCornerShape(14.dp))
+                    modifier = Modifier.fillMaxWidth().height(42.dp).clip(RoundedCornerShape(14.dp))
                 )
                 Row(
                     modifier = Modifier
@@ -673,17 +668,17 @@ private fun SectionTiles(
         Tile("الصلاة", "Prayer", "مواقيت وأذان", "Times & adhan", R.drawable.ic_ref_mosque_tile, onOpenPrayerTab),
         Tile("القبلة", "Qibla", "اتجاه القبلة بدقة", "Accurate qibla direction", R.drawable.ic_ref_kaaba, onOpenPrayerTab)
     )
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         tiles.chunked(3).forEach { rowTiles ->
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(7.dp)
             ) {
                 rowTiles.forEach { tile ->
                     Column(
                         modifier = Modifier
                             .weight(1f)
-                            .height(110.dp)
+                            .height(76.dp)
                             .clip(RoundedCornerShape(20.dp))
                             .background(Brush.verticalGradient(listOf(CardGreen2, CardGreen)))
                             .border(1.dp, GoldBorder.copy(alpha = 0.45f), RoundedCornerShape(20.dp))
@@ -703,14 +698,14 @@ private fun SectionTiles(
                             painter = painterResource(id = tile.iconRes),
                             contentDescription = null,
                             contentScale = ContentScale.Fit,
-                            modifier = Modifier.size(width = 44.dp, height = 36.dp)
+                            modifier = Modifier.size(width = 38.dp, height = 30.dp)
                         )
-                        Spacer(Modifier.height(6.dp))
+                        Spacer(Modifier.height(3.dp))
                         Text(
                             text = if (isArabicUi) tile.ar else tile.en,
                             fontFamily = CairoFontFamily,
-                            fontSize = 14.sp,
-                            lineHeight = 19.sp,
+                            fontSize = 12.5.sp,
+                            lineHeight = 16.sp,
                             fontWeight = FontWeight.ExtraBold,
                             color = Cream,
                             maxLines = 1,
@@ -719,8 +714,8 @@ private fun SectionTiles(
                         Text(
                             text = if (isArabicUi) tile.subAr else tile.subEn,
                             fontFamily = CairoFontFamily,
-                            fontSize = 10.sp,
-                            lineHeight = 15.sp,
+                            fontSize = 9.sp,
+                            lineHeight = 12.sp,
                             color = Cream.copy(alpha = 0.75f),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -765,11 +760,11 @@ private fun TaskAndStatsRow(
         Column(
             modifier = Modifier
                 .weight(1f)
-                .height(138.dp)
+                .height(102.dp)
                 .clip(RoundedCornerShape(22.dp))
                 .background(Brush.verticalGradient(listOf(CardGreen2, CardGreen)))
                 .border(1.dp, GoldBorder.copy(alpha = 0.5f), RoundedCornerShape(22.dp))
-                .padding(14.dp)
+                .padding(11.dp)
                 .testTag("home_daily_task"),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
@@ -779,7 +774,7 @@ private fun TaskAndStatsRow(
                 Text(
                     text = if (isArabicUi) "مهامك اليومية" else "Your daily tasks",
                     fontFamily = CairoFontFamily,
-                    fontSize = 15.sp,
+                    fontSize = 13.5.sp,
                     fontWeight = FontWeight.ExtraBold,
                     color = Cream,
                     maxLines = 1
@@ -833,11 +828,11 @@ private fun TaskAndStatsRow(
         Column(
             modifier = Modifier
                 .weight(1f)
-                .height(138.dp)
+                .height(102.dp)
                 .clip(RoundedCornerShape(22.dp))
                 .background(Brush.verticalGradient(listOf(CardGreen2, CardGreen)))
                 .border(1.dp, GoldBorder.copy(alpha = 0.5f), RoundedCornerShape(22.dp))
-                .padding(14.dp)
+                .padding(11.dp)
                 .testTag("home_today_stats"),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
@@ -847,7 +842,7 @@ private fun TaskAndStatsRow(
                 Text(
                     text = if (isArabicUi) "إحصائياتك اليوم" else "Your stats today",
                     fontFamily = CairoFontFamily,
-                    fontSize = 15.sp,
+                    fontSize = 13.5.sp,
                     fontWeight = FontWeight.ExtraBold,
                     color = Cream,
                     maxLines = 1
@@ -909,7 +904,7 @@ private fun StatLine(label: String, value: String, done: Boolean) {
 @Composable
 private fun ProgressRing(progress: Float) {
     val clamped = progress.coerceIn(0f, 1f)
-    Box(modifier = Modifier.size(72.dp), contentAlignment = Alignment.Center) {
+    Box(modifier = Modifier.size(58.dp), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val stroke = 9.dp.toPx()
             val inset = stroke / 2f

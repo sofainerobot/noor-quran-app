@@ -39,6 +39,7 @@ import com.example.ui.screens.HomeDashboardScreen
 import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.LibraryScreen
 import com.example.ui.screens.PrayerScreen
+import com.example.ui.screens.SettingsSheet
 import com.example.ui.screens.SpiritualScreen
 import com.example.ui.screens.StudyHubScreen
 import com.example.ui.state.ExploreUiState
@@ -261,6 +262,22 @@ class DesignScreenshotsTest {
         composeRule.onNodeWithTag("academy_back").performClick()
         composeRule.onNodeWithTag("academy_dashboard_btn").performScrollTo().performClick()
         shot("10-academy-dashboard")
+    }
+
+    @Test fun settings() = capture("14-settings") {
+        SettingsSheet(
+            settings = settings, strings = strings, isArabicUi = true,
+            onDismiss = {}, onThemeModeChange = {}, onAccentStyleChange = {},
+            onMushafPageStyleChange = {}, onLanguageChange = {},
+            onReadingModeChange = {}, onScriptChange = {},
+            onArabicSizeChange = {}, onTranslationSizeChange = {},
+            onShowTranslationChange = {}, onShowInlineTafsirChange = {},
+            onTajweedColorsChange = {}, onPrimaryTranslationChange = {},
+            onDualTranslationChange = {}, onSecondaryTranslationChange = {},
+            onTafsirChange = {}, onReciterChange = {}, onAutoScrollChange = {},
+            onPageTurnSoundChange = {}, onButtonClickSoundChange = {},
+            onAdhanSoundChange = {}, onAdhanVoiceChange = {}
+        )
     }
 
     @Test fun adminPanel() {

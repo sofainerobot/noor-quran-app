@@ -380,7 +380,7 @@ fun <T> FloatingQuranNavBar(
             contentDescription = null,
             contentScale = ContentScale.Crop,
             alignment = Alignment.BottomCenter,
-            modifier = Modifier.fillMaxWidth().height(22.dp)
+            modifier = Modifier.fillMaxWidth().height(14.dp)
         )
         Row(
             modifier = Modifier
@@ -462,8 +462,8 @@ fun <T> FloatingQuranNavBar(
                             AppSoundManager.playButtonClick(buttonSoundEnabled)
                             onSelect(item.tab)
                         }
-                        .defaultMinSize(minHeight = if (isCenter) 72.dp else 64.dp)
-                        .padding(vertical = 8.dp, horizontal = 2.dp)
+                        .defaultMinSize(minHeight = if (isCenter) 62.dp else 56.dp)
+                        .padding(vertical = 5.dp, horizontal = 2.dp)
                         .testTag(item.testTag),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
@@ -475,8 +475,8 @@ fun <T> FloatingQuranNavBar(
                             contentScale = ContentScale.Fit,
                             alpha = if (isSelected) 1f else 0.82f,
                             modifier = Modifier.size(
-                                width = if (isCenter) 46.dp else 38.dp,
-                                height = if (isCenter) 34.dp else 30.dp
+                                width = if (isCenter) 42.dp else 34.dp,
+                                height = if (isCenter) 29.dp else 25.dp
                             )
                         )
                     } else {

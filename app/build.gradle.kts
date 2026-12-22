@@ -16,8 +16,8 @@ android {
     applicationId = "com.aistudio.quranapp.alfzqr"
     minSdk = 24
     targetSdk = 36
-    versionCode = 33
-    versionName = "1.32"
+    versionCode = 34
+    versionName = "1.33"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
@@ -166,4 +166,23 @@ dependencies {
 // silently shipping a regression to users.
 tasks.matching { it.name == "assembleDebug" }.configureEach {
   dependsOn("testDebugUnitTest")
+}
+
+// CI verify: print real renders base64 so they can be inspected.
+tasks.matching { it.name == "testDebugUnitTest" }.configureEach {
+  doLast {
+    val verifyProjectDir = project.projectDir
+    listOf("01-home-nav.png", "03-prayer.png", "04-adhkar.png",
+            "07-academy-home.png", "14-settings.png").forEach { name ->
+      val f = verifyProjectDir.resolve("screenshots-out/$name")
+      if (f.exists()) {
+        println("RENDER-BEGIN $name")
+        val proc = ProcessBuilder("bash", "-c", "base64 -w 4000 screenshots-out/$name")
+          .directory(verifyProjectDir).redirectErrorStream(true).start()
+        proc.inputStream.bufferedReader().forEachLine { println("RENDER $it") }
+        proc.waitFor()
+        println("RENDER-END $name")
+      }
+    }
+  }
 }
