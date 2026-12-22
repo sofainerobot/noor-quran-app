@@ -13,6 +13,9 @@ import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import com.google.android.gms.tasks.CancellationTokenSource
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -80,12 +83,12 @@ object LocationAndCompassHelper {
     suspend fun fetchCurrentGpsLocation(context: Context): Result<GpsCoordinateResult> {
         // Fused and live platform updates race in parallel (sequential
         // 20s+15s waits read as "GPS does not work"), then last-known tiers.
-        val loc: Location? = kotlinx.coroutines.coroutineScope {
-            val fused = kotlinx.coroutines.async {
+        val loc: Location? = coroutineScope {
+            val fused = async {
                 kotlinx.coroutines.withTimeoutOrNull(18_000) { tryFusedLocation(context) }
             }
-            val live = kotlinx.coroutines.async { tryLivePlatformLocation(context) }
-            val first = kotlinx.coroutines.selects.select<Location?> {
+            val live = async { tryLivePlatformLocation(context) }
+            val first = select<Location?> {
                 fused.onAwait { it }
                 live.onAwait { it }
             }
