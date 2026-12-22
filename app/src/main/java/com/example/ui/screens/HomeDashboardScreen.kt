@@ -251,8 +251,8 @@ private fun HeroHeader(
             Modifier.fillMaxSize().background(
                 Brush.horizontalGradient(
                     0f to Color.Transparent,
-                    0.52f to Color.Transparent,
-                    0.82f to DeepBg.copy(alpha = 0.82f),
+                    0.36f to Color.Transparent,
+                    0.58f to DeepBg.copy(alpha = 0.78f),
                     1f to DeepBg
                 )
             )
@@ -292,7 +292,7 @@ private fun HeroHeader(
                 .align(Alignment.TopStart)
                 // Right-hand text block only, clear of the salawat line
                 // above and the minaret artwork on the left.
-                .fillMaxWidth(0.68f)
+                .fillMaxWidth(0.60f)
                 .padding(start = 12.dp, end = 12.dp, top = scaled(62f, m, 0.65f).dp),
             // One aligned stack (سفيان 2026-12-22): greeting, Hijri date
             // and Gregorian date in one place, line under line, organised.
@@ -304,7 +304,7 @@ private fun HeroHeader(
                 fontFamily = if (isArabicUi) AmiriFontFamily else CairoFontFamily,
                 // Shrinks as system font grows so the greeting stays
                 // on ONE line even at large font scale.
-                fontSize = (16.5f / Math.pow(m.toDouble(), 0.65).toFloat()).sp,
+                fontSize = (15.5f / Math.pow(m.toDouble(), 0.65).toFloat()).sp,
                 lineHeight = (21f / Math.pow(m.toDouble(), 0.65).toFloat()).sp,
                 fontWeight = FontWeight.ExtraBold,
                 color = Cream,
