@@ -231,9 +231,11 @@ NoorScreenHeader(screenTitle, if (isArabicUi) "سكينة يومية بتصمي�
                         text = {
                             Text(
                                 text = strings.adhkarTitle,
-                                fontSize = 12.sp,
-                                maxLines = 1,
-                                softWrap = false,
+                                fontSize = 10.5.sp,
+                                lineHeight = 14.sp,
+                                textAlign = TextAlign.Center,
+                                maxLines = 2,
+                                softWrap = true,
                                 overflow = TextOverflow.Ellipsis
                             )
                         },
@@ -246,9 +248,11 @@ NoorScreenHeader(screenTitle, if (isArabicUi) "سكينة يومية بتصمي�
                         text = {
                             Text(
                                 text = strings.tasbihTitle,
-                                fontSize = 12.sp,
-                                maxLines = 1,
-                                softWrap = false,
+                                fontSize = 10.5.sp,
+                                lineHeight = 14.sp,
+                                textAlign = TextAlign.Center,
+                                maxLines = 2,
+                                softWrap = true,
                                 overflow = TextOverflow.Ellipsis
                             )
                         },
@@ -261,9 +265,11 @@ NoorScreenHeader(screenTitle, if (isArabicUi) "سكينة يومية بتصمي�
                         text = {
                             Text(
                                 text = strings.ruqyahTitle,
-                                fontSize = 12.sp,
-                                maxLines = 1,
-                                softWrap = false,
+                                fontSize = 10.5.sp,
+                                lineHeight = 14.sp,
+                                textAlign = TextAlign.Center,
+                                maxLines = 2,
+                                softWrap = true,
                                 overflow = TextOverflow.Ellipsis
                             )
                         },
@@ -276,9 +282,11 @@ NoorScreenHeader(screenTitle, if (isArabicUi) "سكينة يومية بتصمي�
                         text = {
                             Text(
                                 text = strings.names99Title,
-                                fontSize = 12.sp,
-                                maxLines = 1,
-                                softWrap = false,
+                                fontSize = 10.5.sp,
+                                lineHeight = 14.sp,
+                                textAlign = TextAlign.Center,
+                                maxLines = 2,
+                                softWrap = true,
                                 overflow = TextOverflow.Ellipsis
                             )
                         },
@@ -291,9 +299,11 @@ NoorScreenHeader(screenTitle, if (isArabicUi) "سكينة يومية بتصمي�
                         text = {
                             Text(
                                 text = strings.prophetsTitle,
-                                fontSize = 12.sp,
-                                maxLines = 1,
-                                softWrap = false,
+                                fontSize = 10.5.sp,
+                                lineHeight = 14.sp,
+                                textAlign = TextAlign.Center,
+                                maxLines = 2,
+                                softWrap = true,
                                 overflow = TextOverflow.Ellipsis
                             )
                         },

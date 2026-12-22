@@ -167,27 +167,3 @@ dependencies {
 tasks.matching { it.name == "assembleDebug" }.configureEach {
   dependsOn("testDebugUnitTest")
 }
-
-// TEMP-VERIFY-1.32: print real Robolectric renders (base64) to CI log for
-// visual verification; removed in clean build.
-val verifyProjectDir = projectDir
-val verifyCi = providers.environmentVariable("CI").orNull
-tasks.matching { it.name == "testDebugUnitTest" }.configureEach {
-  doLast {
-    if (verifyCi == "true") {
-      listOf("01-home-nav.png", "03-prayer.png", "04-adhkar.png",
-             "07-academy-home.png", "11-notification-collapsed.png",
-             "12-notification-expanded.png").forEach { name ->
-        val f = verifyProjectDir.resolve("screenshots-out/$name")
-        if (f.exists()) {
-          println("RENDER-BEGIN $name")
-          val proc = ProcessBuilder("bash", "-c", "base64 -w 4000 screenshots-out/$name")
-            .directory(verifyProjectDir).redirectErrorStream(true).start()
-          proc.inputStream.bufferedReader().forEachLine { println("RENDER $it") }
-          proc.waitFor()
-          println("RENDER-END $name")
-        }
-      }
-    }
-  }
-}
