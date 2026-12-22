@@ -23,6 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
@@ -59,6 +60,8 @@ import com.example.R
 import com.example.admin.AdminNotifications
 import com.example.admin.FcmSender
 import com.example.admin.OWNER_EMAIL
+import com.example.admin.AppIconManager
+import com.example.admin.ImageRequirements
 import com.example.admin.RemoteConfigStore
 import com.example.ui.state.allAdminTextLines
 import com.example.ui.components.NoorCardShape
@@ -404,6 +407,9 @@ private fun AdminPanelContent(
     var backupText by remember { mutableStateOf("") }
     var notifDelayHours by remember { mutableStateOf("") }
     var cfgTexts by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
+    var cfgHeroImageUrl by remember { mutableStateOf("") }
+    var cfgIconChoice by remember { mutableStateOf(AppIconManager.CHOICE_BLUE) }
+    var cfgIconImageUrl by remember { mutableStateOf("") }
     var textSearch by remember { mutableStateOf("") }
     var savingConfig by remember { mutableStateOf(false) }
     var configStatus by remember { mutableStateOf<String?>(null) }
@@ -462,6 +468,10 @@ private fun AdminPanelContent(
                     cfgDailyText = doc.getString("dailyText").orEmpty()
                     cfgBanned = ((doc.get("bannedDeviceIds") as? List<*>)
                         ?.mapNotNull { it as? String } ?: emptyList()).joinToString(",")
+                    cfgHeroImageUrl = doc.getString("heroImageUrl").orEmpty()
+                    cfgIconChoice = doc.getString("iconChoice").orEmpty()
+                        .ifBlank { AppIconManager.CHOICE_BLUE }
+                    cfgIconImageUrl = doc.getString("iconImageUrl").orEmpty()
                     cfgTexts = (doc.get("texts") as? Map<*, *>)?.entries
                         ?.mapNotNull { (k, v) ->
                             val key = k as? String ?: return@mapNotNull null
@@ -474,7 +484,7 @@ private fun AdminPanelContent(
 
     val dateFormat = remember { SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US) }
 
-    fun saveConfig() {
+    fun doSaveConfig() {
             savingConfig = true
             configStatus = null
             val cleanTexts = cfgTexts.mapValues { it.value.trim() }
@@ -507,7 +517,10 @@ private fun AdminPanelContent(
                 "dailyText" to cfgDailyText.trim(),
                 "bannedDeviceIds" to cfgBanned.split(",")
                     .map { it.trim() }.filter { it.isNotEmpty() },
-                "texts" to cleanTexts
+                "texts" to cleanTexts,
+        "heroImageUrl" to cfgHeroImageUrl.trim(),
+        "iconChoice" to cfgIconChoice,
+        "iconImageUrl" to cfgIconImageUrl.trim()
             )
             // Full replace (no merge): a cleared text field must really
             // disappear from Firestore, merge would keep the old line.
@@ -518,12 +531,52 @@ private fun AdminPanelContent(
                     // Reflect on this device immediately, even before the
                     // Firestore listener round-trips.
                     RemoteConfigStore.applyTexts(cleanTexts)
+            AppIconManager.apply(
+                // context captured from composition below via LocalContext
+                // is unavailable here; the app applies the choice live
+                // from remote config on every install.
+                db.app.applicationContext, cfgIconChoice
+            )
                     configStatus = "تم الحفظ ✅ يصل التغيير للمستخدمين مباشرة."
                 }
                 .addOnFailureListener {
                     savingConfig = false
                     configStatus = "فشل الحفظ. تحقق من الاتصال وقواعد Firestore."
                 }
+    }
+
+    fun saveConfig() {
+        // Validate image dimensions BEFORE saving: an unsuitable size
+        // cannot be set, and the error shows the required size.
+        val heroUrl = cfgHeroImageUrl.trim()
+        val iconUrl = cfgIconImageUrl.trim()
+        if (heroUrl.isEmpty() && iconUrl.isEmpty()) {
+            doSaveConfig()
+            return
+        }
+        savingConfig = true
+        configStatus = "جارٍ التحقق من أبعاد الصور…"
+        scope.launch {
+            if (heroUrl.isNotEmpty()) {
+                val dims = ImageRequirements.fetchDimensions(heroUrl)
+                val error = ImageRequirements.heroError(dims?.first ?: 0, dims?.second ?: 0)
+                if (error != null) {
+                    savingConfig = false
+                    configStatus = error
+                    return@launch
+                }
+            }
+            if (iconUrl.isNotEmpty()) {
+                val dims = ImageRequirements.fetchDimensions(iconUrl)
+                val error = ImageRequirements.iconError(dims?.first ?: 0, dims?.second ?: 0)
+                if (error != null) {
+                    savingConfig = false
+                    configStatus = error
+                    return@launch
+                }
+            }
+            doSaveConfig()
+        }
     }
 
     LazyColumn(
@@ -840,6 +893,56 @@ private fun AdminPanelContent(
                     cfgColorHex, { cfgColorHex = it },
                     "اللون الأساسي بصيغة HEX مثال: 0E5A47"
                 )
+            }
+        }
+
+        item {
+            AdminSection(
+                "أيقونة التطبيق وصورة المسجد في الواجهة",
+                "المقاسات المطلوبة: صورة المسجد في الواجهة ${ImageRequirements.HERO_REQUIRED} بكسل " +
+                    "(بانوراما 21:8)، وأيقونة التطبيق ${ImageRequirements.ICON_REQUIRED} بكسل (مربعة). " +
+                    "الصورة ذات المقاس غير المناسب لا يمكن تعيينها، وسيظهر لك المقاس المطلوب. " +
+                    "أيقونة المشغّل يغيّرها الاختيار بين الأيقونات المدمجة أدناه فعليًا على هواتف المستخدمين، " +
+                    "لأن أندرويد لا يسمح بأيقونة مشغّل من صورة خارجية؛ والصورة المخصصة تظهر داخل التطبيق."
+            ) {
+                Text("أيقونة المشغّل:", style = MaterialTheme.typography.bodyMedium)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(
+                        AppIconManager.CHOICE_BLUE to "الأزرق الليلي",
+                        AppIconManager.CHOICE_EMERALD to "الزمردي الذهبي"
+                    ).forEach { (choice, label) ->
+                        FilterChip(
+                            selected = cfgIconChoice == choice,
+                            onClick = { cfgIconChoice = choice },
+                            label = { Text(label) }
+                        )
+                    }
+                }
+                AdminField(
+                    cfgHeroImageUrl, { cfgHeroImageUrl = it },
+                    "رابط صورة المسجد في الواجهة (${ImageRequirements.HERO_REQUIRED} بكسل، فارغ = الأصلية)",
+                    keyboardType = KeyboardType.Uri
+                )
+                AdminField(
+                    cfgIconImageUrl, { cfgIconImageUrl = it },
+                    "رابط صورة أيقونة مخصصة داخل التطبيق (${ImageRequirements.ICON_REQUIRED} بكسل مربعة، اختياري)",
+                    keyboardType = KeyboardType.Uri
+                )
+                if (cfgIconImageUrl.isNotBlank()) {
+                    coil.compose.AsyncImage(
+                        model = cfgIconImageUrl.trim(),
+                        contentDescription = null,
+                        modifier = Modifier.size(72.dp)
+                    )
+                }
+                AdminPrimaryButton(
+                    text = if (savingConfig) "جارٍ الحفظ…" else "حفظ الأيقونة والصورة وتطبيقهما",
+                    enabled = !savingConfig,
+                    busy = savingConfig
+                ) { saveConfig() }
+                configStatus?.let {
+                    Text(it, style = MaterialTheme.typography.bodyMedium)
+                }
             }
         }
 

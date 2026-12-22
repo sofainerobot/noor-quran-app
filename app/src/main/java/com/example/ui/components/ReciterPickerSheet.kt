@@ -6,9 +6,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -26,14 +28,10 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.ModalBottomSheetProperties
-import androidx.compose.material3.SheetValue
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -47,6 +45,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.example.model.QuranCatalog
 import com.example.model.ReciterAudioMode
 import com.example.model.ReciterEdition
@@ -61,7 +61,6 @@ fun ReciterPickerSheet(
     onSelectReciter: (String) -> Unit,
     onDismiss: () -> Unit
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true, confirmValueChange = { it != SheetValue.Hidden })
     val allReciters = QuranCatalog.reciters
     var query by remember { mutableStateOf("") }
     // 0 = All, 1 = Ayah-by-Ayah, 2 = Full Surah, 3 = Warsh/Qalun/Other Rewayat
@@ -89,16 +88,20 @@ fun ReciterPickerSheet(
         }
     }
 
-    ModalBottomSheet(
-        dragHandle = null,
-        // No sheet drag: it intercepted list scrolling (stutter).
-        sheetGesturesEnabled = false,
+    // Full-screen dialog, NOT a bottom sheet: sheet drag intercepted
+    // list scrolling (scroll a little, stop, continue). Close button only.
+    Dialog(
         onDismissRequest = { /* only the close button dismisses */ },
-        sheetState = sheetState,
-        properties = ModalBottomSheetProperties(
-            shouldDismissOnBackPress = false
+        properties = DialogProperties(
+            usePlatformDefaultWidth = false,
+            dismissOnBackPress = false,
+            dismissOnClickOutside = false
         )
     ) {
+        Surface(
+            modifier = Modifier.fillMaxSize(),
+            color = MaterialTheme.colorScheme.background
+        ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -189,7 +192,7 @@ fun ReciterPickerSheet(
             LazyColumn(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(380.dp),
+                    .weight(1f),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 items(
@@ -208,6 +211,7 @@ fun ReciterPickerSheet(
                     )
                 }
             }
+        }
         }
     }
 }

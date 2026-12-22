@@ -290,7 +290,18 @@ private fun HeroHeader(
             .clip(RoundedCornerShape(bottomStart = 26.dp, bottomEnd = 26.dp))
             .testTag("home_hero")
     ) {
-        Image(
+        if (remoteConfig.heroImageUrl.isNotBlank()) {
+            // Admin-set hero mosque image (validated 1680×640 in the
+            // panel); built-in artwork is placeholder and fallback.
+            coil.compose.AsyncImage(
+                model = remoteConfig.heroImageUrl,
+                contentDescription = null,
+                placeholder = painterResource(id = R.drawable.img_home_hero_mosque),
+                error = painterResource(id = R.drawable.img_home_hero_mosque),
+                contentScale = ContentScale.FillBounds,
+                modifier = Modifier.fillMaxSize()
+            )
+        } else Image(
             painter = painterResource(id = R.drawable.img_home_hero_mosque),
             contentDescription = null,
             // FillBounds: the complete artwork (mosque + crescent on the

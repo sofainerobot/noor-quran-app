@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.LayoutDirection
 import com.example.admin.AppRemoteConfig
+import com.example.admin.ImageRequirements
 import com.example.admin.RemoteConfigStore
 import com.example.data.local.UserSettings
 import com.example.model.AppLanguage
@@ -173,5 +174,19 @@ class AdminTextsTest {
         }
         composeRule.onNodeWithText("اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ ﷺ")
             .assertIsDisplayed()
+    }
+
+    @Test
+    fun imageRequirements_rejectUnsuitableSizesWithRequiredSize() {
+        assertEquals(null, ImageRequirements.heroError(1680, 640))
+        assertEquals(null, ImageRequirements.heroError(1344, 512))
+        val heroBad = ImageRequirements.heroError(1024, 1024)
+        assertTrue(heroBad != null && "1680×640" in heroBad)
+        assertTrue(ImageRequirements.heroError(800, 305) != null)
+        assertEquals(null, ImageRequirements.iconError(1024, 1024))
+        assertEquals(null, ImageRequirements.iconError(512, 512))
+        val iconBad = ImageRequirements.iconError(1024, 768)
+        assertTrue(iconBad != null && "1024×1024" in iconBad)
+        assertTrue(ImageRequirements.iconError(256, 256) != null)
     }
 }

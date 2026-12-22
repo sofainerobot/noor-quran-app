@@ -58,7 +58,13 @@ data class AppRemoteConfig(
     val bannedDeviceIds: List<String> = emptyList(),
     /** Owner-edited app lines (admin panel "كل سطر في التطبيق"),
      *  key -> replacement text. Blank/absent = built-in default. */
-    val texts: Map<String, String> = emptyMap()
+    val texts: Map<String, String> = emptyMap(),
+    /** Home hero mosque image URL (admin, validated 1680×640). */
+    val heroImageUrl: String = "",
+    /** Launcher icon choice: "blue" or "emerald" (bundled aliases). */
+    val iconChoice: String = "",
+    /** Custom icon artwork URL (validated square), shown in-app. */
+    val iconImageUrl: String = 
 )
 
 /** Live listener on `config/app`; falls back to defaults when offline/absent. */

@@ -178,6 +178,12 @@ fun QuranAppRoot(
         )
     }
     var showAdminPanel by remember { mutableStateOf(false) }
+    // Admin launcher-icon choice applies live on every install.
+    LaunchedEffect(remoteConfig.iconChoice) {
+        if (remoteConfig.iconChoice.isNotBlank()) {
+            com.example.admin.AppIconManager.apply(context, remoteConfig.iconChoice)
+        }
+    }
     val remotePrimary = remember(remoteConfig.primaryColorHex) {
         val hex = remoteConfig.primaryColorHex.trim().removePrefix("#")
         if (hex.length == 6) {

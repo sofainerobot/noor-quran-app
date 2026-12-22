@@ -7,9 +7,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -27,13 +29,10 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.ModalBottomSheetProperties
-import androidx.compose.material3.SheetValue
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -48,6 +47,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.example.prayer.CityOption
 import com.example.prayer.CountryOption
 import com.example.prayer.DivisionOption
@@ -72,7 +73,6 @@ fun PrayerLocationPickerSheet(
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true, confirmValueChange = { it != SheetValue.Hidden })
     var selectedCountry by remember { mutableStateOf<CountryOption?>(null) }
     var selectedDivision by remember { mutableStateOf<DivisionOption?>(null) }
     var query by remember { mutableStateOf("") }
@@ -153,19 +153,24 @@ fun PrayerLocationPickerSheet(
     val divLabel = if (isArabicUi) labels?.get(0) ?: "" else labels?.get(2) ?: ""
     val placeLabel = if (isArabicUi) labels?.get(1) ?: "" else labels?.get(3) ?: ""
 
-    ModalBottomSheet(
-        dragHandle = null,
-        // No sheet drag: it intercepted list scrolling (stutter).
-        sheetGesturesEnabled = false,
+    // Full-screen dialog, NOT a bottom sheet: sheet drag intercepted
+    // list scrolling (scroll a little, stop, continue). Close button only.
+    Dialog(
         onDismissRequest = { /* only the close button dismisses */ },
-        sheetState = sheetState,
-        properties = ModalBottomSheetProperties(
-            shouldDismissOnBackPress = false
+        properties = DialogProperties(
+            usePlatformDefaultWidth = false,
+            dismissOnBackPress = false,
+            dismissOnClickOutside = false
         )
     ) {
+        Surface(
+            modifier = Modifier.fillMaxSize(),
+            color = MaterialTheme.colorScheme.background
+        ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
-                .navigationBarsPadding().padding(bottom = 24.dp),
+            modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)
+                .statusBarsPadding().navigationBarsPadding()
+                .padding(top = 16.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             // Header
@@ -246,7 +251,7 @@ fun PrayerLocationPickerSheet(
             )
 
             LazyColumn(
-                modifier = Modifier.fillMaxWidth().height(400.dp)
+                modifier = Modifier.fillMaxWidth().weight(1f)
                     .testTag("prayer_picker_list"),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
@@ -336,6 +341,7 @@ fun PrayerLocationPickerSheet(
                     }
                 }
             }
+        }
         }
     }
 }

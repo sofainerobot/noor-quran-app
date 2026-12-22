@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -19,15 +20,12 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.ModalBottomSheetProperties
-import androidx.compose.material3.SheetValue
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -42,6 +40,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -96,19 +96,23 @@ fun SettingsSheet(
     remoteUpdateMessage: String = "",
     remoteUpdateLink: String = ""
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true, confirmValueChange = { it != SheetValue.Hidden })
     var showReciterSheet by remember { mutableStateOf(false) }
 
-    ModalBottomSheet(
-        dragHandle = null,
-        // No sheet drag: it intercepted list scrolling (stutter).
-        sheetGesturesEnabled = false,
+    // Full-screen dialog, NOT a bottom sheet: sheet drag intercepted
+    // list scrolling (scroll a little, stop, continue). Close button only.
+    Dialog(
         onDismissRequest = { /* only the close button dismisses */ },
-        sheetState = sheetState,
-        properties = ModalBottomSheetProperties(
-            shouldDismissOnBackPress = false
+        properties = DialogProperties(
+            usePlatformDefaultWidth = false,
+            dismissOnBackPress = false,
+            dismissOnClickOutside = false
         )
     ) {
+        Surface(
+            modifier = Modifier.fillMaxSize(),
+            color = MaterialTheme.colorScheme.background
+        ) {
+        Column(Modifier.fillMaxSize()) {
         // Sticky header: «إغلاق» must stay visible however deep the user
         // scrolls — it is the only exit (swipe/back/outside are disabled).
         // Top inset + padding: fully expanded, the sheet reaches the top
@@ -140,6 +144,7 @@ fun SettingsSheet(
         LazyColumn(
             modifier = Modifier
                 .fillMaxWidth()
+                .weight(1f)
                 .padding(horizontal = 20.dp)
                 .navigationBarsPadding()
                 .testTag("settings_list"),
@@ -787,6 +792,8 @@ fun SettingsSheet(
                     // above five times, then signs in with his Gmail.
                 }
             }
+        }
+        }
         }
     }
     if (showReciterSheet) {
