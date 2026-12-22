@@ -64,7 +64,11 @@ data class AppRemoteConfig(
     /** Launcher icon choice: "blue" or "emerald" (bundled aliases). */
     val iconChoice: String = "",
     /** Custom icon artwork URL (validated square), shown in-app. */
-    val iconImageUrl: String = ""
+    val iconImageUrl: String = "",
+    /** Lantern rain over the app (admin toggle, default on). */
+    val lanternRainEnabled: Boolean = true,
+    /** Swaying lantern in the prayer notification (admin toggle). */
+    val notificationLanternEnabled: Boolean = true
 )
 
 /** Live listener on `config/app`; falls back to defaults when offline/absent. */
@@ -81,6 +85,14 @@ object RemoteConfigStore {
     /** Apply owner-edited lines immediately on this device (admin save
      *  success) and persist them, so the edit shows in the app at once
      *  and survives restarts/offline until Firestore confirms. */
+    /** Apply admin toggles immediately on this device after save. */
+    fun applyLanternToggles(rain: Boolean, notification: Boolean) {
+        _config.value = _config.value.copy(
+            lanternRainEnabled = rain,
+            notificationLanternEnabled = notification
+        )
+    }
+
     fun applyTexts(texts: Map<String, String>) {
         val clean = texts.mapValues { it.value.trim() }.filterValues { it.isNotEmpty() }
         _config.value = _config.value.copy(texts = clean)
@@ -157,7 +169,13 @@ object RemoteConfigStore {
                                         ?.takeIf { it.isNotEmpty() }
                                         ?: return@mapNotNull null
                                     key to value
-                                }?.toMap() ?: emptyMap()
+                                }?.toMap() ?: emptyMap(),
+                            heroImageUrl = snapshot.getString("heroImageUrl").orEmpty(),
+                            iconChoice = snapshot.getString("iconChoice").orEmpty(),
+                            iconImageUrl = snapshot.getString("iconImageUrl").orEmpty(),
+                            lanternRainEnabled = snapshot.getBoolean("lanternRainEnabled") ?: true,
+                            notificationLanternEnabled =
+                                snapshot.getBoolean("notificationLanternEnabled") ?: true
                         ).also { persistTexts(it.texts) }
                     }
                 }

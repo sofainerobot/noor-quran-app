@@ -93,6 +93,13 @@ object PrayerCountdownNotification {
             // Custom layout: label first, live remaining time below it.
             // The system chronometer in the header sat above the label.
             fun makeViews(layout: Int) = RemoteViews(context.packageName, layout).apply {
+                // Admin toggle for the swaying notification lantern.
+                setViewVisibility(
+                    R.id.prayer_countdown_lantern,
+                    if (com.example.admin.RemoteConfigStore.config.value
+                            .notificationLanternEnabled
+                    ) View.VISIBLE else View.GONE
+                )
                 setTextViewText(R.id.prayer_countdown_title, title)
                 setTextViewText(R.id.prayer_countdown_meta, meta)
                 setTextViewText(R.id.prayer_countdown_label, label)

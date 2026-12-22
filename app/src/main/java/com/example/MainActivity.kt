@@ -979,7 +979,7 @@ fun QuranAppRoot(
 
                 // Lantern rain over the whole app (background layer,
                 // no touch handling, paused when not resumed).
-                LanternRain()
+                if (remoteConfig.lanternRainEnabled) LanternRain()
 
                 if (showSplash) {
                     NoorQuranSplashOverlay(

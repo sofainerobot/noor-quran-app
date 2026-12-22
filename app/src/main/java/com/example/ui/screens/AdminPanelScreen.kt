@@ -410,6 +410,8 @@ private fun AdminPanelContent(
     var cfgHeroImageUrl by remember { mutableStateOf("") }
     var cfgIconChoice by remember { mutableStateOf(AppIconManager.CHOICE_BLUE) }
     var cfgIconImageUrl by remember { mutableStateOf("") }
+    var cfgLanternRain by remember { mutableStateOf(true) }
+    var cfgNotificationLantern by remember { mutableStateOf(true) }
     var textSearch by remember { mutableStateOf("") }
     var savingConfig by remember { mutableStateOf(false) }
     var configStatus by remember { mutableStateOf<String?>(null) }
@@ -472,6 +474,8 @@ private fun AdminPanelContent(
                     cfgIconChoice = doc.getString("iconChoice").orEmpty()
                         .ifBlank { AppIconManager.CHOICE_BLUE }
                     cfgIconImageUrl = doc.getString("iconImageUrl").orEmpty()
+                    cfgLanternRain = doc.getBoolean("lanternRainEnabled") ?: true
+                    cfgNotificationLantern = doc.getBoolean("notificationLanternEnabled") ?: true
                     cfgTexts = (doc.get("texts") as? Map<*, *>)?.entries
                         ?.mapNotNull { (k, v) ->
                             val key = k as? String ?: return@mapNotNull null
@@ -520,7 +524,9 @@ private fun AdminPanelContent(
                 "texts" to cleanTexts,
         "heroImageUrl" to cfgHeroImageUrl.trim(),
         "iconChoice" to cfgIconChoice,
-        "iconImageUrl" to cfgIconImageUrl.trim()
+        "iconImageUrl" to cfgIconImageUrl.trim(),
+        "lanternRainEnabled" to cfgLanternRain,
+        "notificationLanternEnabled" to cfgNotificationLantern
             )
             // Full replace (no merge): a cleared text field must really
             // disappear from Firestore, merge would keep the old line.
@@ -531,6 +537,7 @@ private fun AdminPanelContent(
                     // Reflect on this device immediately, even before the
                     // Firestore listener round-trips.
                     RemoteConfigStore.applyTexts(cleanTexts)
+            RemoteConfigStore.applyLanternToggles(cfgLanternRain, cfgNotificationLantern)
             AppIconManager.apply(
                 // context captured from composition below via LocalContext
                 // is unavailable here; the app applies the choice live
@@ -928,6 +935,12 @@ private fun AdminPanelContent(
                     "رابط صورة أيقونة مخصصة داخل التطبيق (${ImageRequirements.ICON_REQUIRED} بكسل مربعة، اختياري)",
                     keyboardType = KeyboardType.Uri
                 )
+                AdminSwitchRow("مطر الفوانيس في التطبيق", cfgLanternRain) {
+                    cfgLanternRain = it
+                }
+                AdminSwitchRow("فانوس إشعار الصلاة المتأرجح", cfgNotificationLantern) {
+                    cfgNotificationLantern = it
+                }
                 if (cfgIconImageUrl.isNotBlank()) {
                     coil.compose.AsyncImage(
                         model = cfgIconImageUrl.trim(),
