@@ -247,16 +247,8 @@ private fun HeroHeader(
             contentScale = ContentScale.FillBounds,
             modifier = Modifier.fillMaxSize()
         )
-        Box(
-            Modifier.fillMaxSize().background(
-                Brush.horizontalGradient(
-                    0f to Color.Transparent,
-                    0.36f to Color.Transparent,
-                    0.58f to DeepBg.copy(alpha = 0.78f),
-                    1f to DeepBg
-                )
-            )
-        )
+        // No dark overlay (سفيان 2026-12-22): the complete mosque artwork
+        // shows across the whole header with no black half.
 
         // Top row is physical: gear left, salawat centre.
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
@@ -295,8 +287,12 @@ private fun HeroHeader(
                 .fillMaxWidth(0.60f)
                 .padding(start = 12.dp, end = 12.dp, top = scaled(62f, m, 0.65f).dp),
             // One aligned stack (سفيان 2026-12-22): greeting, Hijri date
-            // and Gregorian date in one place, line under line, organised.
-            horizontalAlignment = if (isArabicUi) Alignment.End else Alignment.Start,
+            // and Gregorian date together in one place, line under line,
+            // all starting from the same side (the right side in Arabic,
+            // where the blackness used to show). Alignment.Start is the
+            // start edge in both directions (right in RTL, left in LTR);
+            // End pushed the shorter date lines away from the greeting.
+            horizontalAlignment = Alignment.Start,
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             Text(
@@ -558,7 +554,10 @@ private fun AyahOfDayCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(scaled(114f, m, 1.3f).dp)
+            // Taller so the surah-reference line under the ayah is fully
+            // visible at large font, never clipped by the card bottom
+            // (سفيان's device crop 2026-12-22).
+            .height(scaled(128f, m, 1.3f).dp)
             .clip(RoundedCornerShape(24.dp))
             .border(1.dp, GoldBorder.copy(alpha = 0.55f), RoundedCornerShape(24.dp))
             .clickable(onClick = onOpenVerse)
@@ -668,10 +667,11 @@ private fun AyahOfDayCard(
                         },
                         fontFamily = CairoFontFamily,
                         fontSize = 12.5.sp,
+                        lineHeight = 17.sp,
                         color = Cream.copy(alpha = 0.88f),
                         textAlign = TextAlign.Center,
                         maxLines = 1,
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth().padding(top = 3.dp)
                     )
                 }
             }

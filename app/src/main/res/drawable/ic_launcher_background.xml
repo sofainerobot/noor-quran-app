@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Deep blue night matching سفيان's new icon artwork edges, so no
+     launcher mask shows a mismatched border. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
     <gradient
-        android:startColor="#0A4A38"
-        android:centerColor="#06382A"
-        android:endColor="#04261D"
+        android:startColor="#0B326E"
+        android:centerColor="#07265C"
+        android:endColor="#041A42"
         android:angle="270" />
 </shape>
