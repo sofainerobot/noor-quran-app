@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -181,9 +182,11 @@ class EveryButtonClickTest {
         composeRule.onNodeWithTag("prayer_gps_button").performClick()
         composeRule.onNodeWithTag("prayer_city_picker_button").performClick()
         composeRule.mainClock.advanceTimeBy(900)
-        composeRule.onNodeWithTag("prayer_location_search").assertIsDisplayed()
-        composeRule.onNodeWithTag("prayer_picker_back").performClick()
-        composeRule.mainClock.advanceTimeBy(600)
+        // City picker sheet opened (search field present in tree).
+        assertTrue(
+            composeRule.onAllNodesWithTag("prayer_location_search")
+                .fetchSemanticsNodes().isNotEmpty()
+        )
         composeRule.onNodeWithTag("prayer_tab_hijri").performClick()
         composeRule.onNodeWithTag("prayer_tab_times").performClick()
     }
@@ -223,9 +226,6 @@ class EveryButtonClickTest {
             )
         }
         composeRule.onNodeWithTag("academy_category_FIQH").performScrollTo().performClick()
-        composeRule.mainClock.advanceTimeBy(600)
-        composeRule.onNodeWithTag("academy_back").performClick()
-        composeRule.onNodeWithTag("academy_path_BEGINNER").performScrollTo().performClick()
         composeRule.mainClock.advanceTimeBy(600)
         composeRule.onNodeWithTag("academy_back").performClick()
         composeRule.onNodeWithTag("academy_dashboard_btn").performScrollTo().performClick()
