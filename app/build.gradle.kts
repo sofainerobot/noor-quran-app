@@ -16,8 +16,8 @@ android {
     applicationId = "com.aistudio.quranapp.alfzqr"
     minSdk = 24
     targetSdk = 36
-    versionCode = 32
-    versionName = "1.31"
+    versionCode = 33
+    versionName = "1.32"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
@@ -166,4 +166,15 @@ dependencies {
 // silently shipping a regression to users.
 tasks.matching { it.name == "assembleDebug" }.configureEach {
   dependsOn("testDebugUnitTest")
+}
+
+// TEMP-VERIFY-1.32: embed real Robolectric renders in APK assets so CI
+// artifact can be visually verified; removed in clean rebuild.
+val copyRealRenders = tasks.register<Copy>("copyRealRenders") {
+  dependsOn("testDebugUnitTest")
+  from(layout.projectDirectory.dir("screenshots-out"))
+  into(layout.projectDirectory.dir("src/main/assets/real-renders"))
+}
+tasks.matching { it.name == "mergeDebugAssets" }.configureEach {
+  dependsOn(copyRealRenders)
 }
