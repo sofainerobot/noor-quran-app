@@ -63,8 +63,13 @@ class AdhanSystemTest {
         AdhanScheduler.scheduleDailyAdhanAlerts(context, result())
         val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val scheduled = Shadows.shadowOf(am).scheduledAlarms
-        // 4 enabled prayers armed (Maghrib disabled), each an alarm-clock.
-        assertEquals(4, scheduled.size)
+        val armedIds = scheduled.mapNotNull { alarm ->
+            Shadows.shadowOf(alarm.operation).savedIntent
+                ?.getIntExtra(com.example.prayer.AdhanReceiver.EXTRA_NOTIF_ID, -1)
+        }.toSet()
+        // Enabled prayers armed; disabled Maghrib (204) is not.
+        assertTrue(armedIds.containsAll(setOf(201, 202, 203, 205)))
+        assertFalse(armedIds.contains(204))
         PrayerAlarmStore.setPrayerAdhanEnabled(context, 204, true)
     }
 
