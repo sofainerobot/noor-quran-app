@@ -226,10 +226,10 @@ fun PremiumGradientCard(
     )
 
     val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    val gradient = if (isHighlighted) {
-        listOf(NoorPalette.DeepEmerald, NoorPalette.Emerald)
+    val gradient = if (isDark) {
+        listOf(Color(0xFF0A3D27), Color(0xFF052417))
     } else {
-        listOf(MaterialTheme.colorScheme.surface, MaterialTheme.colorScheme.surface)
+        listOf(Color(0xFFFFF8E7), Color(0xFFF3EAD2))
     }
 
     val borderColor = if (isHighlighted) {
@@ -252,7 +252,7 @@ fun PremiumGradientCard(
         )
         .clip(shape)
         .background(remember(gradient) { Brush.linearGradient(gradient) })
-        .border(if (isHighlighted) 1.dp else 0.7.dp, if (isHighlighted) NoorPalette.Champagne.copy(alpha=0.55f) else MaterialTheme.colorScheme.outline.copy(alpha=0.35f), shape)
+        .border(1.dp, NoorPalette.Champagne.copy(alpha = if (isHighlighted) 0.7f else 0.45f), shape)
 
     val clickableModifier = if (onClick != null) {
         baseModifier.clickable(

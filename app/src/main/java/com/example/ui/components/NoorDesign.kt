@@ -115,14 +115,27 @@ fun NoorScreenHeader(
     modifier: Modifier = Modifier,
     trailing: (@Composable () -> Unit)? = null
 ) {
-    Row(modifier.fillMaxWidth().padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            NoorEyebrow(if (isArabicUi) "نور القرآن" else "NOOR QURAN", MaterialTheme.colorScheme.secondary)
-            Spacer(Modifier.height(4.dp))
-            Text(title, style = MaterialTheme.typography.headlineMedium.copy(fontSize = 27.sp, lineHeight = 36.sp), fontFamily = if (isArabicUi) AmiriFontFamily else MaterialTheme.typography.headlineMedium.fontFamily, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onBackground, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            if (!subtitle.isNullOrBlank()) Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    // Reference identity on every screen: emerald arch hero, gold border,
+    // geometric pattern, cream/gold typography (not a plain text header).
+    Box(
+        modifier.fillMaxWidth().clip(NoorArchShape)
+            .background(Brush.linearGradient(listOf(Color(0xFF0E4D30), Color(0xFF052417))))
+            .border(1.dp, NoorPalette.Champagne.copy(alpha = 0.55f), NoorArchShape)
+    ) {
+        NoorPattern(Modifier.matchParentSize(), alpha = 0.08f)
+        Box(Modifier.matchParentSize().padding(7.dp).border(0.8.dp, NoorPalette.Champagne.copy(alpha = 0.25f), NoorArchShape))
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f)) {
+                NoorEyebrow(if (isArabicUi) "نور القرآن" else "NOOR QURAN", NoorPalette.Champagne)
+                Spacer(Modifier.height(4.dp))
+                Text(title, style = MaterialTheme.typography.headlineMedium.copy(fontSize = 27.sp, lineHeight = 36.sp), fontFamily = if (isArabicUi) AmiriFontFamily else MaterialTheme.typography.headlineMedium.fontFamily, fontWeight = FontWeight.ExtraBold, color = Color(0xFFFFF8E7), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                if (!subtitle.isNullOrBlank()) Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = Color(0xFFEDE3C8).copy(alpha = 0.88f))
+            }
+            trailing?.invoke()
         }
-        trailing?.invoke()
     }
 }
 
@@ -146,9 +159,9 @@ fun NoorListRow(
     modifier: Modifier = Modifier, selected: Boolean = false,
     trailing: (@Composable () -> Unit)? = null, onClick: (() -> Unit)? = null
 ) {
-    val bg by animateColorAsState(if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent, label = "row_bg")
+    val bg by animateColorAsState(if (selected) Color(0xFF0E4D30) else Color(0xFF07301F), label = "row_bg")
     Row(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(bg)
+        modifier.fillMaxWidth().clip(NoorCardShape).background(bg).border(1.dp, NoorPalette.Champagne.copy(alpha = if (selected) 0.65f else 0.35f), NoorCardShape)
             .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
             .defaultMinSize(minHeight = 60.dp).padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
