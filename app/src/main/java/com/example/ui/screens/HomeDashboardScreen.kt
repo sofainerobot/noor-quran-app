@@ -240,10 +240,11 @@ private fun HeroHeader(
             painter = painterResource(id = R.drawable.img_home_hero_mosque),
             contentDescription = null,
             contentScale = ContentScale.Crop,
-            // Physical left (BiasAlignment ignores RTL): the mosque and
-            // crescent on the left of the artwork stay fully visible;
-            // CenterStart in RTL cropped them off سفيان's phone.
-            alignment = BiasAlignment(-1f, 0f),
+            // BiasAlignment flips with layout direction: +1 is the
+            // physical left in Arabic RTL (mosque + crescent fully
+            // visible, opposite the greeting) and mirrors in English.
+            // CenterStart/-1 cropped the mosque off سفيان's phone.
+            alignment = BiasAlignment(1f, 0f),
             modifier = Modifier.fillMaxSize()
         )
         Box(
