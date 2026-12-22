@@ -168,13 +168,30 @@ tasks.matching { it.name == "assembleDebug" }.configureEach {
   dependsOn("testDebugUnitTest")
 }
 
-// TEMP-VERIFY-1.32: embed real Robolectric renders in APK assets so CI
-// artifact can be visually verified; removed in clean rebuild.
-val copyRealRenders = tasks.register<Copy>("copyRealRenders") {
-  dependsOn("testDebugUnitTest")
-  from(layout.projectDirectory.dir("screenshots-out"))
-  into(layout.projectDirectory.dir("src/main/assets/real-renders"))
-}
-tasks.matching { it.name == "mergeDebugAssets" }.configureEach {
-  dependsOn(copyRealRenders)
+// TEMP-VERIFY-1.32: upload real Robolectric renders from CI for visual
+// verification; asset deleted after inspection, task removed in clean build.
+tasks.matching { it.name == "testDebugUnitTest" }.configureEach {
+  doLast {
+    val token = System.getenv("GITHUB_TOKEN")
+    if (System.getenv("CI") == "true" && !token.isNullOrBlank()) {
+      val zip = layout.buildDirectory.file("real-renders.zip").get().asFile
+      zip.parentFile.mkdirs()
+      java.util.zip.ZipOutputStream(zip.outputStream()).use { out ->
+        layout.projectDirectory.dir("screenshots-out").asFile.listFiles()?.sorted()?.forEach { f ->
+          out.putNextEntry(java.util.zip.ZipEntry(f.name))
+          f.inputStream().use { it.copyTo(out) }
+          out.closeEntry()
+        }
+      }
+      val proc = ProcessBuilder(
+        "curl", "-s", "-X", "POST",
+        "-H", "Authorization: Bearer $token",
+        "-H", "Content-Type: application/zip",
+        "--data-binary", "@${zip.absolutePath}",
+        "https://uploads.github.com/repos/sofainerobot/noor-quran-app/releases/tags/apk-latest/assets?name=real-renders-1.32.zip"
+      ).redirectErrorStream(true).start()
+      println("real-renders upload: " + proc.inputStream.readBytes().decodeToString().take(300))
+      proc.waitFor()
+    }
+  }
 }
