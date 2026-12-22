@@ -220,7 +220,7 @@ private fun HeroHeader(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(160.dp)
+            .height(152.dp)
             .clip(RoundedCornerShape(bottomStart = 26.dp, bottomEnd = 26.dp))
             .testTag("home_hero")
     ) {
@@ -290,7 +290,7 @@ private fun HeroHeader(
         Column(
             modifier = Modifier
                 .align(Alignment.TopStart)
-                .padding(start = 12.dp, end = 12.dp, top = 48.dp),
+                .padding(start = 12.dp, end = 12.dp, top = 44.dp),
             horizontalAlignment = if (isArabicUi) Alignment.End else Alignment.Start,
             verticalArrangement = Arrangement.spacedBy(1.dp)
         ) {
@@ -521,7 +521,7 @@ private fun NextPrayerCard(
                 )
             }
             Text(
-                text = if (isArabicUi) "متبقي حتى الأذان ⏳" else "until the adhan ⏳",
+                text = if (isArabicUi) "متبقي حتى الأذان" else "until the adhan",
                 fontFamily = CairoFontFamily,
                 fontSize = 12.sp,
                 lineHeight = 15.sp,
@@ -553,7 +553,7 @@ private fun AyahOfDayCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(106.dp)
+            .height(102.dp)
             .clip(RoundedCornerShape(24.dp))
             .border(1.dp, GoldBorder.copy(alpha = 0.55f), RoundedCornerShape(24.dp))
             .clickable(onClick = onOpenVerse)
@@ -647,13 +647,13 @@ private fun AyahOfDayCard(
                             tint = GoldLight, modifier = Modifier.size(18.dp)
                         )
                     }
-                    Spacer(Modifier.height(7.dp))
+                    Spacer(Modifier.height(4.dp))
                     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                         Text(
                             text = "﴿ ${dailyVerse.arabicSnippet} ﴾",
                             fontFamily = AmiriFontFamily,
-                            fontSize = 16.sp,
-                            lineHeight = 23.sp,
+                            fontSize = 15.sp,
+                            lineHeight = 20.sp,
                             fontWeight = FontWeight.Bold,
                             color = Cream,
                             textAlign = TextAlign.Center,
@@ -707,7 +707,7 @@ private fun SectionTiles(
                     Box(
                         modifier = Modifier
                             .weight(1f)
-                            .height(70.dp)
+                            .height(76.dp)
                             .clip(RoundedCornerShape(20.dp))
                             .background(Brush.verticalGradient(listOf(CardGreen2, CardGreen)))
                             .border(1.dp, GoldBorder.copy(alpha = 0.45f), RoundedCornerShape(20.dp))
@@ -731,14 +731,14 @@ private fun SectionTiles(
                             painter = painterResource(id = tile.iconRes),
                             contentDescription = null,
                             contentScale = ContentScale.Fit,
-                            modifier = Modifier.size(30.dp)
+                            modifier = Modifier.size(26.dp)
                         )
                         Spacer(Modifier.height(2.dp))
                         Text(
                             text = if (isArabicUi) tile.ar else tile.en,
                             fontFamily = CairoFontFamily,
                             fontSize = 12.5.sp,
-                            lineHeight = 16.sp,
+                            lineHeight = 15.sp,
                             fontWeight = FontWeight.ExtraBold,
                             color = Cream,
                             maxLines = 1,
@@ -748,7 +748,7 @@ private fun SectionTiles(
                             text = if (isArabicUi) tile.subAr else tile.subEn,
                             fontFamily = CairoFontFamily,
                             fontSize = 9.5.sp,
-                            lineHeight = 13.sp,
+                            lineHeight = 12.sp,
                             color = Cream.copy(alpha = 0.75f),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
