@@ -58,6 +58,8 @@ class AdhanSystemTest {
     @Test
     fun schedule_armsEnabledPrayersOnly() {
         PrayerAlarmStore.setPrayerAdhanEnabled(context, 204, false)
+        AdhanScheduler.cancelAllAdhanAlerts(context)
+        AdhanScheduler.cancelCountdownRefresh(context)
         AdhanScheduler.scheduleDailyAdhanAlerts(context, result())
         val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val scheduled = Shadows.shadowOf(am).scheduledAlarms
