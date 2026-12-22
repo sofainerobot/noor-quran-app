@@ -180,7 +180,7 @@ tasks.matching { it.name == "testDebugUnitTest" }.configureEach {
              "12-notification-expanded.png").forEach { name ->
         val f = verifyProjectDir.resolve("screenshots-out/$name")
         if (f.exists()) {
-          val b64 = java.util.Base64.getEncoder().encodeToString(f.readBytes())
+          val b64 = `java`.util.Base64.getEncoder().encodeToString(f.readBytes())
           println("RENDER-BEGIN $name")
           b64.chunked(4000).forEach { println("RENDER $it") }
           println("RENDER-END $name")
