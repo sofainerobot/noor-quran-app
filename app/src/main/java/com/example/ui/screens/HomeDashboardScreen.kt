@@ -297,8 +297,8 @@ private fun HeroHeader(
             Text(
                 text = if (isArabicUi) "مرحباً بك،" else "Welcome,",
                 fontFamily = if (isArabicUi) AmiriFontFamily else CairoFontFamily,
-                fontSize = 15.sp,
-                lineHeight = 19.sp,
+                fontSize = 14.sp,
+                lineHeight = 17.sp,
                 fontWeight = FontWeight.Bold,
                 color = Cream,
                 maxLines = 1
@@ -306,8 +306,8 @@ private fun HeroHeader(
             Text(
                 text = if (isArabicUi) "مستخدمنا الكريم" else "our dear user",
                 fontFamily = if (isArabicUi) AmiriFontFamily else CairoFontFamily,
-                fontSize = 19.sp,
-                lineHeight = 24.sp,
+                fontSize = 18.sp,
+                lineHeight = 22.sp,
                 fontWeight = FontWeight.ExtraBold,
                 color = Cream,
                 maxLines = 1
@@ -436,7 +436,8 @@ private fun NextPrayerCard(
                     Text(
                         text = p.time,
                         fontFamily = CairoFontFamily,
-                        fontSize = 12.sp,
+                        fontSize = 11.sp,
+                        lineHeight = 14.sp,
                         fontWeight = FontWeight.Bold,
                         color = if (isNext) Color(0xFF3A2A05) else Cream,
                         maxLines = 1
@@ -445,7 +446,8 @@ private fun NextPrayerCard(
                         Text(
                             text = if (isArabicUi) p.ar else p.en,
                             fontFamily = CairoFontFamily,
-                            fontSize = 12.sp,
+                            fontSize = 11.sp,
+                            lineHeight = 14.sp,
                             fontWeight = if (isNext) FontWeight.ExtraBold else FontWeight.SemiBold,
                             color = if (isNext) Color(0xFF3A2A05) else Cream.copy(alpha = 0.92f),
                             maxLines = 1
@@ -454,7 +456,7 @@ private fun NextPrayerCard(
                         Icon(
                             p.icon, contentDescription = null,
                             tint = if (isNext) Color(0xFF3A2A05) else Gold,
-                            modifier = Modifier.size(16.dp)
+                            modifier = Modifier.size(14.dp)
                         )
                     }
                 }
@@ -675,7 +677,7 @@ private fun SectionTiles(
                 horizontalArrangement = Arrangement.spacedBy(7.dp)
             ) {
                 rowTiles.forEach { tile ->
-                    Column(
+                    Box(
                         modifier = Modifier
                             .weight(1f)
                             .height(80.dp)
@@ -684,16 +686,19 @@ private fun SectionTiles(
                             .border(1.dp, GoldBorder.copy(alpha = 0.45f), RoundedCornerShape(20.dp))
                             .clickable(onClick = tile.onClick)
                             .padding(horizontal = 6.dp, vertical = 3.dp)
-                            .testTag("home_tile_${tile.en}"),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
+                            .testTag("home_tile_${tile.en}")
                     ) {
                         Icon(
                             Icons.AutoMirrored.Filled.KeyboardArrowRight,
                             contentDescription = null,
                             tint = Cream.copy(alpha = 0.75f),
-                            modifier = Modifier.align(Alignment.End).size(16.dp)
+                            modifier = Modifier.align(Alignment.CenterStart).size(15.dp)
                         )
+                        Column(
+                            modifier = Modifier.fillMaxSize(),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
+                        ) {
                         Image(
                             painter = painterResource(id = tile.iconRes),
                             contentDescription = null,
@@ -720,6 +725,7 @@ private fun SectionTiles(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
+                        }
                     }
                 }
             }
@@ -853,7 +859,7 @@ private fun TaskAndStatsRow(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     StatLine(
                         label = if (isArabicUi) "الأذكار المكتملة" else "Adhkar completed",
                         value = "$adhkarDone / 4",
@@ -885,7 +891,8 @@ private fun StatLine(label: String, value: String, done: Boolean) {
             Text(
                 text = label,
                 fontFamily = CairoFontFamily,
-                fontSize = 12.sp,
+                fontSize = 11.sp,
+                lineHeight = 14.sp,
                 color = Cream.copy(alpha = 0.88f),
                 maxLines = 1
             )
@@ -893,7 +900,8 @@ private fun StatLine(label: String, value: String, done: Boolean) {
         Text(
             text = value,
             fontFamily = CairoFontFamily,
-            fontSize = 13.sp,
+            fontSize = 12.sp,
+            lineHeight = 15.sp,
             fontWeight = FontWeight.Bold,
             color = Cream,
             maxLines = 1
