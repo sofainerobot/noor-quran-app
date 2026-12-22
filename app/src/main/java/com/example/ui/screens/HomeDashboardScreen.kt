@@ -220,7 +220,7 @@ private fun HeroHeader(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(152.dp)
+            .height(148.dp)
             .clip(RoundedCornerShape(bottomStart = 26.dp, bottomEnd = 26.dp))
             .testTag("home_hero")
     ) {
@@ -407,7 +407,7 @@ private fun NextPrayerCard(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(134.dp)
+            .height(142.dp)
             .clip(RoundedCornerShape(24.dp))
             .background(Brush.linearGradient(listOf(CardGreen2, CardGreen)))
             .border(1.dp, GoldBorder.copy(alpha = 0.55f), RoundedCornerShape(24.dp))
@@ -794,7 +794,7 @@ private fun TaskAndStatsRow(
         Column(
             modifier = Modifier
                 .weight(1f)
-                .height(110.dp)
+                .height(106.dp)
                 .clip(RoundedCornerShape(22.dp))
                 .background(Brush.verticalGradient(listOf(CardGreen2, CardGreen)))
                 .border(1.dp, GoldBorder.copy(alpha = 0.5f), RoundedCornerShape(22.dp))
@@ -862,7 +862,7 @@ private fun TaskAndStatsRow(
         Column(
             modifier = Modifier
                 .weight(1f)
-                .height(110.dp)
+                .height(106.dp)
                 .clip(RoundedCornerShape(22.dp))
                 .background(Brush.verticalGradient(listOf(CardGreen2, CardGreen)))
                 .border(1.dp, GoldBorder.copy(alpha = 0.5f), RoundedCornerShape(22.dp))
