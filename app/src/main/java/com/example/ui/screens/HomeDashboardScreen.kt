@@ -220,7 +220,7 @@ private fun HeroHeader(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(140.dp)
+            .height(152.dp)
             .clip(RoundedCornerShape(bottomStart = 26.dp, bottomEnd = 26.dp))
             .testTag("home_hero")
     ) {
@@ -402,7 +402,7 @@ private fun NextPrayerCard(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(142.dp)
+            .height(136.dp)
             .clip(RoundedCornerShape(24.dp))
             .background(Brush.linearGradient(listOf(CardGreen2, CardGreen)))
             .border(1.dp, GoldBorder.copy(alpha = 0.55f), RoundedCornerShape(24.dp))
@@ -680,7 +680,7 @@ private fun SectionTiles(
                     Box(
                         modifier = Modifier
                             .weight(1f)
-                            .height(78.dp)
+                            .height(76.dp)
                             .clip(RoundedCornerShape(20.dp))
                             .background(Brush.verticalGradient(listOf(CardGreen2, CardGreen)))
                             .border(1.dp, GoldBorder.copy(alpha = 0.45f), RoundedCornerShape(20.dp))
@@ -891,8 +891,8 @@ private fun StatLine(label: String, value: String, done: Boolean) {
             Text(
                 text = label,
                 fontFamily = CairoFontFamily,
-                fontSize = 11.sp,
-                lineHeight = 14.sp,
+                fontSize = 10.5.sp,
+                lineHeight = 13.sp,
                 color = Cream.copy(alpha = 0.88f),
                 maxLines = 1
             )
@@ -900,8 +900,8 @@ private fun StatLine(label: String, value: String, done: Boolean) {
         Text(
             text = value,
             fontFamily = CairoFontFamily,
-            fontSize = 12.sp,
-            lineHeight = 15.sp,
+            fontSize = 11.sp,
+            lineHeight = 13.sp,
             fontWeight = FontWeight.Bold,
             color = Cream,
             maxLines = 1
@@ -912,7 +912,7 @@ private fun StatLine(label: String, value: String, done: Boolean) {
 @Composable
 private fun ProgressRing(progress: Float) {
     val clamped = progress.coerceIn(0f, 1f)
-    Box(modifier = Modifier.size(50.dp), contentAlignment = Alignment.Center) {
+    Box(modifier = Modifier.size(44.dp), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val stroke = 9.dp.toPx()
             val inset = stroke / 2f
