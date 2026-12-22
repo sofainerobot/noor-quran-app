@@ -169,10 +169,13 @@ fun HomeScreen(
 
     // Built only once the user actually searches: indexing on every entry
     // delayed the mushaf tab opening.
-    val surahIndex = remember(searchQuery.isNotEmpty()) {
-        if (searchQuery.isEmpty()) emptyList()
-        else QuranCatalog.surahs.map {
-            com.example.model.SearchNormalize.indexText(it.nameArabic, it.nameEnglish, it.meaningEnglish)
+    // Built once: rebuilding (or an empty index on the first keystroke)
+    // made search appear dead. 114 short names index instantly.
+    val surahIndex = remember {
+        QuranCatalog.surahs.map {
+            com.example.model.SearchNormalize.indexText(
+                it.nameArabic, it.nameEnglish, it.meaningEnglish, it.number.toString()
+            )
         }
     }
     val filteredSurahs = remember(searchQuery, surahIndex) {
@@ -181,8 +184,7 @@ fun HomeScreen(
             QuranCatalog.surahs
         } else {
             QuranCatalog.surahs.filterIndexed { i, s ->
-                (surahIndex.getOrNull(i)?.let { com.example.model.SearchNormalize.matchesNormalized(q, it) } ?: false) ||
-                    s.number.toString() == q
+                (surahIndex.getOrNull(i)?.let { com.example.model.SearchNormalize.matchesNormalized(q, it) } ?: false)
             }
         }
     }

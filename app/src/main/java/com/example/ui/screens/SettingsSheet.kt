@@ -101,6 +101,8 @@ fun SettingsSheet(
 
     ModalBottomSheet(
         dragHandle = null,
+        // No sheet drag: it intercepted list scrolling (stutter).
+        sheetGesturesEnabled = false,
         onDismissRequest = { /* only the close button dismisses */ },
         sheetState = sheetState,
         properties = ModalBottomSheetProperties(
@@ -139,11 +141,12 @@ fun SettingsSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 20.dp)
-                .navigationBarsPadding(),
+                .navigationBarsPadding()
+                .testTag("settings_list"),
             verticalArrangement = Arrangement.spacedBy(16.dp),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 24.dp)
         ) {
-            item {
+            item(key = "settings_1") {
                 NoorHero {
                     Text(if (isArabicUi) "نور القرآن" else "Noor Quran", color = NoorPalette.Champagne,
                         style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
@@ -151,13 +154,13 @@ fun SettingsSheet(
                         color = Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.bodySmall)
                 }
             }
-            item { NoorSectionTitle(if (isArabicUi) "اللغة والمظهر" else "Language & appearance") }
-            item {
+            item(key = "settings_2") { NoorSectionTitle(if (isArabicUi) "اللغة والمظهر" else "Language & appearance") }
+            item(key = "settings_3") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(text = strings.languageLabel, style = MaterialTheme.typography.titleSmall)
                 }
             }
-            item {
+            item(key = "settings_4") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     AppLanguage.entries.forEach { lang ->
@@ -167,17 +170,17 @@ fun SettingsSheet(
 
                 }
             }
-            item {
+            item(key = "settings_5") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 // Theme Mode
                 }
             }
-            item {
+            item(key = "settings_6") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(text = strings.themeLabel, style = MaterialTheme.typography.titleSmall)
                 }
             }
-            item {
+            item(key = "settings_7") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     val themes = listOf(
@@ -193,17 +196,17 @@ fun SettingsSheet(
 
                 }
             }
-            item {
+            item(key = "settings_8") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 // Accent Color Personalization
                 }
             }
-            item {
+            item(key = "settings_9") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(text = strings.accentColorLabel, style = MaterialTheme.typography.titleSmall)
                 }
             }
-            item {
+            item(key = "settings_10") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     AccentStyle.entries.forEach { accent ->
@@ -231,13 +234,13 @@ fun SettingsSheet(
 
                 }
             }
-            item { NoorSectionTitle(if (isArabicUi) "القراءة والمصحف" else "Reading & mushaf") }
-            item {
+            item(key = "settings_11") { NoorSectionTitle(if (isArabicUi) "القراءة والمصحف" else "Reading & mushaf") }
+            item(key = "settings_12") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(text = strings.mushafPageStyleLabel, style = MaterialTheme.typography.titleSmall)
                 }
             }
-            item {
+            item(key = "settings_13") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     MushafPageStyle.entries.forEach { style ->
@@ -247,17 +250,17 @@ fun SettingsSheet(
 
                 }
             }
-            item {
+            item(key = "settings_14") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 // Reading Mode
                 }
             }
-            item {
+            item(key = "settings_15") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(text = strings.readingModeLabel, style = MaterialTheme.typography.titleSmall)
                 }
             }
-            item {
+            item(key = "settings_16") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     val modes = listOf(
@@ -273,17 +276,17 @@ fun SettingsSheet(
 
                 }
             }
-            item {
+            item(key = "settings_17") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 // Arabic Script Style
                 }
             }
-            item {
+            item(key = "settings_18") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(text = strings.scriptLabel, style = MaterialTheme.typography.titleSmall)
                 }
             }
-            item {
+            item(key = "settings_19") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     ArabicScriptStyle.entries.forEach { script ->
@@ -293,13 +296,13 @@ fun SettingsSheet(
 
                 }
             }
-            item {
+            item(key = "settings_20") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 HorizontalDivider()
 
                 }
             }
-            item {
+            item(key = "settings_21") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 NoorSectionTitle(if (isArabicUi) "حجم الخط" else "Font size")
                 Column {
@@ -344,18 +347,18 @@ fun SettingsSheet(
 
                 }
             }
-            item {
+            item(key = "settings_22") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 HorizontalDivider()
 
                 }
             }
-            item {
+            item(key = "settings_23") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 NoorSectionTitle(if (isArabicUi) "الترجمة والتفسير" else "Translation & tafsir")
                 }
             }
-            item {
+            item(key = "settings_24") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -372,12 +375,12 @@ fun SettingsSheet(
 
                 }
             }
-            item {
+            item(key = "settings_25") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 // Show Inline Tafsir switch
                 }
             }
-            item {
+            item(key = "settings_26") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -394,12 +397,12 @@ fun SettingsSheet(
 
                 }
             }
-            item {
+            item(key = "settings_27") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 // Tajweed colors in Verse mode switch
                 }
             }
-            item {
+            item(key = "settings_28") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -416,7 +419,7 @@ fun SettingsSheet(
 
                 }
             }
-            item {
+            item(key = "settings_29") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 // Primary translation dropdown
                 var primaryMenu by remember { mutableStateOf(false) }
@@ -451,12 +454,12 @@ fun SettingsSheet(
 
                 }
             }
-            item {
+            item(key = "settings_30") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 // Dual side-by-side translation toggle
                 }
             }
-            item {
+            item(key = "settings_31") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -473,7 +476,7 @@ fun SettingsSheet(
 
                 }
             }
-            item {
+            item(key = "settings_32") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (settings.showSecondaryTranslation) {
                     var secMenu by remember { mutableStateOf(false) }
@@ -509,7 +512,7 @@ fun SettingsSheet(
 
                 }
             }
-            item {
+            item(key = "settings_33") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 // Tafsir Edition
                 var tafsirMenu by remember { mutableStateOf(false) }
@@ -544,7 +547,7 @@ fun SettingsSheet(
 
                 }
             }
-            item {
+            item(key = "settings_34") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 NoorSectionTitle(if (isArabicUi) "الصوت والتلاوة" else "Audio & recitation")
                 val currentReciter = QuranCatalog.getReciter(settings.reciterEdition)
@@ -566,12 +569,12 @@ fun SettingsSheet(
 
                 }
             }
-            item {
+            item(key = "settings_35") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 // Auto scroll
                 }
             }
-            item {
+            item(key = "settings_36") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -588,18 +591,18 @@ fun SettingsSheet(
 
                 }
             }
-            item {
+            item(key = "settings_37") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 HorizontalDivider()
 
                 }
             }
-            item {
+            item(key = "settings_38") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 // Sound Design (Page Turn, Gentle Click, Adhan)
                 }
             }
-            item {
+            item(key = "settings_39") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     text = strings.soundsTitle,
@@ -609,7 +612,7 @@ fun SettingsSheet(
                 )
                 }
             }
-            item {
+            item(key = "settings_40") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -625,7 +628,7 @@ fun SettingsSheet(
                 }
                 }
             }
-            item {
+            item(key = "settings_41") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -641,7 +644,7 @@ fun SettingsSheet(
                 }
                 }
             }
-            item {
+            item(key = "settings_42") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -689,7 +692,7 @@ fun SettingsSheet(
                 }
                 }
             }
-            item {
+            item(key = "settings_43") {
                 val ctx = LocalContext.current
                 val scope = rememberCoroutineScope()
                 var checking by remember { mutableStateOf(false) }

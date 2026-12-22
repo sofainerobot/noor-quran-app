@@ -385,6 +385,8 @@ fun TafsirBottomSheet(
     val surah = QuranCatalog.getSurah(ayah.surahNumber)
     ModalBottomSheet(
         dragHandle = null,
+        // No sheet drag: it intercepted list scrolling (stutter).
+        sheetGesturesEnabled = false,
         onDismissRequest = { /* only the close button dismisses */ },
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true, confirmValueChange = { it != SheetValue.Hidden }),
         properties = ModalBottomSheetProperties(
@@ -464,6 +466,8 @@ fun MushafAyahActionSheet(
     val surah = QuranCatalog.getSurah(ayah.surahNumber)
     ModalBottomSheet(
         dragHandle = null,
+        // No sheet drag: it intercepted list scrolling (stutter).
+        sheetGesturesEnabled = false,
         onDismissRequest = { /* only the close button dismisses */ },
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true, confirmValueChange = { it != SheetValue.Hidden }),
         properties = ModalBottomSheetProperties(

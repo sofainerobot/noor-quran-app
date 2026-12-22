@@ -24,6 +24,8 @@ object SearchNormalize {
                 'ى' -> sb.append('ي')
                 'ؤ' -> sb.append('و')
                 'ئ' -> sb.append('ي')
+                in '٠'..'٩' -> sb.append('0' + (ch - '٠'))
+                in '۰'..'۹' -> sb.append('0' + (ch - '۰'))
                 'ـ' -> {}
                 in 'ً'..'ٟ' -> {}
                 else -> sb.append(ch)
@@ -46,7 +48,16 @@ object SearchNormalize {
         val q = normalize(query)
         if (q.isEmpty()) return true
         if (normalizedIndexText.contains(q)) return true
-        return q.startsWith("ال") && q.length > 3 &&
-            normalizedIndexText.contains(q.substring(2))
+        // Token-wise: «سورة الكهف» must find الكهف (the word سورة is not
+        // part of the indexed name), and every typed word must match,
+        // with or without the definite article («كهف» / «الكهف»).
+        val tokens = q.split(" ").filter { it.isNotEmpty() && it != "سوره" && it != "surah" }
+        if (tokens.isEmpty()) return true
+        return tokens.all { token ->
+            normalizedIndexText.contains(token) ||
+                (token.startsWith("ال") && token.length > 3 &&
+                    normalizedIndexText.contains(token.substring(2))) ||
+                normalizedIndexText.contains("ال$token")
+        }
     }
 }

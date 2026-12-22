@@ -91,6 +91,8 @@ fun ReciterPickerSheet(
 
     ModalBottomSheet(
         dragHandle = null,
+        // No sheet drag: it intercepted list scrolling (stutter).
+        sheetGesturesEnabled = false,
         onDismissRequest = { /* only the close button dismisses */ },
         sheetState = sheetState,
         properties = ModalBottomSheetProperties(

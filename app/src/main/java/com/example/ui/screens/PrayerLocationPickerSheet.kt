@@ -155,6 +155,8 @@ fun PrayerLocationPickerSheet(
 
     ModalBottomSheet(
         dragHandle = null,
+        // No sheet drag: it intercepted list scrolling (stutter).
+        sheetGesturesEnabled = false,
         onDismissRequest = { /* only the close button dismisses */ },
         sheetState = sheetState,
         properties = ModalBottomSheetProperties(
@@ -244,7 +246,8 @@ fun PrayerLocationPickerSheet(
             )
 
             LazyColumn(
-                modifier = Modifier.fillMaxWidth().height(400.dp),
+                modifier = Modifier.fillMaxWidth().height(400.dp)
+                    .testTag("prayer_picker_list"),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 when {
