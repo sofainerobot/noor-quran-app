@@ -92,13 +92,26 @@ object PrayerCountdownNotification {
             val label = if (isArabicUi) "الوقت المتبقي" else "Time remaining"
             // Custom layout: label first, live remaining time below it.
             // The system chronometer in the header sat above the label.
-            fun makeViews(layout: Int) = RemoteViews(context.packageName, layout).apply {
+            fun makeViews(layout: Int, lanternPadDp: Int, basePadDp: Int, vertPadDp: Int) = RemoteViews(context.packageName, layout).apply {
                 // Admin toggle for the swaying notification lantern.
+                // Read the PERSISTED toggle: this notification is often
+                // re-posted from a receiver in a fresh process where the
+                // in-memory remote config is still at its default (on),
+                // which kept the lantern showing after it was turned off.
+                val lanternOn = com.example.admin.RemoteConfigStore
+                    .lanternToggles(context).second
                 setViewVisibility(
                     R.id.prayer_countdown_lantern,
-                    if (com.example.admin.RemoteConfigStore.config.value
-                            .notificationLanternEnabled
-                    ) View.VISIBLE else View.GONE
+                    if (lanternOn) View.VISIBLE else View.GONE
+                )
+                // Reserve the lantern's corner only while it shows; when
+                // off, the text reclaims the full width.
+                val density = context.resources.displayMetrics.density
+                val rightPad = ((if (lanternOn) lanternPadDp else basePadDp) * density).toInt()
+                val sidePad = (basePadDp * density).toInt()
+                val vertPad = (vertPadDp * density).toInt()
+                setViewPadding(
+                    R.id.prayer_countdown_content, sidePad, vertPad, rightPad, vertPad
                 )
                 setTextViewText(R.id.prayer_countdown_title, title)
                 setTextViewText(R.id.prayer_countdown_meta, meta)
@@ -139,8 +152,8 @@ object PrayerCountdownNotification {
             }
             // Collapsed view height is capped by Android: use the compact
             // layout there so «الوقت المتبقي» + countdown are never cut off.
-            val views = makeViews(R.layout.notification_prayer_countdown_collapsed)
-            val bigViews = makeViews(R.layout.notification_prayer_countdown)
+            val views = makeViews(R.layout.notification_prayer_countdown_collapsed, 40, 14, 2)
+            val bigViews = makeViews(R.layout.notification_prayer_countdown, 46, 18, 10)
             val notif = NotificationCompat.Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.mipmap.ic_launcher)
                 .setContentTitle(title)

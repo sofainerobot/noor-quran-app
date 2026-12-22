@@ -11,17 +11,19 @@
         android:id="@+id/prayer_countdown_lantern"
         android:layout_width="30dp"
         android:layout_height="40dp"
-        android:layout_gravity="top|start"
-        android:layout_marginStart="10dp"
+        android:layout_gravity="top|right"
+        android:layout_marginRight="8dp"
         android:contentDescription="@null"
         android:src="@drawable/ic_lantern_sway" />
 
     <LinearLayout
+        android:id="@+id/prayer_countdown_content"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
     android:orientation="vertical"
     android:paddingStart="14dp"
     android:paddingEnd="14dp"
+    android:paddingRight="40dp"
     android:paddingTop="2dp"
     android:paddingBottom="2dp">
 
@@ -87,7 +89,7 @@
             android:id="@+id/prayer_countdown_elapsed_sep"
             android:layout_width="wrap_content"
             android:layout_height="20dp"
-            android:layout_marginStart="10dp"
+            android:layout_marginRight="8dp"
             android:gravity="center_vertical"
             android:includeFontPadding="true"
             android:lineHeight="20dp"
@@ -100,7 +102,7 @@
             android:id="@+id/prayer_countdown_elapsed"
 android:layout_width="wrap_content"
             android:layout_height="20dp"
-            android:layout_marginStart="10dp"
+            android:layout_marginRight="8dp"
             android:background="@drawable/notification_elapsed_pill"
             android:gravity="center"
             android:includeFontPadding="true"

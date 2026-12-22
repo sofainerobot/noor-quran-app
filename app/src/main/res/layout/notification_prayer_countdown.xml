@@ -9,17 +9,19 @@
         android:id="@+id/prayer_countdown_lantern"
         android:layout_width="30dp"
         android:layout_height="54dp"
-        android:layout_gravity="top|start"
-        android:layout_marginStart="10dp"
+        android:layout_gravity="top|right"
+        android:layout_marginRight="8dp"
         android:contentDescription="@null"
         android:src="@drawable/ic_lantern_sway" />
 
     <LinearLayout
+        android:id="@+id/prayer_countdown_content"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
     android:orientation="vertical"
     android:paddingStart="18dp"
     android:paddingEnd="18dp"
+    android:paddingRight="46dp"
     android:paddingTop="10dp"
     android:paddingBottom="10dp">
 

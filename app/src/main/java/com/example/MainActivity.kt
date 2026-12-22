@@ -308,8 +308,13 @@ fun QuranAppRoot(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.background)
                     .clipToBounds()
             ) {
+                // Lantern rain BEHIND all content (سفيان: في الخلفية،
+                // لا تزعج القراءة): drawn first, cards/screens cover
+                // it, it only shows in the gaps. No touch handling.
+                if (remoteConfig.lanternRainEnabled) LanternRain()
                 if (readerState.isOpen) {
                     ReaderScreen(
                         readerState = readerState,
@@ -402,7 +407,7 @@ fun QuranAppRoot(
 
                     Scaffold(
                         contentWindowInsets = WindowInsets.safeDrawing,
-                        containerColor = MaterialTheme.colorScheme.background,
+                        containerColor = androidx.compose.ui.graphics.Color.Transparent,
                         bottomBar = {
                             Column {
                                 AudioPlayerBar(
@@ -976,10 +981,6 @@ fun QuranAppRoot(
                         }
                     }
                 }
-
-                // Lantern rain over the whole app (background layer,
-                // no touch handling, paused when not resumed).
-                if (remoteConfig.lanternRainEnabled) LanternRain()
 
                 if (showSplash) {
                     NoorQuranSplashOverlay(

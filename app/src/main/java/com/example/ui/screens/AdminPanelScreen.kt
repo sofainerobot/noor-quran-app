@@ -361,6 +361,7 @@ private fun AdminPanelContent(
 ) {
     val db = remember { FirebaseFirestore.getInstance() }
     val scope = rememberCoroutineScope()
+    val adminContext = LocalContext.current
 
     // Notification form
     var notifTitle by remember { mutableStateOf("") }
@@ -537,7 +538,8 @@ private fun AdminPanelContent(
                     // Reflect on this device immediately, even before the
                     // Firestore listener round-trips.
                     RemoteConfigStore.applyTexts(cleanTexts)
-            RemoteConfigStore.applyLanternToggles(cfgLanternRain, cfgNotificationLantern)
+            RemoteConfigStore.applyLanternToggles(cfgLanternRain, cfgNotificationLantern, adminContext)
+            com.example.prayer.PrayerAlarmStore.refreshCountdown(adminContext)
             AppIconManager.apply(
                 // context captured from composition below via LocalContext
                 // is unavailable here; the app applies the choice live
@@ -935,11 +937,28 @@ private fun AdminPanelContent(
                     "رابط صورة أيقونة مخصصة داخل التطبيق (${ImageRequirements.ICON_REQUIRED} بكسل مربعة، اختياري)",
                     keyboardType = KeyboardType.Uri
                 )
+                // Lantern switches apply AT ONCE on toggle (no save
+                // button): persist locally, re-post the prayer
+                // notification without/with the lantern immediately,
+                // and merge the two fields into Firestore for users.
+                fun applyLanternSwitches(rain: Boolean, notif: Boolean) {
+                    RemoteConfigStore.applyLanternToggles(rain, notif, adminContext)
+                    com.example.prayer.PrayerAlarmStore.refreshCountdown(adminContext)
+                    db.collection("config").document("app").set(
+                        mapOf(
+                            "lanternRainEnabled" to rain,
+                            "notificationLanternEnabled" to notif
+                        ),
+                        SetOptions.merge()
+                    )
+                }
                 AdminSwitchRow("مطر الفوانيس في التطبيق", cfgLanternRain) {
                     cfgLanternRain = it
+                    applyLanternSwitches(it, cfgNotificationLantern)
                 }
                 AdminSwitchRow("فانوس إشعار الصلاة المتأرجح", cfgNotificationLantern) {
                     cfgNotificationLantern = it
+                    applyLanternSwitches(cfgLanternRain, it)
                 }
                 if (cfgIconImageUrl.isNotBlank()) {
                     coil.compose.AsyncImage(

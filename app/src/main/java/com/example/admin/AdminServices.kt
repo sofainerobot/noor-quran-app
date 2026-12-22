@@ -81,15 +81,47 @@ object RemoteConfigStore {
 
     private const val CACHE_PREFS = "remote_config_cache"
     private const val KEY_TEXTS_JSON = "texts_json"
+    private const val KEY_LANTERN_RAIN = "lantern_rain_enabled"
+    private const val KEY_LANTERN_NOTIF = "notification_lantern_enabled"
 
     /** Apply owner-edited lines immediately on this device (admin save
      *  success) and persist them, so the edit shows in the app at once
      *  and survives restarts/offline until Firestore confirms. */
-    /** Apply admin toggles immediately on this device after save. */
-    fun applyLanternToggles(rain: Boolean, notification: Boolean) {
+    /**
+     * Apply admin lantern toggles immediately on this device AND persist
+     * them. Persistence is essential: the prayer notification is often
+     * re-posted from a receiver in a fresh process where the Firestore
+     * listener never ran, so an in-memory-only toggle fell back to the
+     * default (on) and the lantern kept showing after being turned off.
+     */
+    fun applyLanternToggles(rain: Boolean, notification: Boolean, context: Context? = null) {
+        if (context != null) appContext = context.applicationContext
         _config.value = _config.value.copy(
             lanternRainEnabled = rain,
             notificationLanternEnabled = notification
+        )
+        appContext?.let { ctx ->
+            runCatching {
+                ctx.getSharedPreferences(CACHE_PREFS, Context.MODE_PRIVATE).edit()
+                    .putBoolean(KEY_LANTERN_RAIN, rain)
+                    .putBoolean(KEY_LANTERN_NOTIF, notification)
+                    .apply()
+            }
+        }
+    }
+
+    /** Persisted lantern toggles, readable from any process/receiver. */
+    fun lanternToggles(context: Context): Pair<Boolean, Boolean> {
+        val prefs = context.getSharedPreferences(CACHE_PREFS, Context.MODE_PRIVATE)
+        return prefs.getBoolean(KEY_LANTERN_RAIN, _config.value.lanternRainEnabled) to
+            prefs.getBoolean(KEY_LANTERN_NOTIF, _config.value.notificationLanternEnabled)
+    }
+
+    private fun loadCachedLanternToggles() {
+        val ctx = appContext ?: return
+        val (rain, notif) = lanternToggles(ctx)
+        _config.value = _config.value.copy(
+            lanternRainEnabled = rain, notificationLanternEnabled = notif
         )
     }
 
@@ -125,6 +157,7 @@ object RemoteConfigStore {
 
     fun start(context: Context? = null) {
         if (context != null) appContext = context.applicationContext
+        loadCachedLanternToggles()
         if (_config.value.texts.isEmpty()) {
             val cached = loadCachedTexts()
             if (cached.isNotEmpty()) _config.value = _config.value.copy(texts = cached)
@@ -135,6 +168,7 @@ object RemoteConfigStore {
                 .collection("config").document("app")
                 .addSnapshotListener { snapshot, _ ->
                     if (snapshot != null && snapshot.exists()) {
+                        val previousNotifLantern = _config.value.notificationLanternEnabled
                         _config.value = AppRemoteConfig(
                             appTitle = snapshot.getString("appTitle").orEmpty(),
                             appSubtitle = snapshot.getString("appSubtitle").orEmpty(),
@@ -176,7 +210,21 @@ object RemoteConfigStore {
                             lanternRainEnabled = snapshot.getBoolean("lanternRainEnabled") ?: true,
                             notificationLanternEnabled =
                                 snapshot.getBoolean("notificationLanternEnabled") ?: true
-                        ).also { persistTexts(it.texts) }
+                        ).also {
+                            persistTexts(it.texts)
+                            // Keep the persisted copy (read by receivers in
+                            // fresh processes) in sync with Firestore.
+                            applyLanternToggles(it.lanternRainEnabled, it.notificationLanternEnabled)
+                            // Turning the notification lantern off/on must
+                            // show at once, not at the next prayer: re-post.
+                            if (it.notificationLanternEnabled != previousNotifLantern) {
+                                appContext?.let { ctx ->
+                                    runCatching {
+                                        com.example.prayer.PrayerAlarmStore.refreshCountdown(ctx)
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
         }.getOrNull()
