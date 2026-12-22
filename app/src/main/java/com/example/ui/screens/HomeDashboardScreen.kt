@@ -220,7 +220,7 @@ private fun HeroHeader(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(160.dp)
+            .height(140.dp)
             .clip(RoundedCornerShape(bottomStart = 26.dp, bottomEnd = 26.dp))
             .testTag("home_hero")
     ) {
@@ -289,8 +289,8 @@ private fun HeroHeader(
 
         Column(
             modifier = Modifier
-                .align(if (isArabicUi) Alignment.BottomStart else Alignment.BottomEnd)
-                .padding(horizontal = 8.dp, vertical = 8.dp),
+                .align(Alignment.TopStart)
+                .padding(start = 10.dp, end = 10.dp, top = 44.dp),
             horizontalAlignment = if (isArabicUi) Alignment.End else Alignment.Start,
             verticalArrangement = Arrangement.spacedBy(3.dp)
         ) {
@@ -618,8 +618,8 @@ private fun AyahOfDayCard(
                 Image(
                     painter = painterResource(id = R.drawable.img_home_mushaf),
                     contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxWidth().height(42.dp).clip(RoundedCornerShape(14.dp))
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.fillMaxWidth().height(54.dp).clip(RoundedCornerShape(14.dp))
                 )
                 Row(
                     modifier = Modifier
@@ -663,11 +663,11 @@ private fun SectionTiles(
     onOpenPrayerTab: () -> Unit
 ) {
     val tiles = listOf(
-        Tile("الحفظ والتعلم", "Memorize & learn", "طوّر معرفتك", "Grow your knowledge", R.drawable.ic_ref_cap, onOpenStudyTab),
+        Tile("الحفظ والتعلم", "Memorize & learn", "طوّر معرفتك", "Grow your knowledge", R.drawable.ic_ref_cap_nav, onOpenStudyTab),
         Tile("المكتبة", "Library", "كتب نافعة", "Beneficial books", R.drawable.ic_ref_books, onOpenLibraryTab),
         Tile("التسبيح", "Tasbih", "اذكر الله دائماً", "Remember Allah always", R.drawable.ic_ref_tasbih, onOpenSpiritualTab),
-        Tile("الأذكار", "Adhkar", "أذكار يومية", "Daily remembrances", R.drawable.ic_ref_adhkar, onOpenSpiritualTab),
-        Tile("الصلاة", "Prayer", "مواقيت وأذان", "Times & adhan", R.drawable.ic_ref_mosque_tile, onOpenPrayerTab),
+        Tile("الأذكار", "Adhkar", "أذكار يومية", "Daily remembrances", R.drawable.ic_ref_tasbih_nav, onOpenSpiritualTab),
+        Tile("الصلاة", "Prayer", "مواقيت وأذان", "Times & adhan", R.drawable.ic_ref_mosque_nav, onOpenPrayerTab),
         Tile("القبلة", "Qibla", "اتجاه القبلة بدقة", "Accurate qibla direction", R.drawable.ic_ref_kaaba, onOpenPrayerTab)
     )
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
