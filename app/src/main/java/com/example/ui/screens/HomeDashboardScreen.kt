@@ -83,7 +83,9 @@ import com.example.prayer.HijriCalendarHelper
 import com.example.prayer.PrayerTimesResult
 import com.example.ui.components.RegisterScrollToTop
 import com.example.ui.components.ScrollToTopBus
+import com.example.admin.AppRemoteConfig
 import com.example.ui.state.AppStrings
+import com.example.ui.state.adminText
 import com.example.ui.theme.AmiriFontFamily
 import com.example.ui.theme.CairoFontFamily
 import java.text.SimpleDateFormat
@@ -118,6 +120,7 @@ private fun scaled(base: Float, m: Float, weight: Float): Float =
 
 @Composable
 fun HomeDashboardScreen(
+    remoteConfig: AppRemoteConfig = AppRemoteConfig(),
     settings: UserSettings,
     strings: AppStrings,
     isArabicUi: Boolean,
@@ -156,6 +159,7 @@ fun HomeDashboardScreen(
             verticalArrangement = Arrangement.spacedBy(5.dp)
         ) {
             HeroHeader(
+                remoteConfig = remoteConfig,
                 settings = settings,
                 prayerTimes = prayerTimes,
                 isArabicUi = isArabicUi,
@@ -163,7 +167,25 @@ fun HomeDashboardScreen(
                 onOpenSettings = onOpenSettings,
                 onOpenNotifications = onOpenNotifications
             )
+            if (remoteConfig.announcementEnabled && remoteConfig.announcement.isNotBlank()) {
+                Text(
+                    text = remoteConfig.announcement,
+                    fontFamily = CairoFontFamily,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = GoldLight,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(CardGreen2)
+                        .border(1.dp, GoldBorder.copy(alpha = 0.55f), RoundedCornerShape(16.dp))
+                        .padding(horizontal = 12.dp, vertical = 8.dp)
+                        .testTag("home_announcement")
+                )
+            }
             NextPrayerCard(
+                texts = remoteConfig.texts,
+                strings = strings,
                 prayerTimes = prayerTimes,
                 nextPrayerNameAr = nextPrayerNameAr,
                 nextPrayerNameEn = nextPrayerNameEn,
@@ -173,6 +195,8 @@ fun HomeDashboardScreen(
                 onClick = onOpenPrayerTab
             )
             AyahOfDayCard(
+                remoteConfig = remoteConfig,
+                strings = strings,
                 settings = settings,
                 dailyVerse = dailyVerse,
                 isArabicUi = isArabicUi,
@@ -180,13 +204,42 @@ fun HomeDashboardScreen(
                 onOpenVerse = { onOpenSurah(dailyVerse.surahNumber, dailyVerse.ayahNumber) }
             )
             SectionTiles(
+                texts = remoteConfig.texts,
                 isArabicUi = isArabicUi,
                 onOpenStudyTab = onOpenStudyTab,
                 onOpenLibraryTab = onOpenLibraryTab,
                 onOpenSpiritualTab = onOpenSpiritualTab,
                 onOpenPrayerTab = onOpenPrayerTab
             )
+            if (remoteConfig.homeButtonEnabled && remoteConfig.homeButtonText.isNotBlank()) {
+                val ctx = androidx.compose.ui.platform.LocalContext.current
+                Text(
+                    text = remoteConfig.homeButtonText,
+                    fontFamily = CairoFontFamily,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = Color(0xFF3A2A05),
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(Brush.linearGradient(listOf(GoldLight, Gold)))
+                        .clickable {
+                            val url = remoteConfig.homeButtonUrl.trim()
+                            if (url.isNotBlank()) runCatching {
+                                ctx.startActivity(
+                                    android.content.Intent(
+                                        android.content.Intent.ACTION_VIEW,
+                                        android.net.Uri.parse(url)
+                                    )
+                                )
+                            }
+                        }
+                        .padding(vertical = 10.dp)
+                        .testTag("home_admin_button")
+                )
+            }
             TaskAndStatsRow(
+                texts = remoteConfig.texts,
                 settings = settings,
                 adhkarCounts = adhkarCounts,
                 isArabicUi = isArabicUi,
@@ -198,6 +251,7 @@ fun HomeDashboardScreen(
 
 @Composable
 private fun HeroHeader(
+    remoteConfig: AppRemoteConfig,
     settings: UserSettings,
     prayerTimes: PrayerTimesResult?,
     isArabicUi: Boolean,
@@ -250,7 +304,27 @@ private fun HeroHeader(
         // No dark overlay (سفيان 2026-12-22): the complete mosque artwork
         // shows across the whole header with no black half.
 
-        // Top row is physical: gear left, salawat centre.
+        // Salawat at the START of the screen (سفيان 2026-12-22): top
+        // row, beginning side (right in Arabic), never centred. Text
+        // comes from the admin panel: texts.salawat first, then the
+        // legacy top-banner / greeting fields he may have edited
+        // before this line was wired, else the built-in.
+        val salawatText = remoteConfig.texts.adminText(
+            "salawat",
+            remoteConfig.topBannerText.trim().takeIf { it.isNotEmpty() }
+                ?: remoteConfig.appTitle.trim().takeIf { "محمد" in it }
+                ?: "اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى مُحَمَّدٍ ﷺ",
+            "اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى مُحَمَّدٍ ﷺ",
+            isArabicUi
+        )
+        val greetingText = remoteConfig.texts.adminText(
+            "greeting",
+            remoteConfig.appTitle.trim().takeIf { it.isNotEmpty() && "محمد" !in it }
+                ?: "مرحباً بك، مستخدمنا الكريم",
+            "Welcome, our dear user",
+            isArabicUi
+        )
+        // Top row is physical: gear left, salawat at the start side.
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
@@ -263,19 +337,22 @@ private fun HeroHeader(
                     testTag = "home_open_settings"
                 )
                 Text(
-                    text = "اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى مُحَمَّدٍ",
+                    text = salawatText,
                     fontFamily = AmiriFontFamily,
-                    fontSize = 17.sp,
-                    lineHeight = 24.sp,
+                    fontSize = (17f / kotlin.math.sqrt(m)).sp,
+                    lineHeight = (24f / kotlin.math.sqrt(m)).sp,
                     fontWeight = FontWeight.Bold,
                     color = GoldLight,
-                    textAlign = TextAlign.Center,
+                    // Start side in Arabic is the physical right; the
+                    // row itself is LTR so End = start of the screen.
+                    textAlign = if (isArabicUi) TextAlign.End else TextAlign.Start,
                     maxLines = 1,
-                    modifier = Modifier.weight(1f).padding(top = 8.dp)
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                        .padding(top = 8.dp, start = 8.dp, end = 14.dp)
+                        .testTag("home_salawat")
                 )
-                // Notifications bell removed at سفيان's order (2026-12-22);
-                // spacer keeps the salawat centred, gear stays.
-                Spacer(Modifier.width(48.dp))
             }
         }
 
@@ -296,7 +373,7 @@ private fun HeroHeader(
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             Text(
-                text = if (isArabicUi) "مرحباً بك، مستخدمنا الكريم" else "Welcome, our dear user",
+                text = greetingText,
                 fontFamily = if (isArabicUi) AmiriFontFamily else CairoFontFamily,
                 // Shrinks as system font grows so the greeting stays
                 // on ONE line even at large font scale.
@@ -305,7 +382,9 @@ private fun HeroHeader(
                 fontWeight = FontWeight.ExtraBold,
                 color = Cream,
                 maxLines = 1,
-                softWrap = false
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.testTag("home_greeting")
             )
             Box(
                 Modifier.width(124.dp).height(2.dp).clip(RoundedCornerShape(999.dp))
@@ -385,6 +464,8 @@ private fun CircleIconButton(
 
 @Composable
 private fun NextPrayerCard(
+    texts: Map<String, String>,
+    strings: AppStrings,
     prayerTimes: PrayerTimesResult?,
     nextPrayerNameAr: String,
     nextPrayerNameEn: String,
@@ -394,11 +475,11 @@ private fun NextPrayerCard(
     onClick: () -> Unit
 ) {
     val prayers = if (prayerTimes == null) emptyList() else listOf(
-        PrayerRow("الفجر", "Fajr", prayerTimes.fajr, Icons.Filled.WbTwilight),
-        PrayerRow("الظهر", "Dhuhr", prayerTimes.dhuhr, Icons.Filled.WbSunny),
-        PrayerRow("العصر", "Asr", prayerTimes.asr, Icons.Filled.WbSunny),
-        PrayerRow("المغرب", "Maghrib", prayerTimes.maghrib, Icons.Filled.WbTwilight),
-        PrayerRow("العشاء", "Isha", prayerTimes.isha, Icons.Filled.Bedtime)
+        PrayerRow("prayerFajr", "الفجر", "Fajr", prayerTimes.fajr, Icons.Filled.WbTwilight),
+        PrayerRow("prayerDhuhr", "الظهر", "Dhuhr", prayerTimes.dhuhr, Icons.Filled.WbSunny),
+        PrayerRow("prayerAsr", "العصر", "Asr", prayerTimes.asr, Icons.Filled.WbSunny),
+        PrayerRow("prayerMaghrib", "المغرب", "Maghrib", prayerTimes.maghrib, Icons.Filled.WbTwilight),
+        PrayerRow("prayerIsha", "العشاء", "Isha", prayerTimes.isha, Icons.Filled.Bedtime)
     )
     val m = fontScaleFactor()
     Row(
@@ -418,7 +499,7 @@ private fun NextPrayerCard(
         ) {
             if (prayers.isEmpty()) {
                 Text(
-                    text = if (isArabicUi) "جارٍ التحميل…" else "Loading…",
+                    text = texts.adminText("homeLoading", "جارٍ التحميل…", "Loading…", isArabicUi),
                     color = Cream.copy(alpha = 0.8f),
                     fontFamily = CairoFontFamily,
                     fontSize = 13.sp
@@ -442,7 +523,7 @@ private fun NextPrayerCard(
                     )
                     Spacer(Modifier.width(5.dp))
                     Text(
-                        text = if (isArabicUi) p.ar else p.en,
+                        text = texts.adminText(p.key, p.ar, p.en, isArabicUi),
                         fontFamily = CairoFontFamily,
                         fontSize = (11.5f / kotlin.math.sqrt(m)).sp,
                         lineHeight = (14f / kotlin.math.sqrt(m)).sp,
@@ -479,7 +560,7 @@ private fun NextPrayerCard(
             verticalArrangement = Arrangement.Center
         ) {
             Text(
-                text = if (isArabicUi) "الصلاة القادمة" else "Next prayer",
+                text = strings.nextPrayerLabel,
                 fontFamily = CairoFontFamily,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -487,7 +568,9 @@ private fun NextPrayerCard(
                 maxLines = 1
             )
             Text(
-                text = if (isArabicUi) nextPrayerNameAr.ifBlank { "—" } else nextPrayerNameEn.ifBlank { "—" },
+                text = prayers.firstOrNull { it.en == nextPrayerNameEn }
+                    ?.let { texts.adminText(it.key, it.ar, it.en, isArabicUi) }
+                    ?: if (isArabicUi) nextPrayerNameAr.ifBlank { "—" } else nextPrayerNameEn.ifBlank { "—" },
                 fontFamily = CairoFontFamily,
                 fontSize = (20f / kotlin.math.sqrt(m)).sp,
                 lineHeight = (23f / kotlin.math.sqrt(m)).sp,
@@ -521,7 +604,7 @@ private fun NextPrayerCard(
                 )
             }
             Text(
-                text = if (isArabicUi) "متبقي حتى الأذان" else "until the adhan",
+                text = texts.adminText("untilAdhan", "متبقي حتى الأذان", "until the adhan", isArabicUi),
                 fontFamily = CairoFontFamily,
                 fontSize = 12.sp,
                 lineHeight = 15.sp,
@@ -539,10 +622,12 @@ private fun NextPrayerCard(
     }
 }
 
-private data class PrayerRow(val ar: String, val en: String, val time: String, val icon: ImageVector)
+private data class PrayerRow(val key: String, val ar: String, val en: String, val time: String, val icon: ImageVector)
 
 @Composable
 private fun AyahOfDayCard(
+    remoteConfig: AppRemoteConfig,
+    strings: AppStrings,
     settings: UserSettings,
     dailyVerse: ThematicVerseRef,
     isArabicUi: Boolean,
@@ -592,7 +677,7 @@ private fun AyahOfDayCard(
                     horizontalArrangement = Arrangement.Center
                 ) {
                     Text(
-                        text = if (isArabicUi) "متابعة القراءة" else "Continue reading",
+                        text = strings.continueReading,
                         fontFamily = CairoFontFamily,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.ExtraBold,
@@ -630,7 +715,7 @@ private fun AyahOfDayCard(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = if (isArabicUi) "آية اليوم" else "Ayah of the day",
+                            text = remoteConfig.texts.adminText("ayahOfDay", "آية اليوم", "Ayah of the day", isArabicUi),
                             fontFamily = CairoFontFamily,
                             fontSize = 14.5.sp,
                             lineHeight = 18.sp,
@@ -647,7 +732,7 @@ private fun AyahOfDayCard(
                     Spacer(Modifier.height(4.dp))
                     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                         Text(
-                            text = "﴿ ${dailyVerse.arabicSnippet} ﴾",
+                            text = remoteConfig.dailyText.trim().takeIf { it.isNotEmpty() } ?: "﴿ ${dailyVerse.arabicSnippet} ﴾",
                             fontFamily = AmiriFontFamily,
                             fontSize = (17f / kotlin.math.sqrt(m)).sp,
                             lineHeight = (23f / kotlin.math.sqrt(m)).sp,
@@ -681,6 +766,7 @@ private fun AyahOfDayCard(
 
 @Composable
 private fun SectionTiles(
+    texts: Map<String, String>,
     isArabicUi: Boolean,
     onOpenStudyTab: () -> Unit,
     onOpenLibraryTab: () -> Unit,
@@ -688,12 +774,12 @@ private fun SectionTiles(
     onOpenPrayerTab: () -> Unit
 ) {
     val tiles = listOf(
-        Tile("الحفظ والتعلم", "Memorize & learn", "طوّر معرفتك", "Grow your knowledge", R.drawable.ic_ref_cap_nav, onOpenStudyTab),
-        Tile("المكتبة", "Library", "كتب نافعة", "Beneficial books", R.drawable.ic_ref_books, onOpenLibraryTab),
-        Tile("التسبيح", "Tasbih", "اذكر الله دائماً", "Remember Allah always", R.drawable.ic_ref_tasbih, onOpenSpiritualTab),
-        Tile("الأذكار", "Adhkar", "أذكار يومية", "Daily remembrances", R.drawable.ic_ref_tasbih_nav, onOpenSpiritualTab),
-        Tile("الصلاة", "Prayer", "مواقيت وأذان", "Times & adhan", R.drawable.ic_ref_mosque_nav, onOpenPrayerTab),
-        Tile("القبلة", "Qibla", "اتجاه القبلة بدقة", "Accurate qibla direction", R.drawable.ic_ref_kaaba, onOpenPrayerTab)
+        Tile("tileStudy", "tileStudySub", "الحفظ والتعلم", "Memorize & learn", "طوّر معرفتك", "Grow your knowledge", R.drawable.ic_ref_cap_nav, onOpenStudyTab),
+        Tile("tileLibrary", "tileLibrarySub", "المكتبة", "Library", "كتب نافعة", "Beneficial books", R.drawable.ic_ref_books, onOpenLibraryTab),
+        Tile("tileTasbih", "tileTasbihSub", "التسبيح", "Tasbih", "اذكر الله دائماً", "Remember Allah always", R.drawable.ic_ref_tasbih, onOpenSpiritualTab),
+        Tile("tileAdhkar", "tileAdhkarSub", "الأذكار", "Adhkar", "أذكار يومية", "Daily remembrances", R.drawable.ic_ref_tasbih_nav, onOpenSpiritualTab),
+        Tile("tilePrayer", "tilePrayerSub", "الصلاة", "Prayer", "مواقيت وأذان", "Times & adhan", R.drawable.ic_ref_mosque_nav, onOpenPrayerTab),
+        Tile("tileQibla", "tileQiblaSub", "القبلة", "Qibla", "اتجاه القبلة بدقة", "Accurate qibla direction", R.drawable.ic_ref_kaaba, onOpenPrayerTab)
     )
     val m = fontScaleFactor()
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -734,7 +820,7 @@ private fun SectionTiles(
                         )
                         Spacer(Modifier.height(2.dp))
                         Text(
-                            text = if (isArabicUi) tile.ar else tile.en,
+                            text = texts.adminText(tile.key, tile.ar, tile.en, isArabicUi),
                             fontFamily = CairoFontFamily,
                             fontSize = 12.5.sp,
                             lineHeight = 15.sp,
@@ -744,7 +830,7 @@ private fun SectionTiles(
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = if (isArabicUi) tile.subAr else tile.subEn,
+                            text = texts.adminText(tile.subKey, tile.subAr, tile.subEn, isArabicUi),
                             fontFamily = CairoFontFamily,
                             fontSize = 9.5.sp,
                             lineHeight = 12.sp,
@@ -761,12 +847,14 @@ private fun SectionTiles(
 }
 
 private data class Tile(
+    val key: String, val subKey: String,
     val ar: String, val en: String, val subAr: String, val subEn: String,
     val iconRes: Int, val onClick: () -> Unit
 )
 
 @Composable
 private fun TaskAndStatsRow(
+    texts: Map<String, String>,
     settings: UserSettings,
     adhkarCounts: Map<String, Int>,
     isArabicUi: Boolean,
@@ -806,7 +894,7 @@ private fun TaskAndStatsRow(
                 Icon(Icons.Filled.Star, contentDescription = null, tint = GoldLight, modifier = Modifier.size(19.dp))
                 Spacer(Modifier.width(6.dp))
                 Text(
-                    text = if (isArabicUi) "مهامك اليومية" else "Your daily tasks",
+                    text = texts.adminText("dailyTasks", "مهامك اليومية", "Your daily tasks", isArabicUi),
                     fontFamily = CairoFontFamily,
                     fontSize = 13.5.sp,
                     fontWeight = FontWeight.ExtraBold,
@@ -823,7 +911,7 @@ private fun TaskAndStatsRow(
                 )
                 Spacer(Modifier.width(7.dp))
                 Text(
-                    text = if (isArabicUi) "قراءة 10 آيات من القرآن" else "Read 10 ayahs of the Quran",
+                    text = texts.adminText("dailyTaskRead", "قراءة 10 آيات من القرآن", "Read 10 ayahs of the Quran", isArabicUi),
                     fontFamily = CairoFontFamily,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -843,7 +931,7 @@ private fun TaskAndStatsRow(
                 horizontalArrangement = Arrangement.Center
             ) {
                 Text(
-                    text = if (isArabicUi) "ابدأ الآن" else "Start now",
+                    text = texts.adminText("startNow", "ابدأ الآن", "Start now", isArabicUi),
                     fontFamily = CairoFontFamily,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.ExtraBold,
@@ -874,7 +962,7 @@ private fun TaskAndStatsRow(
                 Icon(Icons.Filled.BarChart, contentDescription = null, tint = GoldLight, modifier = Modifier.size(19.dp))
                 Spacer(Modifier.width(6.dp))
                 Text(
-                    text = if (isArabicUi) "إحصائياتك اليوم" else "Your stats today",
+                    text = texts.adminText("statsToday", "إحصائياتك اليوم", "Your stats today", isArabicUi),
                     fontFamily = CairoFontFamily,
                     fontSize = 13.5.sp,
                     fontWeight = FontWeight.ExtraBold,
@@ -892,13 +980,13 @@ private fun TaskAndStatsRow(
                     verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     StatLine(
-                        label = if (isArabicUi) "الأذكار المكتملة" else "Adhkar completed",
+                        label = texts.adminText("adhkarCompleted", "الأذكار المكتملة", "Adhkar completed", isArabicUi),
                         value = "$adhkarDone / 4",
                         icon = Icons.Filled.CheckCircle,
                         iconTint = Color(0xFF35D07F)
                     )
                     StatLine(
-                        label = if (isArabicUi) "آيات المقروءة" else "Ayahs read",
+                        label = texts.adminText("ayahsRead", "آيات المقروءة", "Ayahs read", isArabicUi),
                         value = "$ayahsToday / $ayahGoal",
                         icon = Icons.AutoMirrored.Filled.MenuBook,
                         iconTint = GoldLight

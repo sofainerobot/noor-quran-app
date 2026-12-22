@@ -10,7 +10,7 @@ class NoorApplication : Application() {
         // Firebase auto-initializes from google-services.json via its
         // ContentProvider; these listeners must never crash app startup
         // (e.g. before Firestore rules are published they just stay silent).
-        runCatching { RemoteConfigStore.start() }
+        runCatching { RemoteConfigStore.start(this) }
         runCatching { AdminNotifications.start(this) }
         runCatching { com.example.update.AppUpdateChecker.schedulePeriodicCheck(this) }
         // Re-arm adhan alarms on every process start, not only when the

@@ -87,6 +87,7 @@ import com.example.ui.screens.StudyHubScreen
 import com.example.ui.state.MainTab
 import com.example.ui.state.QuranViewModel
 import com.example.ui.state.stringsFor
+import com.example.ui.state.withTextOverrides
 import com.example.ui.theme.QuranAppTheme
 import com.example.update.AppUpdateChecker
 import com.example.update.AppUpdateInfo
@@ -158,7 +159,12 @@ fun QuranAppRoot(
     val randomAyahPopup by viewModel.randomAyahPopup.collectAsStateWithLifecycle()
 
     val isArabicUi = settings.appLanguage == AppLanguage.ARABIC
-    val strings = remember(settings.appLanguage) { stringsFor(settings.appLanguage) }
+    val remoteConfig by com.example.admin.RemoteConfigStore.config.collectAsStateWithLifecycle()
+    // Admin-panel line edits apply live to every AppStrings line
+    // (nav labels, titles, settings...) without a rebuild.
+    val strings = remember(settings.appLanguage, remoteConfig.texts) {
+        stringsFor(settings.appLanguage).withTextOverrides(remoteConfig.texts)
+    }
     val layoutDirection = if (isArabicUi) LayoutDirection.Rtl else LayoutDirection.Ltr
     val context = LocalContext.current
     var showSplash by rememberSaveable { mutableStateOf(true) }
@@ -172,7 +178,6 @@ fun QuranAppRoot(
         )
     }
     var showAdminPanel by remember { mutableStateOf(false) }
-    val remoteConfig by com.example.admin.RemoteConfigStore.config.collectAsStateWithLifecycle()
     val remotePrimary = remember(remoteConfig.primaryColorHex) {
         val hex = remoteConfig.primaryColorHex.trim().removePrefix("#")
         if (hex.length == 6) {
@@ -475,6 +480,7 @@ fun QuranAppRoot(
                             )
                             when (selectedTab) {
                                 MainTab.HOME -> HomeDashboardScreen(
+                                    remoteConfig = remoteConfig,
                                     settings = settings,
                                     strings = strings,
                                     isArabicUi = isArabicUi,

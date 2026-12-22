@@ -59,6 +59,8 @@ import com.example.R
 import com.example.admin.AdminNotifications
 import com.example.admin.FcmSender
 import com.example.admin.OWNER_EMAIL
+import com.example.admin.RemoteConfigStore
+import com.example.ui.state.allAdminTextLines
 import com.example.ui.components.NoorCardShape
 import com.example.ui.components.NoorEyebrow
 import com.example.ui.components.NoorHero
@@ -401,6 +403,8 @@ private fun AdminPanelContent(
     var cfgBanned by remember { mutableStateOf("") }
     var backupText by remember { mutableStateOf("") }
     var notifDelayHours by remember { mutableStateOf("") }
+    var cfgTexts by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
+    var textSearch by remember { mutableStateOf("") }
     var savingConfig by remember { mutableStateOf(false) }
     var configStatus by remember { mutableStateOf<String?>(null) }
 
@@ -458,11 +462,69 @@ private fun AdminPanelContent(
                     cfgDailyText = doc.getString("dailyText").orEmpty()
                     cfgBanned = ((doc.get("bannedDeviceIds") as? List<*>)
                         ?.mapNotNull { it as? String } ?: emptyList()).joinToString(",")
+                    cfgTexts = (doc.get("texts") as? Map<*, *>)?.entries
+                        ?.mapNotNull { (k, v) ->
+                            val key = k as? String ?: return@mapNotNull null
+                            val value = v as? String ?: return@mapNotNull null
+                            key to value
+                        }?.toMap() ?: emptyMap()
                 }
             }
     }
 
     val dateFormat = remember { SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US) }
+
+    fun saveConfig() {
+            savingConfig = true
+            configStatus = null
+            val cleanTexts = cfgTexts.mapValues { it.value.trim() }
+                .filterValues { it.isNotEmpty() }
+            val data = mapOf<String, Any>(
+                "appTitle" to cfgTitle.trim(),
+                "appSubtitle" to cfgSubtitle.trim(),
+                "announcement" to cfgAnnouncement.trim(),
+                "announcementEnabled" to cfgAnnouncementOn,
+                "announcementImageUrl" to cfgAnnouncementImageUrl.trim(),
+                "primaryColorHex" to cfgColorHex.trim().removePrefix("#"),
+                "updateMessage" to cfgUpdateMessage.trim(),
+                "updateLink" to cfgUpdateLink.trim(),
+                "updateVersionCode" to (cfgUpdateVersionCode.trim().toLongOrNull() ?: 0L),
+                "updateVersionName" to cfgUpdateVersionName.trim(),
+                "updateApkUrl" to cfgUpdateApkUrl.trim(),
+                "updateMandatory" to cfgUpdateMandatory,
+                "topBannerText" to cfgTopBanner.trim(),
+                "topBannerEnabled" to cfgTopBannerOn,
+                "topBannerUntilMs" to (cfgTopBannerHours.trim().toLongOrNull()
+                    ?.takeIf { it > 0L }
+                    ?.let { System.currentTimeMillis() + it * 3_600_000L } ?: 0L),
+                "welcomeText" to cfgWelcome.trim(),
+                "welcomeEnabled" to cfgWelcomeOn,
+                "homeButtonText" to cfgHomeBtnText.trim(),
+                "homeButtonUrl" to cfgHomeBtnUrl.trim(),
+                "homeButtonEnabled" to cfgHomeBtnOn,
+                "maintenanceEnabled" to cfgMaintenanceOn,
+                "maintenanceMessage" to cfgMaintenanceMsg.trim(),
+                "dailyText" to cfgDailyText.trim(),
+                "bannedDeviceIds" to cfgBanned.split(",")
+                    .map { it.trim() }.filter { it.isNotEmpty() },
+                "texts" to cleanTexts
+            )
+            // Full replace (no merge): a cleared text field must really
+            // disappear from Firestore, merge would keep the old line.
+            db.collection("config").document("app")
+                .set(data)
+                .addOnSuccessListener {
+                    savingConfig = false
+                    // Reflect on this device immediately, even before the
+                    // Firestore listener round-trips.
+                    RemoteConfigStore.applyTexts(cleanTexts)
+                    configStatus = "تم الحفظ ✅ يصل التغيير للمستخدمين مباشرة."
+                }
+                .addOnFailureListener {
+                    savingConfig = false
+                    configStatus = "فشل الحفظ. تحقق من الاتصال وقواعد Firestore."
+                }
+    }
 
     LazyColumn(
         modifier = Modifier
@@ -782,6 +844,47 @@ private fun AdminPanelContent(
         }
 
         item {
+            AdminSection(
+                "التحكم في كل سطر في التطبيق",
+                "كل سطر ظاهر في التطبيق له حقل هنا: الصلاة على النبي، الترحيب، " +
+                    "بطاقات الواجهة، أسماء الأقسام وشريط التنقل وعناوين الشاشات. " +
+                    "اترك الحقل فارغًا لاستعمال النص الأصلي، ثم اضغط حفظ التغييرات " +
+                    "فيطبق مباشرة دون تحديث التطبيق."
+            ) {
+                AdminField(
+                    textSearch, { textSearch = it },
+                    "ابحث عن سطر (مثال: الصلاة على النبي أو الرئيسية)"
+                )
+                AdminPrimaryButton(
+                    text = if (savingConfig) "جارٍ الحفظ…" else "حفظ التغييرات وتطبيقها",
+                    enabled = !savingConfig,
+                    busy = savingConfig
+                ) { saveConfig() }
+                configStatus?.let {
+                    Text(it, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        }
+
+        items(
+            allAdminTextLines().filter { line ->
+                textSearch.isBlank() ||
+                    line.label.contains(textSearch.trim()) ||
+                    line.defaultAr.contains(textSearch.trim()) ||
+                    line.key.contains(textSearch.trim(), ignoreCase = true)
+            },
+            key = { it.key }
+        ) { line ->
+            AdminField(
+                value = cfgTexts[line.key] ?: "",
+                onValueChange = { value ->
+                    cfgTexts = cfgTexts + (line.key to value)
+                },
+                label = "${line.label} — الأصلي: ${line.defaultAr}"
+            )
+        }
+
+        item {
             val ctx = LocalContext.current
             AdminSection(
                 "التحديثات",
@@ -824,47 +927,7 @@ private fun AdminPanelContent(
                     enabled = !savingConfig,
                     busy = savingConfig
                 ) {
-                    savingConfig = true
-                    configStatus = null
-                    val data = mapOf<String, Any>(
-                        "appTitle" to cfgTitle.trim(),
-                        "appSubtitle" to cfgSubtitle.trim(),
-                        "announcement" to cfgAnnouncement.trim(),
-                        "announcementEnabled" to cfgAnnouncementOn,
-                        "announcementImageUrl" to cfgAnnouncementImageUrl.trim(),
-                        "primaryColorHex" to cfgColorHex.trim().removePrefix("#"),
-                        "updateMessage" to cfgUpdateMessage.trim(),
-                        "updateLink" to cfgUpdateLink.trim(),
-                        "updateVersionCode" to (cfgUpdateVersionCode.trim().toLongOrNull() ?: 0L),
-                        "updateVersionName" to cfgUpdateVersionName.trim(),
-                        "updateApkUrl" to cfgUpdateApkUrl.trim(),
-                        "updateMandatory" to cfgUpdateMandatory,
-                        "topBannerText" to cfgTopBanner.trim(),
-                        "topBannerEnabled" to cfgTopBannerOn,
-                        "topBannerUntilMs" to (cfgTopBannerHours.trim().toLongOrNull()
-                            ?.takeIf { it > 0L }
-                            ?.let { System.currentTimeMillis() + it * 3_600_000L } ?: 0L),
-                        "welcomeText" to cfgWelcome.trim(),
-                        "welcomeEnabled" to cfgWelcomeOn,
-                        "homeButtonText" to cfgHomeBtnText.trim(),
-                        "homeButtonUrl" to cfgHomeBtnUrl.trim(),
-                        "homeButtonEnabled" to cfgHomeBtnOn,
-                        "maintenanceEnabled" to cfgMaintenanceOn,
-                        "maintenanceMessage" to cfgMaintenanceMsg.trim(),
-                        "dailyText" to cfgDailyText.trim(),
-                        "bannedDeviceIds" to cfgBanned.split(",")
-                            .map { it.trim() }.filter { it.isNotEmpty() }
-                    )
-                    db.collection("config").document("app")
-                        .set(data, SetOptions.merge())
-                        .addOnSuccessListener {
-                            savingConfig = false
-                            configStatus = "تم الحفظ ✅ يصل التغيير للمستخدمين مباشرة."
-                        }
-                        .addOnFailureListener {
-                            savingConfig = false
-                            configStatus = "فشل الحفظ. تحقق من الاتصال وقواعد Firestore."
-                        }
+                    saveConfig()
                 }
                 configStatus?.let {
                     Text(it, style = MaterialTheme.typography.bodyMedium)
@@ -887,7 +950,8 @@ private fun AdminPanelContent(
                             "welcomeText" to cfgWelcome, "dailyText" to cfgDailyText,
                             "homeButtonText" to cfgHomeBtnText, "homeButtonUrl" to cfgHomeBtnUrl,
                             "maintenanceMessage" to cfgMaintenanceMsg,
-                            "primaryColorHex" to cfgColorHex
+                            "primaryColorHex" to cfgColorHex,
+                            "texts" to org.json.JSONObject(cfgTexts)
                         )
                     ).toString()
                     backupText = json
@@ -909,6 +973,13 @@ private fun AdminPanelContent(
                         cfgHomeBtnUrl = json.optString("homeButtonUrl")
                         cfgMaintenanceMsg = json.optString("maintenanceMessage")
                         cfgColorHex = json.optString("primaryColorHex")
+                        json.optJSONObject("texts")?.let { textsJson ->
+                            cfgTexts = buildMap {
+                                textsJson.keys().forEach { key ->
+                                    put(key, textsJson.optString(key))
+                                }
+                            }
+                        }
                         configStatus = "تمت الاستعادة في الحقول، اضغط حفظ التغييرات لتطبيقها."
                     }.onFailure { configStatus = "نص النسخة غير صالح." }
                 }

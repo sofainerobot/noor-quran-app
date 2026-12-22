@@ -55,7 +55,10 @@ data class AppRemoteConfig(
     val maintenanceEnabled: Boolean = false,
     val maintenanceMessage: String = "",
     val dailyText: String = "",
-    val bannedDeviceIds: List<String> = emptyList()
+    val bannedDeviceIds: List<String> = emptyList(),
+    /** Owner-edited app lines (admin panel "كل سطر في التطبيق"),
+     *  key -> replacement text. Blank/absent = built-in default. */
+    val texts: Map<String, String> = emptyMap()
 )
 
 /** Live listener on `config/app`; falls back to defaults when offline/absent. */
@@ -64,8 +67,50 @@ object RemoteConfigStore {
     val config: StateFlow<AppRemoteConfig> = _config.asStateFlow()
 
     private var registration: ListenerRegistration? = null
+    private var appContext: Context? = null
 
-    fun start() {
+    private const val CACHE_PREFS = "remote_config_cache"
+    private const val KEY_TEXTS_JSON = "texts_json"
+
+    /** Apply owner-edited lines immediately on this device (admin save
+     *  success) and persist them, so the edit shows in the app at once
+     *  and survives restarts/offline until Firestore confirms. */
+    fun applyTexts(texts: Map<String, String>) {
+        val clean = texts.mapValues { it.value.trim() }.filterValues { it.isNotEmpty() }
+        _config.value = _config.value.copy(texts = clean)
+        persistTexts(clean)
+    }
+
+    private fun persistTexts(texts: Map<String, String>) {
+        val ctx = appContext ?: return
+        runCatching {
+            val json = org.json.JSONObject(texts).toString()
+            ctx.getSharedPreferences(CACHE_PREFS, Context.MODE_PRIVATE)
+                .edit().putString(KEY_TEXTS_JSON, json).apply()
+        }
+    }
+
+    private fun loadCachedTexts(): Map<String, String> {
+        val ctx = appContext ?: return emptyMap()
+        return runCatching {
+            val raw = ctx.getSharedPreferences(CACHE_PREFS, Context.MODE_PRIVATE)
+                .getString(KEY_TEXTS_JSON, null) ?: return emptyMap()
+            val json = org.json.JSONObject(raw)
+            buildMap {
+                json.keys().forEach { key ->
+                    json.optString(key).trim().takeIf { it.isNotEmpty() }
+                        ?.let { put(key, it) }
+                }
+            }
+        }.getOrDefault(emptyMap())
+    }
+
+    fun start(context: Context? = null) {
+        if (context != null) appContext = context.applicationContext
+        if (_config.value.texts.isEmpty()) {
+            val cached = loadCachedTexts()
+            if (cached.isNotEmpty()) _config.value = _config.value.copy(texts = cached)
+        }
         if (registration != null) return
         registration = runCatching {
             FirebaseFirestore.getInstance()
@@ -97,8 +142,17 @@ object RemoteConfigStore {
                             maintenanceMessage = snapshot.getString("maintenanceMessage").orEmpty(),
                             dailyText = snapshot.getString("dailyText").orEmpty(),
                             bannedDeviceIds = (snapshot.get("bannedDeviceIds") as? List<*>)
-                                ?.mapNotNull { it as? String } ?: emptyList()
-                        )
+                                ?.mapNotNull { it as? String } ?: emptyList(),
+                            texts = (snapshot.get("texts") as? Map<*, *>)
+                                ?.entries
+                                ?.mapNotNull { (k, v) ->
+                                    val key = k as? String ?: return@mapNotNull null
+                                    val value = (v as? String)?.trim()
+                                        ?.takeIf { it.isNotEmpty() }
+                                        ?: return@mapNotNull null
+                                    key to value
+                                }?.toMap() ?: emptyMap()
+                        ).also { persistTexts(it.texts) }
                     }
                 }
         }.getOrNull()
