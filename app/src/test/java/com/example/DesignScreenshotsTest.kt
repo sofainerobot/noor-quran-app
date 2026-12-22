@@ -290,6 +290,25 @@ class DesignScreenshotsTest {
         }
     }
 
+    @Test fun homeHugeFont() = capture("17-home-hugefont", fontScale = 1.5f) {
+        Column(Modifier.fillMaxSize()) {
+            Box(Modifier.weight(1f)) {
+                HomeDashboardScreen(
+                    settings = settings, strings = strings, isArabicUi = true,
+                    dailyVerse = verse, prayerTimes = prayerTimes,
+                    nextPrayerNameAr = "المغرب", nextPrayerNameEn = "Maghrib",
+                    prayerCountdownFlow = MutableStateFlow("00:24:00"),
+                    adhkarCounts = emptyMap(), hasUpdate = true,
+                    onOpenSettings = {}, onOpenNotifications = {},
+                    onOpenPrayerTab = {}, onOpenSpiritualTab = {},
+                    onOpenStudyTab = {}, onOpenLibraryTab = {},
+                    onOpenSurah = { _, _ -> }
+                )
+            }
+            FloatingQuranNavBar(navSpecs(), MainTab.HOME, onSelect = {})
+        }
+    }
+
     @Test fun prayerLargeFont() = capture("16-prayer-largefont", fontScale = 1.3f) {
         PrayerScreen(
             settings = settings,

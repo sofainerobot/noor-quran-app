@@ -244,6 +244,10 @@ class QuranViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     init {
+        // First frame must already show the real next prayer: seed from
+        // stored calculation (saved city) computed offline synchronously,
+        // never the Fajr/00:00:00/loading placeholder while network loads.
+        seedPrayerStateSync()
         viewModelScope.launch {
             var lastKey = ""
             settings.collectLatest { current ->
@@ -843,6 +847,21 @@ class QuranViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+
+    private fun seedPrayerStateSync() {
+        val app = getApplication<Application>()
+        val stored = com.example.prayer.PrayerAlarmStore.computeForDate(app, Calendar.getInstance())
+        val seeded = stored ?: run {
+            val tzCity = PrayerLocationsCatalog.detectCityFromTimezoneAndLocale()
+            PrayerLocationsCatalog.computeOfflineFallback(
+                tzCity.latitude, tzCity.longitude,
+                "${tzCity.cityAr} / ${tzCity.cityEn}"
+            )
+        }
+        _prayerState.update { it.copy(prayerTimes = seeded) }
+        updateNextPrayerCountdown()
+    }
+
     private suspend fun refreshPrayerTimes(
         lat: Double,
         lon: Double,
@@ -866,6 +885,14 @@ class QuranViewModel(application: Application) : AndroidViewModel(application) {
         val calcSettings = prefs.settingsFlow.first()
         val calcMethod = calcSettings.prayerCalculationMethod
         val asrMadhab = calcSettings.asrMadhab
+
+        // Offline result on screen immediately; API only refines it.
+        // Waiting for the network left Fajr/00:00:00/loading on home.
+        val offline = PrayerLocationsCatalog.computeOfflineFallback(
+            lat, lon, cityLabel, calcMethod, asrMadhab
+        )
+        _prayerState.update { it.copy(prayerTimes = offline) }
+        updateNextPrayerCountdown()
 
         val resolved: PrayerTimesResult = try {
             val tsSec = System.currentTimeMillis() / 1000L

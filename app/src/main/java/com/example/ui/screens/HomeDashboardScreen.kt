@@ -110,7 +110,7 @@ private val Cream = Color(0xFFFFF8E7)
  *  heights grow with it so nothing clips at large system font. */
 @Composable
 private fun fontScaleFactor(): Float =
-    LocalDensity.current.fontScale.coerceIn(1f, 1.45f)
+    LocalDensity.current.fontScale.coerceIn(1f, 1.5f)
 
 private fun scaled(base: Float, m: Float, weight: Float): Float =
     base * (1f - weight + weight * m)
@@ -231,7 +231,7 @@ private fun HeroHeader(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(scaled(148f, m, 0.95f).dp)
+            .height(scaled(148f, m, 1.2f).dp)
             .clip(RoundedCornerShape(bottomStart = 26.dp, bottomEnd = 26.dp))
             .testTag("home_hero")
     ) {
@@ -301,7 +301,7 @@ private fun HeroHeader(
         Column(
             modifier = Modifier
                 .align(Alignment.TopStart)
-                .padding(start = 12.dp, end = 12.dp, top = scaled(44f, m, 0.3f).dp),
+                .padding(start = 12.dp, end = 12.dp, top = scaled(44f, m, 0.65f).dp),
             horizontalAlignment = if (isArabicUi) Alignment.End else Alignment.Start,
             verticalArrangement = Arrangement.spacedBy(1.dp)
         ) {
@@ -419,7 +419,7 @@ private fun NextPrayerCard(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(scaled(142f, m, 0.6f).dp)
+            .height(scaled(142f, m, 1.05f).dp)
             .clip(RoundedCornerShape(24.dp))
             .background(Brush.linearGradient(listOf(CardGreen2, CardGreen)))
             .border(1.dp, GoldBorder.copy(alpha = 0.55f), RoundedCornerShape(24.dp))
@@ -569,7 +569,7 @@ private fun AyahOfDayCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(scaled(102f, m, 0.95f).dp)
+            .height(scaled(102f, m, 1.3f).dp)
             .clip(RoundedCornerShape(24.dp))
             .border(1.dp, GoldBorder.copy(alpha = 0.55f), RoundedCornerShape(24.dp))
             .clickable(onClick = onOpenVerse)
@@ -600,7 +600,7 @@ private fun AyahOfDayCard(
                     modifier = Modifier
                         .align(Alignment.BottomStart)
                         .padding(start = 12.dp, bottom = 10.dp)
-                        .width(scaled(134f, m, 0.35f).dp)
+                        .width(scaled(134f, m, -0.25f).dp)
                         .height(scaled(34f, m, 0.5f).dp)
                         .clip(RoundedCornerShape(999.dp))
                         .background(Brush.linearGradient(listOf(GoldLight, Gold)))
@@ -635,7 +635,7 @@ private fun AyahOfDayCard(
                 Column(
                     modifier = Modifier
                         .align(Alignment.TopEnd)
-                        .fillMaxWidth(if (m > 1.1f) 0.60f else 0.68f)
+                        .fillMaxWidth(if (m > 1.1f) 0.56f else 0.68f)
                         .fillMaxHeight()
                         .padding(end = 14.dp, top = 9.dp, bottom = scaled(8f, m, 1.6f).dp),
                     horizontalAlignment = Alignment.End
@@ -724,7 +724,7 @@ private fun SectionTiles(
                     Box(
                         modifier = Modifier
                             .weight(1f)
-                            .height(scaled(76f, m, 0.55f).dp)
+                            .height(scaled(76f, m, 0.95f).dp)
                             .clip(RoundedCornerShape(20.dp))
                             .background(Brush.verticalGradient(listOf(CardGreen2, CardGreen)))
                             .border(1.dp, GoldBorder.copy(alpha = 0.45f), RoundedCornerShape(20.dp))
@@ -812,7 +812,7 @@ private fun TaskAndStatsRow(
         Column(
             modifier = Modifier
                 .weight(1f)
-                .height(scaled(106f, m, 0.65f).dp)
+                .height(scaled(106f, m, 1.05f).dp)
                 .clip(RoundedCornerShape(22.dp))
                 .background(Brush.verticalGradient(listOf(CardGreen2, CardGreen)))
                 .border(1.dp, GoldBorder.copy(alpha = 0.5f), RoundedCornerShape(22.dp))
@@ -880,7 +880,7 @@ private fun TaskAndStatsRow(
         Column(
             modifier = Modifier
                 .weight(1f)
-                .height(scaled(106f, m, 0.65f).dp)
+                .height(scaled(106f, m, 1.05f).dp)
                 .clip(RoundedCornerShape(22.dp))
                 .background(Brush.verticalGradient(listOf(CardGreen2, CardGreen)))
                 .border(1.dp, GoldBorder.copy(alpha = 0.5f), RoundedCornerShape(22.dp))
@@ -922,7 +922,7 @@ private fun TaskAndStatsRow(
                         iconTint = GoldLight
                     )
                 }
-                ProgressRing(progress = progress, sizeDp = scaled(50f, m, -0.45f))
+                ProgressRing(progress = progress, sizeDp = scaled(50f, m, -0.75f))
             }
         }
     }
