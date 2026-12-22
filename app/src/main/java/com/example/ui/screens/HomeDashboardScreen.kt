@@ -220,7 +220,7 @@ private fun HeroHeader(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(148.dp)
+            .height(154.dp)
             .clip(RoundedCornerShape(bottomStart = 26.dp, bottomEnd = 26.dp))
             .testTag("home_hero")
     ) {
@@ -290,15 +290,15 @@ private fun HeroHeader(
         Column(
             modifier = Modifier
                 .align(if (isArabicUi) Alignment.BottomStart else Alignment.BottomEnd)
-                .padding(horizontal = 8.dp, vertical = 12.dp),
+                .padding(horizontal = 8.dp, vertical = 8.dp),
             horizontalAlignment = if (isArabicUi) Alignment.End else Alignment.Start,
             verticalArrangement = Arrangement.spacedBy(3.dp)
         ) {
             Text(
                 text = if (isArabicUi) "مرحباً بك،" else "Welcome,",
                 fontFamily = if (isArabicUi) AmiriFontFamily else CairoFontFamily,
-                fontSize = 16.sp,
-                lineHeight = 22.sp,
+                fontSize = 15.sp,
+                lineHeight = 19.sp,
                 fontWeight = FontWeight.Bold,
                 color = Cream,
                 maxLines = 1
@@ -306,8 +306,8 @@ private fun HeroHeader(
             Text(
                 text = if (isArabicUi) "مستخدمنا الكريم" else "our dear user",
                 fontFamily = if (isArabicUi) AmiriFontFamily else CairoFontFamily,
-                fontSize = 20.sp,
-                lineHeight = 27.sp,
+                fontSize = 19.sp,
+                lineHeight = 24.sp,
                 fontWeight = FontWeight.ExtraBold,
                 color = Cream,
                 maxLines = 1
@@ -402,7 +402,7 @@ private fun NextPrayerCard(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(128.dp)
+            .height(142.dp)
             .clip(RoundedCornerShape(24.dp))
             .background(Brush.linearGradient(listOf(CardGreen2, CardGreen)))
             .border(1.dp, GoldBorder.copy(alpha = 0.55f), RoundedCornerShape(24.dp))
@@ -411,7 +411,7 @@ private fun NextPrayerCard(
     ) {
         // Prayers column (right in RTL, as the reference)
         Column(
-            modifier = Modifier.width(104.dp).fillMaxHeight().padding(vertical = 10.dp, horizontal = 8.dp),
+            modifier = Modifier.width(104.dp).fillMaxHeight().padding(vertical = 5.dp, horizontal = 8.dp),
             verticalArrangement = Arrangement.SpaceEvenly
         ) {
             if (prayers.isEmpty()) {
@@ -429,7 +429,7 @@ private fun NextPrayerCard(
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(999.dp))
                         .background(if (isNext) Brush.linearGradient(listOf(GoldLight, Gold)) else Brush.linearGradient(listOf(Color.Transparent, Color.Transparent)))
-                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                        .padding(horizontal = 8.dp, vertical = 2.5.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
@@ -468,7 +468,7 @@ private fun NextPrayerCard(
 
         // Centre: next prayer + countdown
         Column(
-            modifier = Modifier.weight(1f).fillMaxHeight().padding(horizontal = 8.dp, vertical = 14.dp),
+            modifier = Modifier.weight(1f).fillMaxHeight().padding(horizontal = 8.dp, vertical = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
@@ -483,8 +483,8 @@ private fun NextPrayerCard(
             Text(
                 text = if (isArabicUi) nextPrayerNameAr.ifBlank { "—" } else nextPrayerNameEn.ifBlank { "—" },
                 fontFamily = CairoFontFamily,
-                fontSize = 24.sp,
-                lineHeight = 29.sp,
+                fontSize = 22.sp,
+                lineHeight = 26.sp,
                 fontWeight = FontWeight.ExtraBold,
                 color = Cream,
                 maxLines = 1
@@ -494,8 +494,8 @@ private fun NextPrayerCard(
                 Text(
                     text = countdown,
                     fontFamily = CairoFontFamily,
-                    fontSize = 23.sp,
-                    lineHeight = 28.sp,
+                    fontSize = 21.sp,
+                    lineHeight = 25.sp,
                     softWrap = false,
                     fontWeight = FontWeight.ExtraBold,
                     color = GoldLight,
@@ -506,8 +506,8 @@ private fun NextPrayerCard(
                 Text(
                     text = "--:--:--",
                     fontFamily = CairoFontFamily,
-                    fontSize = 23.sp,
-                    lineHeight = 28.sp,
+                    fontSize = 21.sp,
+                    lineHeight = 25.sp,
                     softWrap = false,
                     fontWeight = FontWeight.ExtraBold,
                     color = GoldLight,
@@ -546,7 +546,7 @@ private fun AyahOfDayCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(106.dp)
+            .height(110.dp)
             .clip(RoundedCornerShape(24.dp))
             .background(Brush.linearGradient(listOf(CardGreen, Color(0xFF052417))))
             .border(1.dp, GoldBorder.copy(alpha = 0.55f), RoundedCornerShape(24.dp))
@@ -555,7 +555,7 @@ private fun AyahOfDayCard(
     ) {
         Row(Modifier.fillMaxSize()) {
             Column(
-                modifier = Modifier.weight(1f).fillMaxHeight().padding(horizontal = 16.dp, vertical = 12.dp),
+                modifier = Modifier.weight(1f).fillMaxHeight().padding(horizontal = 14.dp, vertical = 8.dp),
                 horizontalAlignment = if (isArabicUi) Alignment.End else Alignment.Start
             ) {
                 Row(
@@ -579,13 +579,13 @@ private fun AyahOfDayCard(
                         maxLines = 1
                     )
                 }
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(4.dp))
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                     Text(
                         text = "﴿ ${dailyVerse.arabicSnippet} ﴾",
                         fontFamily = AmiriFontFamily,
-                        fontSize = 15.sp,
-                        lineHeight = 23.sp,
+                        fontSize = 14.sp,
+                        lineHeight = 20.sp,
                         fontWeight = FontWeight.Bold,
                         color = Cream,
                         textAlign = TextAlign.Center,
@@ -678,12 +678,12 @@ private fun SectionTiles(
                     Column(
                         modifier = Modifier
                             .weight(1f)
-                            .height(76.dp)
+                            .height(80.dp)
                             .clip(RoundedCornerShape(20.dp))
                             .background(Brush.verticalGradient(listOf(CardGreen2, CardGreen)))
                             .border(1.dp, GoldBorder.copy(alpha = 0.45f), RoundedCornerShape(20.dp))
                             .clickable(onClick = tile.onClick)
-                            .padding(horizontal = 8.dp, vertical = 5.dp)
+                            .padding(horizontal = 6.dp, vertical = 3.dp)
                             .testTag("home_tile_${tile.en}"),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center
@@ -698,7 +698,7 @@ private fun SectionTiles(
                             painter = painterResource(id = tile.iconRes),
                             contentDescription = null,
                             contentScale = ContentScale.Fit,
-                            modifier = Modifier.size(width = 38.dp, height = 30.dp)
+                            modifier = Modifier.size(width = 34.dp, height = 26.dp)
                         )
                         Spacer(Modifier.height(3.dp))
                         Text(
@@ -760,7 +760,7 @@ private fun TaskAndStatsRow(
         Column(
             modifier = Modifier
                 .weight(1f)
-                .height(102.dp)
+                .height(106.dp)
                 .clip(RoundedCornerShape(22.dp))
                 .background(Brush.verticalGradient(listOf(CardGreen2, CardGreen)))
                 .border(1.dp, GoldBorder.copy(alpha = 0.5f), RoundedCornerShape(22.dp))
@@ -803,7 +803,7 @@ private fun TaskAndStatsRow(
                     .clip(RoundedCornerShape(999.dp))
                     .background(Brush.linearGradient(listOf(GoldLight, Gold)))
                     .clickable(onClick = onStartTask)
-                    .padding(vertical = 10.dp)
+                    .padding(vertical = 7.dp)
                     .testTag("home_start_task"),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center
@@ -828,7 +828,7 @@ private fun TaskAndStatsRow(
         Column(
             modifier = Modifier
                 .weight(1f)
-                .height(102.dp)
+                .height(106.dp)
                 .clip(RoundedCornerShape(22.dp))
                 .background(Brush.verticalGradient(listOf(CardGreen2, CardGreen)))
                 .border(1.dp, GoldBorder.copy(alpha = 0.5f), RoundedCornerShape(22.dp))
