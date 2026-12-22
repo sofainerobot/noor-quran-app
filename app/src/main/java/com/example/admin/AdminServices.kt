@@ -64,7 +64,7 @@ data class AppRemoteConfig(
     /** Launcher icon choice: "blue" or "emerald" (bundled aliases). */
     val iconChoice: String = "",
     /** Custom icon artwork URL (validated square), shown in-app. */
-    val iconImageUrl: String = 
+    val iconImageUrl: String = ""
 )
 
 /** Live listener on `config/app`; falls back to defaults when offline/absent. */
