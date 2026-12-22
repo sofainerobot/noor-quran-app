@@ -85,10 +85,8 @@
 
         <Chronometer
             android:id="@+id/prayer_countdown_elapsed"
-            android:layout_width="120dp"
-            android:minWidth="120dp"
+android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="monospace"
             android:background="@drawable/notification_elapsed_pill"
             android:gravity="center"
             android:includeFontPadding="true"
@@ -98,8 +96,8 @@
             android:paddingEnd="12dp"
             android:paddingTop="2dp"
             android:paddingBottom="2dp"
-            android:textColor="#F3D38A"
-            android:textSize="15sp"
+            android:textColor="#EDE3C8"
+            android:textSize="13sp"
             android:textStyle="bold" />
     </LinearLayout>
 </LinearLayout>

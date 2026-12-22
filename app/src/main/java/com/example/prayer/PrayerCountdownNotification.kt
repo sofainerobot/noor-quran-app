@@ -123,7 +123,7 @@ object PrayerCountdownNotification {
                 setTextColor(R.id.prayer_countdown_title, Color.rgb(255, 248, 231))
                 setTextColor(R.id.prayer_countdown_label, Color.rgb(237, 227, 200))
                 setTextColor(R.id.prayer_countdown_meta, Color.rgb(243, 211, 138))
-                setTextColor(R.id.prayer_countdown_elapsed, Color.rgb(243, 211, 138))
+                setTextColor(R.id.prayer_countdown_elapsed, Color.rgb(237, 227, 200))
                 setTextColor(
                     R.id.prayer_countdown_time,
                     if (remainingMs <= NEAR_PRAYER_MS) Color.rgb(255, 82, 82)
