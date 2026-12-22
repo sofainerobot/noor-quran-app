@@ -168,23 +168,24 @@ tasks.matching { it.name == "assembleDebug" }.configureEach {
   dependsOn("testDebugUnitTest")
 }
 
-// TEMP-VERIFY-1.32: upload real Robolectric renders from CI for visual
-// verification; asset deleted after inspection, task removed in clean build.
+// TEMP-VERIFY-1.32: print real Robolectric renders (base64) to CI log for
+// visual verification; removed in clean build.
 val verifyProjectDir = projectDir
-val verifyToken = providers.environmentVariable("GITHUB_TOKEN").orNull
 val verifyCi = providers.environmentVariable("CI").orNull
 tasks.matching { it.name == "testDebugUnitTest" }.configureEach {
   doLast {
-    if (verifyCi == "true" && !verifyToken.isNullOrBlank()) {
-      val script = "cd screenshots-out && zip -q ../build/real-renders.zip *.png && " +
-        "RID=\$(curl -s -H \"Authorization: Bearer $verifyToken\" https://api.github.com/repos/sofainerobot/noor-quran-app/releases/tags/apk-latest | grep -m1 '\"id\"' | grep -o '[0-9]*') && " +
-        "curl -s -X POST -H \"Authorization: Bearer $verifyToken\" -H \"Content-Type: application/zip\" " +
-        "--data-binary @../build/real-renders.zip " +
-        "\"https://uploads.github.com/repos/sofainerobot/noor-quran-app/releases/\$RID/assets?name=real-renders-1.32.zip\""
-      val proc = ProcessBuilder("bash", "-c", script).directory(verifyProjectDir)
-        .redirectErrorStream(true).start()
-      println("real-renders upload: " + proc.inputStream.readBytes().decodeToString().take(300))
-      proc.waitFor()
+    if (verifyCi == "true") {
+      listOf("01-home-nav.png", "03-prayer.png", "04-adhkar.png",
+             "07-academy-home.png", "11-notification-collapsed.png",
+             "12-notification-expanded.png").forEach { name ->
+        val f = verifyProjectDir.resolve("screenshots-out/$name")
+        if (f.exists()) {
+          val b64 = java.util.Base64.getEncoder().encodeToString(f.readBytes())
+          println("RENDER-BEGIN $name")
+          b64.chunked(4000).forEach { println("RENDER $it") }
+          println("RENDER-END $name")
+        }
+      }
     }
   }
 }
