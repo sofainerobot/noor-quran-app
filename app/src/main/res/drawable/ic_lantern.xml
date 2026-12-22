@@ -1,0 +1,40 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="36dp"
+    android:height="54dp"
+    android:viewportWidth="36"
+    android:viewportHeight="54">
+    <group
+        android:name="lantern"
+        android:pivotX="18"
+        android:pivotY="0">
+        <!-- hanging string -->
+        <path
+            android:pathData="M18,0 L18,10"
+            android:strokeColor="#C9A44C"
+            android:strokeWidth="1.4" />
+        <!-- top cap -->
+        <path
+            android:pathData="M11,14 L25,14 L21,9 L15,9 Z"
+            android:fillColor="#C9A44C" />
+        <!-- glowing body -->
+        <path
+            android:pathData="M10,16 L26,16 L28,34 Q28,40 22,41 L14,41 Q8,40 8,34 Z"
+            android:fillColor="#F3D38A" />
+        <path
+            android:pathData="M13,19 L23,19 L24,33 Q24,37 20,38 L16,38 Q12,37 12,33 Z"
+            android:fillColor="#FFF3C4" />
+        <!-- frame ribs -->
+        <path
+            android:pathData="M18,16 L18,41 M10,24 L26.6,24 M9,33 L27.4,33"
+            android:strokeColor="#B8860B"
+            android:strokeWidth="1.1" />
+        <!-- bottom + tassel -->
+        <path
+            android:pathData="M13,43 L23,43 L20,47 L16,47 Z"
+            android:fillColor="#C9A44C" />
+        <path
+            android:pathData="M18,47 L18,53"
+            android:strokeColor="#C9A44C"
+            android:strokeWidth="1.6" />
+    </group>
+</vector>

@@ -72,6 +72,7 @@ import com.example.ui.components.AudioPlayerBar
 import com.example.ui.components.FloatingQuranNavBar
 import com.example.ui.components.LightConfettiOverlay
 import com.example.ui.components.NavTabSpec
+import com.example.ui.components.LanternRain
 import com.example.ui.components.NoorQuranSplashOverlay
 import com.example.ui.components.RandomAyahDialog
 import com.example.ui.screens.AcademyScreen
@@ -975,6 +976,10 @@ fun QuranAppRoot(
                         }
                     }
                 }
+
+                // Lantern rain over the whole app (background layer,
+                // no touch handling, paused when not resumed).
+                LanternRain()
 
                 if (showSplash) {
                     NoorQuranSplashOverlay(

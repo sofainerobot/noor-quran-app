@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hanging lantern swaying slowly in the wind. AnimatedVectorDrawable
+     in a RemoteViews ImageView: SystemUI may animate it; where it does
+     not, the first frame shows as a static hanging lantern. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/ic_lantern">
+    <target
+        android:name="lantern"
+        android:animation="@animator/lantern_sway" />
+</animated-vector>
