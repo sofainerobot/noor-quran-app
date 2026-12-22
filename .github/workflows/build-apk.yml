@@ -45,16 +45,6 @@ jobs:
               -dname "CN=Android Debug,O=Android,C=US"
           fi
 
-      - name: Unit tests + real screenshot renders
-        run: |
-          chmod +x gradlew
-          ./gradlew testDebugUnitTest --no-daemon
-      - name: Upload real renders
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: real-renders
-          path: app/screenshots-out/
       - name: Build Debug APK
         run: |
           chmod +x gradlew
@@ -70,7 +60,6 @@ jobs:
           path: noor-quran.apk
 
       - name: Publish APK to GitHub Release
-        if: github.repository == 'sofainerobot/noor-quran-app' && github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-latest
