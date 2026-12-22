@@ -922,7 +922,7 @@ private fun TaskAndStatsRow(
                         iconTint = GoldLight
                     )
                 }
-                ProgressRing(progress = progress, sizeDp = scaled(54f, m, -0.45f))
+                ProgressRing(progress = progress, sizeDp = scaled(50f, m, -0.45f))
             }
         }
     }
@@ -933,11 +933,11 @@ private fun StatLine(label: String, value: String, icon: ImageVector, iconTint: 
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(15.dp))
         Spacer(Modifier.width(4.dp))
-        Text(label, fontFamily = CairoFontFamily, fontSize = 10.5.sp, lineHeight = 13.sp,
+        Text(label, fontFamily = CairoFontFamily, fontSize = 9.5.sp, lineHeight = 12.sp,
             color = Cream.copy(alpha = 0.9f), maxLines = 1,
             overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
         Spacer(Modifier.width(5.dp))
-        Text(value, fontFamily = CairoFontFamily, fontSize = 11.sp, lineHeight = 13.sp,
+        Text(value, fontFamily = CairoFontFamily, fontSize = 10.sp, lineHeight = 12.sp,
             fontWeight = FontWeight.Bold, color = GoldLight, maxLines = 1)
     }
 }
