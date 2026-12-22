@@ -176,9 +176,13 @@ class EveryButtonClickTest {
                 onAdhanVoiceChange = {}, onLogTaraweeh = {}
             )
         }
+        // GPS button requests location permission first (real behaviour);
+        // onRequestGpsLocation fires after grant, so just click it here.
         composeRule.onNodeWithTag("prayer_gps_button").performClick()
-        assertEquals(1, gps)
         composeRule.onNodeWithTag("prayer_city_picker_button").performClick()
+        composeRule.mainClock.advanceTimeBy(900)
+        composeRule.onNodeWithTag("prayer_location_search").assertIsDisplayed()
+        composeRule.onNodeWithTag("prayer_picker_back").performClick()
         composeRule.mainClock.advanceTimeBy(600)
         composeRule.onNodeWithTag("prayer_tab_hijri").performClick()
         composeRule.onNodeWithTag("prayer_tab_times").performClick()

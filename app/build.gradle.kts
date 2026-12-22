@@ -78,6 +78,8 @@ android {
     buildConfig = true
   }
   testOptions { unitTests { isIncludeAndroidResources = true } }
+  // Robolectric screenshot tests are memory-hungry; give the test JVM room.
+  tasks.withType<Test>().configureEach { maxHeapSize = "3g"; forkEvery = 25 }
   dependenciesInfo {
     includeInApk = false
     includeInBundle = true
@@ -174,11 +176,11 @@ tasks.matching { it.name == "testDebugUnitTest" }.configureEach {
     val verifyProjectDir = project.projectDir
     listOf("01-home-nav.png", "03-prayer.png", "04-adhkar.png",
             "07-academy-home.png", "14-settings.png").forEach { name ->
-      val f = verifyProjectDir.resolve("screenshots-out/$name")
+      val f = listOf(verifyProjectDir.resolve("screenshots-out/$name"), verifyProjectDir.parentFile.resolve("screenshots-out/$name")).firstOrNull { it.exists() } ?: verifyProjectDir.resolve("screenshots-out/$name")
       if (f.exists()) {
         println("RENDER-BEGIN $name")
         val proc = ProcessBuilder("bash", "-c", "base64 -w 4000 screenshots-out/$name")
-          .directory(verifyProjectDir).redirectErrorStream(true).start()
+          .directory(f.parentFile.parentFile).redirectErrorStream(true).start()
         proc.inputStream.bufferedReader().forEachLine { println("RENDER $it") }
         proc.waitFor()
         println("RENDER-END $name")
