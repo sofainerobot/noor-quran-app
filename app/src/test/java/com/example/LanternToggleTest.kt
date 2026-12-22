@@ -92,10 +92,12 @@ class LanternToggleTest {
             assertNotNull("lantern gravity missing in $layout", gravity)
             // 0x05 = Gravity.RIGHT (physical), 0x30 = TOP. Compiled
             // layouts store gravity as an int; accept the raw form too.
+            val gravityInt = gravity!!.removePrefix("0x")
+                .toIntOrNull(if (gravity.startsWith("0x")) 16 else 10)
             assertTrue(
                 "lantern must hang on the right side, gravity=$gravity",
-                gravity!!.contains("right") || gravity == "53" ||
-                    gravity!!.toIntOrNull()?.let { it and 0x07 == 0x05 } == true
+                gravity.contains("right") ||
+                    gravityInt?.let { it and 0x07 == 0x05 } == true
             )
         }
     }
