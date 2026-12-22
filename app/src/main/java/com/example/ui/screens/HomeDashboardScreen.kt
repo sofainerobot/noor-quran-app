@@ -51,6 +51,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
@@ -239,7 +240,10 @@ private fun HeroHeader(
             painter = painterResource(id = R.drawable.img_home_hero_mosque),
             contentDescription = null,
             contentScale = ContentScale.Crop,
-            alignment = Alignment.CenterStart,
+            // Physical left (BiasAlignment ignores RTL): the mosque and
+            // crescent on the left of the artwork stay fully visible;
+            // CenterStart in RTL cropped them off سفيان's phone.
+            alignment = BiasAlignment(-1f, 0f),
             modifier = Modifier.fillMaxSize()
         )
         Box(
@@ -253,7 +257,7 @@ private fun HeroHeader(
             )
         )
 
-        // Top row is physical: gear left, salawat centre, bell right.
+        // Top row is physical: gear left, salawat centre.
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
@@ -276,25 +280,9 @@ private fun HeroHeader(
                     maxLines = 1,
                     modifier = Modifier.weight(1f).padding(top = 8.dp)
                 )
-                Box {
-                    CircleIconButton(
-                        iconRes = R.drawable.ic_ref_bell,
-                        description = if (isArabicUi) "الإشعارات والتحديثات" else "Notifications and updates",
-                        onClick = onOpenNotifications,
-                        testTag = "home_open_notifications"
-                    )
-                    if (hasUpdate) {
-                        Box(
-                            Modifier
-                                .align(Alignment.TopEnd)
-                                .padding(top = 1.dp, end = 1.dp)
-                                .size(10.dp)
-                                .clip(CircleShape)
-                                .background(Color(0xFFE53935))
-                                .border(1.5.dp, DeepBg, CircleShape)
-                        )
-                    }
-                }
+                // Notifications bell removed at سفيان's order (2026-12-22);
+                // spacer keeps the salawat centred, gear stays.
+                Spacer(Modifier.width(48.dp))
             }
         }
 
@@ -303,28 +291,24 @@ private fun HeroHeader(
                 .align(Alignment.TopStart)
                 // Right-hand text block only, clear of the salawat line
                 // above and the minaret artwork on the left.
-                .fillMaxWidth(0.60f)
-                .padding(start = 12.dp, end = 12.dp, top = scaled(58f, m, 0.65f).dp),
+                .fillMaxWidth(0.68f)
+                .padding(start = 12.dp, end = 12.dp, top = scaled(62f, m, 0.65f).dp),
+            // One aligned stack (سفيان 2026-12-22): greeting, Hijri date
+            // and Gregorian date in one place, line under line, organised.
             horizontalAlignment = if (isArabicUi) Alignment.End else Alignment.Start,
-            verticalArrangement = Arrangement.spacedBy(1.dp)
+            verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             Text(
-                text = if (isArabicUi) "مرحباً بك،" else "Welcome,",
+                text = if (isArabicUi) "مرحباً بك، مستخدمنا الكريم" else "Welcome, our dear user",
                 fontFamily = if (isArabicUi) AmiriFontFamily else CairoFontFamily,
-                fontSize = 14.sp,
-                lineHeight = 17.sp,
-                fontWeight = FontWeight.Bold,
-                color = Cream,
-                maxLines = 1
-            )
-            Text(
-                text = if (isArabicUi) "مستخدمنا الكريم" else "our dear user",
-                fontFamily = if (isArabicUi) AmiriFontFamily else CairoFontFamily,
-                fontSize = 17.5.sp,
-                lineHeight = 21.sp,
+                // Shrinks as system font grows so the greeting stays
+                // on ONE line even at large font scale.
+                fontSize = (16.5f / kotlin.math.pow(m, 0.65f)).sp,
+                lineHeight = (21f / kotlin.math.pow(m, 0.65f)).sp,
                 fontWeight = FontWeight.ExtraBold,
                 color = Cream,
-                maxLines = 1
+                maxLines = 1,
+                softWrap = false
             )
             Box(
                 Modifier.width(124.dp).height(2.dp).clip(RoundedCornerShape(999.dp))
@@ -365,7 +349,8 @@ private fun DateLine(text: String, isArabicUi: Boolean) {
             fontSize = 12.sp,
             fontWeight = FontWeight.SemiBold,
             color = Cream.copy(alpha = 0.92f),
-            maxLines = 1
+            maxLines = 1,
+            softWrap = false
         )
     }
 }
@@ -572,29 +557,22 @@ private fun AyahOfDayCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(scaled(102f, m, 1.3f).dp)
+            .height(scaled(114f, m, 1.3f).dp)
             .clip(RoundedCornerShape(24.dp))
             .border(1.dp, GoldBorder.copy(alpha = 0.55f), RoundedCornerShape(24.dp))
             .clickable(onClick = onOpenVerse)
             .testTag("home_ayah_of_day")
     ) {
-        // Full-bleed scenic background (mushaf, light rays, pattern) as the
-        // reference; darkened toward the text side, never plain green.
+        // Whole card exactly as the reference (سفيان 2026-12-22): scenic
+        // background with the complete open Quran on its rehal at the
+        // left, light rays and pattern corners, dark emerald text side.
+        // FillBounds shows the complete artwork, nothing cropped, and no
+        // dark overlay hides the Quran.
         Image(
             painter = painterResource(id = R.drawable.img_ayah_card_bg),
             contentDescription = null,
-            contentScale = ContentScale.Crop,
+            contentScale = ContentScale.FillBounds,
             modifier = Modifier.fillMaxSize()
-        )
-        Box(
-            Modifier.fillMaxSize().background(
-                Brush.horizontalGradient(
-                    0f to Color.Transparent,
-                    0.38f to Color(0xFF052417).copy(alpha = 0.25f),
-                    0.62f to Color(0xFF052417).copy(alpha = 0.88f),
-                    1f to Color(0xFF052417).copy(alpha = 0.96f)
-                )
-            )
         )
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             Box(Modifier.fillMaxSize()) {
@@ -671,8 +649,8 @@ private fun AyahOfDayCard(
                         Text(
                             text = "﴿ ${dailyVerse.arabicSnippet} ﴾",
                             fontFamily = AmiriFontFamily,
-                            fontSize = (14.5f / kotlin.math.sqrt(m)).sp,
-                            lineHeight = (19f / kotlin.math.sqrt(m)).sp,
+                            fontSize = (17f / kotlin.math.sqrt(m)).sp,
+                            lineHeight = (23f / kotlin.math.sqrt(m)).sp,
                             fontWeight = FontWeight.Bold,
                             color = Cream,
                             textAlign = TextAlign.Center,

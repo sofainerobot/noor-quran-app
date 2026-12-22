@@ -118,7 +118,6 @@ class EveryButtonClickTest {
         composeRule.onNodeWithTag("home_start_task").assertIsDisplayed()
 
         composeRule.onNodeWithTag("home_open_settings").performClick()
-        composeRule.onNodeWithTag("home_open_notifications").performClick()
         composeRule.onNodeWithTag("home_next_prayer_card").performClick()
         composeRule.onNodeWithTag("home_continue_reading").performClick()
         composeRule.onNodeWithTag("home_tile_Memorize & learn").performClick()
@@ -132,7 +131,7 @@ class EveryButtonClickTest {
 
         assertEquals(
             listOf(
-                "settings", "notifications", "prayer", "surah", "study",
+                "settings", "prayer", "surah", "study",
                 "library", "spiritual", "spiritual", "prayer", "prayer", "surah"
             ), clicked
         )
