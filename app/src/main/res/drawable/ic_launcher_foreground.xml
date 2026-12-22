@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Full-bleed emerald/gold open-mushaf artwork (Sofiane's chosen green
-     design, white empty space cropped out). The mushaf sits inside the
-     adaptive-icon safe zone; only emerald background reaches the edges,
-     so circle/squircle/rounded masks never show white. -->
+<!-- Sofiane's chosen icon artwork (emerald/gold mosque, open Quran,
+     name plate), placed in the central 72dp of the 108dp adaptive layer
+     so the whole design shows inside the launcher mask; the emerald
+     background fills the rest, so no mask shows black or white. -->
 <bitmap xmlns:android="http://schemas.android.com/apk/res/android"
     android:src="@drawable/ic_launcher_foreground_png"
     android:gravity="fill" />
