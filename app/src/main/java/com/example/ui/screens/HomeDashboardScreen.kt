@@ -489,8 +489,8 @@ private fun NextPrayerCard(
             Text(
                 text = if (isArabicUi) nextPrayerNameAr.ifBlank { "—" } else nextPrayerNameEn.ifBlank { "—" },
                 fontFamily = CairoFontFamily,
-                fontSize = 22.sp,
-                lineHeight = 26.sp,
+                fontSize = 20.sp,
+                lineHeight = 23.sp,
                 fontWeight = FontWeight.ExtraBold,
                 color = Cream,
                 maxLines = 1
@@ -500,8 +500,8 @@ private fun NextPrayerCard(
                 Text(
                     text = countdown,
                     fontFamily = CairoFontFamily,
-                    fontSize = 22.sp,
-                    lineHeight = 26.sp,
+                    fontSize = 20.sp,
+                    lineHeight = 23.sp,
                     softWrap = false,
                     fontWeight = FontWeight.ExtraBold,
                     color = GoldLight,
@@ -512,8 +512,8 @@ private fun NextPrayerCard(
                 Text(
                     text = "--:--:--",
                     fontFamily = CairoFontFamily,
-                    fontSize = 22.sp,
-                    lineHeight = 26.sp,
+                    fontSize = 20.sp,
+                    lineHeight = 23.sp,
                     softWrap = false,
                     fontWeight = FontWeight.ExtraBold,
                     color = GoldLight,
@@ -652,12 +652,12 @@ private fun AyahOfDayCard(
                         Text(
                             text = "﴿ ${dailyVerse.arabicSnippet} ﴾",
                             fontFamily = AmiriFontFamily,
-                            fontSize = 15.sp,
-                            lineHeight = 20.sp,
+                            fontSize = 14.5.sp,
+                            lineHeight = 19.sp,
                             fontWeight = FontWeight.Bold,
                             color = Cream,
                             textAlign = TextAlign.Center,
-                            maxLines = 2,
+                            maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.fillMaxWidth()
                         )
