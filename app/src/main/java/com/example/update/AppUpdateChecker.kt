@@ -155,15 +155,12 @@ object AppUpdateChecker {
         val notification = NotificationCompat.Builder(context, NOTIF_CHANNEL)
             .setSmallIcon(com.example.R.mipmap.ic_launcher)
             .setContentTitle(if (arabic) "🌙 تحديث جديد لتطبيق نور القرآن" else "🌙 New Noor Quran update")
+            // Standing rule (2026-12-22): the notification only says an
+            // update exists; what was fixed («واش جديد») shows only in
+            // the in-app update card, never in the notification.
             .setContentText(
-                (if (arabic) update.notes.firstOrNull() else update.notesEn.firstOrNull())
-                    ?: if (arabic) "افتح التطبيق وحمّله من داخله." else "Open the app and download it inside."
-            )
-            .setStyle(
-                NotificationCompat.BigTextStyle().bigText(
-                    (if (arabic) update.notes.firstOrNull() else update.notesEn.firstOrNull())
-                        ?: if (arabic) "افتح التطبيق وحمّله من داخله." else "Open the app and download it inside."
-                )
+                if (arabic) "يوجد تحديث جديد، افتح التطبيق وحمّله من داخله."
+                else "A new update is available. Open the app to download it."
             )
             .setContentIntent(pending)
             .setAutoCancel(true)
