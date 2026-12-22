@@ -124,11 +124,11 @@ class DesignScreenshotsTest {
     }
 
     private fun navSpecs() = listOf(
-        NavTabSpec(MainTab.HOME, "الرئيسية", Icons.Filled.Home, Icons.Filled.Home, "nav_home"),
-        NavTabSpec(MainTab.MUSHAF, "المصحف", Icons.AutoMirrored.Filled.MenuBook, Icons.AutoMirrored.Filled.MenuBook, "nav_mushaf"),
-        NavTabSpec(MainTab.PRAYER, "الصلاة", Icons.Filled.Mosque, Icons.Filled.Mosque, "nav_prayer"),
-        NavTabSpec(MainTab.SPIRITUAL, "الأذكار", Icons.Filled.Spa, Icons.Filled.Spa, "nav_spiritual"),
-        NavTabSpec(MainTab.STUDY, "التعلم", Icons.Filled.School, Icons.Filled.School, "nav_study")
+        NavTabSpec(MainTab.HOME, "الرئيسية", Icons.Filled.Home, Icons.Filled.Home, "nav_home", com.example.R.drawable.ic_ref_home),
+        NavTabSpec(MainTab.MUSHAF, "المصحف", Icons.AutoMirrored.Filled.MenuBook, Icons.AutoMirrored.Filled.MenuBook, "nav_mushaf", com.example.R.drawable.ic_ref_book),
+        NavTabSpec(MainTab.PRAYER, "الصلاة", Icons.Filled.Mosque, Icons.Filled.Mosque, "nav_prayer", com.example.R.drawable.ic_ref_mosque_nav),
+        NavTabSpec(MainTab.SPIRITUAL, "الأذكار", Icons.Filled.Spa, Icons.Filled.Spa, "nav_spiritual", com.example.R.drawable.ic_ref_tasbih_nav),
+        NavTabSpec(MainTab.STUDY, "التعلم", Icons.Filled.School, Icons.Filled.School, "nav_study", com.example.R.drawable.ic_ref_cap_nav)
     )
 
     @Test fun homeWithNav() = capture("01-home-nav") {

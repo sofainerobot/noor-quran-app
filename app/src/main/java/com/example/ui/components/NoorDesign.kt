@@ -35,7 +35,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.ui.theme.AmiriFontFamily
+import com.example.ui.theme.CairoFontFamily
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -131,7 +131,7 @@ fun NoorScreenHeader(
             Column(Modifier.weight(1f)) {
                 NoorEyebrow(if (isArabicUi) "نور القرآن" else "NOOR QURAN", NoorPalette.Champagne)
                 Spacer(Modifier.height(4.dp))
-                Text(title, style = MaterialTheme.typography.headlineMedium.copy(fontSize = 27.sp, lineHeight = 36.sp), fontFamily = if (isArabicUi) AmiriFontFamily else MaterialTheme.typography.headlineMedium.fontFamily, fontWeight = FontWeight.ExtraBold, color = Color(0xFFFFF8E7), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(title, style = MaterialTheme.typography.headlineMedium.copy(fontSize = 27.sp, lineHeight = 36.sp), fontFamily = if (isArabicUi) CairoFontFamily else MaterialTheme.typography.headlineMedium.fontFamily, fontWeight = FontWeight.ExtraBold, color = Color(0xFFFFF8E7), maxLines = 2, overflow = TextOverflow.Ellipsis)
                 if (!subtitle.isNullOrBlank()) Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = Color(0xFFEDE3C8).copy(alpha = 0.88f))
             }
             trailing?.invoke()

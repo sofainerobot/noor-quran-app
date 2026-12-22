@@ -263,10 +263,10 @@ private fun HeroHeader(
                     testTag = "home_open_settings"
                 )
                 Text(
-                    text = "اللهم صل وسلم على محمد",
+                    text = "اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى مُحَمَّدٍ",
                     fontFamily = AmiriFontFamily,
-                    fontSize = 18.sp,
-                    lineHeight = 26.sp,
+                    fontSize = 20.sp,
+                    lineHeight = 30.sp,
                     fontWeight = FontWeight.Bold,
                     color = GoldLight,
                     textAlign = TextAlign.Center,
@@ -304,18 +304,18 @@ private fun HeroHeader(
         ) {
             Text(
                 text = if (isArabicUi) "مرحباً بك،" else "Welcome,",
-                fontFamily = CairoFontFamily,
-                fontSize = 18.sp,
-                lineHeight = 24.sp,
+                fontFamily = if (isArabicUi) AmiriFontFamily else CairoFontFamily,
+                fontSize = 21.sp,
+                lineHeight = 28.sp,
                 fontWeight = FontWeight.Bold,
                 color = Cream,
                 maxLines = 1
             )
             Text(
                 text = if (isArabicUi) "مستخدمنا الكريم" else "our dear user",
-                fontFamily = CairoFontFamily,
-                fontSize = 23.sp,
-                lineHeight = 30.sp,
+                fontFamily = if (isArabicUi) AmiriFontFamily else CairoFontFamily,
+                fontSize = 26.sp,
+                lineHeight = 34.sp,
                 fontWeight = FontWeight.ExtraBold,
                 color = Cream,
                 maxLines = 1

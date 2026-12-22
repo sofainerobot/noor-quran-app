@@ -491,6 +491,7 @@ fun <T> FloatingQuranNavBar(
                     Text(
                         text = item.label,
                         color = labelColor,
+                        fontFamily = CairoFontFamily,
                         fontSize = 12.sp,
                         fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.SemiBold,
                         maxLines = 1,
