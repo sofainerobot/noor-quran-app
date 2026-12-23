@@ -36,6 +36,7 @@ val HOME_TEXT_LINES: List<AdminTextLine> = listOf(
     AdminTextLine("adhkarCompleted", "سطر الأذكار المكتملة", "الأذكار المكتملة", "Adhkar completed"),
     AdminTextLine("ayahsRead", "سطر الآيات المقروءة", "آيات المقروءة", "Ayahs read"),
     AdminTextLine("prayerFajr", "اسم صلاة الفجر", "الفجر", "Fajr"),
+    AdminTextLine("prayerSunrise", "اسم الشروق", "الشروق", "Sunrise"),
     AdminTextLine("prayerDhuhr", "اسم صلاة الظهر", "الظهر", "Dhuhr"),
     AdminTextLine("prayerAsr", "اسم صلاة العصر", "العصر", "Asr"),
     AdminTextLine("prayerMaghrib", "اسم صلاة المغرب", "المغرب", "Maghrib"),

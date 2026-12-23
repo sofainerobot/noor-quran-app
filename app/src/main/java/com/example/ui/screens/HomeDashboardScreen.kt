@@ -243,7 +243,8 @@ fun HomeDashboardScreen(
                 settings = settings,
                 adhkarCounts = adhkarCounts,
                 isArabicUi = isArabicUi,
-                onStartTask = { onOpenSurah(settings.lastReadSurah, settings.lastReadAyah) }
+                onStartTask = { onOpenSurah(settings.lastReadSurah, settings.lastReadAyah) },
+                onOpenStats = onOpenStudyTab
             )
         }
     }
@@ -487,6 +488,7 @@ private fun NextPrayerCard(
 ) {
     val prayers = if (prayerTimes == null) emptyList() else listOf(
         PrayerRow("prayerFajr", "الفجر", "Fajr", prayerTimes.fajr, Icons.Filled.WbTwilight),
+        PrayerRow("prayerSunrise", "الشروق", "Sunrise", prayerTimes.sunrise, Icons.Filled.WbTwilight),
         PrayerRow("prayerDhuhr", "الظهر", "Dhuhr", prayerTimes.dhuhr, Icons.Filled.WbSunny),
         PrayerRow("prayerAsr", "العصر", "Asr", prayerTimes.asr, Icons.Filled.WbSunny),
         PrayerRow("prayerMaghrib", "المغرب", "Maghrib", prayerTimes.maghrib, Icons.Filled.WbTwilight),
@@ -523,7 +525,7 @@ private fun NextPrayerCard(
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(999.dp))
                         .background(if (isNext) Brush.linearGradient(listOf(GoldLight, Gold)) else Brush.linearGradient(listOf(Color.Transparent, Color.Transparent)))
-                        .padding(horizontal = 9.dp, vertical = 1.dp),
+                        .padding(horizontal = 7.dp, vertical = 1.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     // Reference order (RTL): gold icon at right edge, name, time at left.
@@ -722,22 +724,22 @@ private fun AyahOfDayCard(
                             .clip(RoundedCornerShape(999.dp))
                             .background(Color(0xFF052417).copy(alpha = 0.55f))
                             .border(1.dp, GoldBorder.copy(alpha = 0.75f), RoundedCornerShape(999.dp))
-                            .padding(horizontal = 16.dp, vertical = 5.dp),
+                            .padding(horizontal = 10.dp, vertical = 3.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
                             text = remoteConfig.texts.adminText("ayahOfDay", "آية اليوم", "Ayah of the day", isArabicUi),
                             fontFamily = CairoFontFamily,
-                            fontSize = 14.5.sp,
-                            lineHeight = 18.sp,
+                            fontSize = 12.sp,
+                            lineHeight = 15.sp,
                             fontWeight = FontWeight.Bold,
                             color = GoldLight,
                             maxLines = 1
                         )
-                        Spacer(Modifier.width(7.dp))
+                        Spacer(Modifier.width(5.dp))
                         Icon(
                             Icons.AutoMirrored.Filled.MenuBook, contentDescription = null,
-                            tint = GoldLight, modifier = Modifier.size(18.dp)
+                            tint = GoldLight, modifier = Modifier.size(14.dp)
                         )
                     }
                     Spacer(Modifier.height(4.dp))
@@ -869,7 +871,8 @@ private fun TaskAndStatsRow(
     settings: UserSettings,
     adhkarCounts: Map<String, Int>,
     isArabicUi: Boolean,
-    onStartTask: () -> Unit
+    onStartTask: () -> Unit,
+    onOpenStats: () -> Unit
 ) {
     val adhkarDone = remember(adhkarCounts) {
         AdhkarCategory.entries.count { category ->
@@ -897,6 +900,7 @@ private fun TaskAndStatsRow(
                 .clip(RoundedCornerShape(22.dp))
                 .background(Brush.verticalGradient(listOf(CardGreen2, CardGreen)))
                 .border(1.dp, GoldBorder.copy(alpha = 0.5f), RoundedCornerShape(22.dp))
+                .clickable(onClick = onStartTask)
                 .padding(11.dp)
                 .testTag("home_daily_task"),
             verticalArrangement = Arrangement.SpaceBetween
@@ -936,7 +940,7 @@ private fun TaskAndStatsRow(
                     .clip(RoundedCornerShape(999.dp))
                     .background(Brush.linearGradient(listOf(GoldLight, Gold)))
                     .clickable(onClick = onStartTask)
-                    .padding(vertical = 7.dp)
+                    .padding(vertical = 5.dp)
                     .testTag("home_start_task"),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center
@@ -945,6 +949,7 @@ private fun TaskAndStatsRow(
                     text = texts.adminText("startNow", "ابدأ الآن", "Start now", isArabicUi),
                     fontFamily = CairoFontFamily,
                     fontSize = 14.sp,
+                    lineHeight = 18.sp,
                     fontWeight = FontWeight.ExtraBold,
                     color = Color(0xFF3A2A05),
                     maxLines = 1
@@ -965,6 +970,7 @@ private fun TaskAndStatsRow(
                 .clip(RoundedCornerShape(22.dp))
                 .background(Brush.verticalGradient(listOf(CardGreen2, CardGreen)))
                 .border(1.dp, GoldBorder.copy(alpha = 0.5f), RoundedCornerShape(22.dp))
+                .clickable(onClick = onOpenStats)
                 .padding(11.dp)
                 .testTag("home_today_stats"),
             verticalArrangement = Arrangement.SpaceBetween
@@ -983,12 +989,11 @@ private fun TaskAndStatsRow(
             }
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     StatLine(
                         label = texts.adminText("adhkarCompleted", "الأذكار المكتملة", "Adhkar completed", isArabicUi),
@@ -1003,7 +1008,8 @@ private fun TaskAndStatsRow(
                         iconTint = GoldLight
                     )
                 }
-                ProgressRing(progress = progress, sizeDp = scaled(50f, m, -0.75f))
+                Spacer(Modifier.width(8.dp))
+                ProgressRing(progress = progress, sizeDp = scaled(48f, m, -0.75f))
             }
         }
     }
@@ -1011,15 +1017,19 @@ private fun TaskAndStatsRow(
 
 @Composable
 private fun StatLine(label: String, value: String, icon: ImageVector, iconTint: Color) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(15.dp))
-        Spacer(Modifier.width(4.dp))
-        Text(label, fontFamily = CairoFontFamily, fontSize = 9.5.sp, lineHeight = 12.sp,
-            color = Cream.copy(alpha = 0.9f), maxLines = 1,
-            overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-        Spacer(Modifier.width(5.dp))
+    // Label on its own line, value under it: full words always visible
+    // (سفيان 2026-12-23: labels were clipped and the ring overlapped
+    // the text). Same colours/icons as the original design.
+    Column {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(13.dp))
+            Spacer(Modifier.width(4.dp))
+            Text(label, fontFamily = CairoFontFamily, fontSize = 9.sp, lineHeight = 11.sp,
+                color = Cream.copy(alpha = 0.9f), maxLines = 2, softWrap = true)
+        }
         Text(value, fontFamily = CairoFontFamily, fontSize = 10.sp, lineHeight = 12.sp,
-            fontWeight = FontWeight.Bold, color = GoldLight, maxLines = 1)
+            fontWeight = FontWeight.Bold, color = GoldLight, maxLines = 1, softWrap = false,
+            modifier = Modifier.padding(start = 17.dp))
     }
 }
 
@@ -1047,10 +1057,12 @@ private fun ProgressRing(progress: Float, sizeDp: Float = 54f) {
         Text(
             text = "${(clamped * 100).toInt()}%",
             fontFamily = CairoFontFamily,
-            fontSize = 15.sp,
+            fontSize = (sizeDp * 0.32f).sp,
+            lineHeight = (sizeDp * 0.38f).sp,
             fontWeight = FontWeight.ExtraBold,
             color = Cream,
-            maxLines = 1
+            maxLines = 1,
+            softWrap = false
         )
     }
 }
