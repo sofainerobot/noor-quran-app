@@ -125,6 +125,14 @@ object RemoteConfigStore {
         )
     }
 
+    /** Apply admin-picked hero/icon images immediately on this device. */
+    fun applyImages(heroImageUrl: String, iconImageUrl: String) {
+        _config.value = _config.value.copy(
+            heroImageUrl = heroImageUrl.trim(),
+            iconImageUrl = iconImageUrl.trim()
+        )
+    }
+
     fun applyTexts(texts: Map<String, String>) {
         val clean = texts.mapValues { it.value.trim() }.filterValues { it.isNotEmpty() }
         _config.value = _config.value.copy(texts = clean)

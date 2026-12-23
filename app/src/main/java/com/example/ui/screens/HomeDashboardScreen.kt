@@ -677,12 +677,12 @@ private fun AyahOfDayCard(
                     modifier = Modifier
                         .align(Alignment.BottomStart)
                         .padding(start = 12.dp, bottom = 10.dp)
-                        .width(scaled(134f, m, -0.25f).dp)
-                        .height(scaled(34f, m, 0.5f).dp)
+                        .width(scaled(112f, m, -0.25f).dp)
+                        .height(scaled(28f, m, 0.5f).dp)
                         .clip(RoundedCornerShape(999.dp))
                         .background(Brush.linearGradient(listOf(GoldLight, Gold)))
                         .clickable(onClick = onContinueReading)
-                        .padding(horizontal = 10.dp)
+                        .padding(horizontal = 7.dp)
                         .testTag("home_continue_reading"),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center
@@ -690,14 +690,14 @@ private fun AyahOfDayCard(
                     Text(
                         text = strings.continueReading,
                         fontFamily = CairoFontFamily,
-                        fontSize = 13.sp,
+                        fontSize = 11.5.sp,
                         fontWeight = FontWeight.ExtraBold,
                         color = Color(0xFF3A2A05),
                         maxLines = 1
                     )
-                    Spacer(Modifier.width(5.dp))
+                    Spacer(Modifier.width(4.dp))
                     Box(
-                        Modifier.size(19.dp).clip(CircleShape)
+                        Modifier.size(15.dp).clip(CircleShape)
                             .border(1.4.dp, Color(0xFF3A2A05), CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
@@ -705,7 +705,7 @@ private fun AyahOfDayCard(
                             Icons.Filled.KeyboardArrowRight,
                             contentDescription = null,
                             tint = Color(0xFF3A2A05),
-                            modifier = Modifier.size(14.dp)
+                            modifier = Modifier.size(11.dp)
                         )
                     }
                 }

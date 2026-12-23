@@ -101,3 +101,60 @@ object AppIconManager {
         }
     }
 }
+
+/**
+ * Gallery image upload for the admin panel (سفيان 2026-12-23: images
+ * are picked from the gallery, not pasted as links). The picked image
+ * is dimension-checked locally first — an unsuitable size is rejected
+ * before any upload — then uploaded to Firebase Storage and its
+ * download URL is stored in remote config, so it applies live on
+ * every install.
+ */
+object AdminImageUpload {
+    /** Dimensions of a picked gallery image, read from its header. */
+    suspend fun localDimensions(context: Context, uri: android.net.Uri): Pair<Int, Int>? =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                context.contentResolver.openInputStream(uri)?.use { input ->
+                    val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                    BitmapFactory.decodeStream(input, null, options)
+                    if (options.outWidth > 0 && options.outHeight > 0) {
+                        options.outWidth to options.outHeight
+                    } else null
+                }
+            }.getOrNull()
+        }
+
+    /** Upload the picked image; returns its public download URL. */
+    suspend fun upload(context: Context, uri: android.net.Uri, kind: String): String? =
+        withContext(Dispatchers.IO) {
+            val bytes = runCatching {
+                context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+            }.getOrNull() ?: return@withContext null
+            val mime = context.contentResolver.getType(uri) ?: "image/jpeg"
+            val ext = when {
+                mime.contains("png") -> "png"
+                mime.contains("webp") -> "webp"
+                else -> "jpg"
+            }
+            val ref = com.google.firebase.storage.FirebaseStorage.getInstance()
+                .reference.child("admin/${kind}_${System.currentTimeMillis()}.$ext")
+            val metadata = com.google.firebase.storage.StorageMetadata.Builder()
+                .setContentType(mime).build()
+            kotlinx.coroutines.suspendCancellableCoroutine { cont ->
+                ref.putBytes(bytes, metadata)
+                    .addOnSuccessListener {
+                        ref.downloadUrl
+                            .addOnSuccessListener { url ->
+                                if (cont.isActive) cont.resumeWith(Result.success(url.toString()))
+                            }
+                            .addOnFailureListener {
+                                if (cont.isActive) cont.resumeWith(Result.success(null))
+                            }
+                    }
+                    .addOnFailureListener {
+                        if (cont.isActive) cont.resumeWith(Result.success(null))
+                    }
+            }
+        }
+}

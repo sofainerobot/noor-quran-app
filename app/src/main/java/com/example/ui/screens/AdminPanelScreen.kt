@@ -1,6 +1,8 @@
 package com.example.ui.screens
 
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
@@ -61,6 +63,7 @@ import com.example.admin.AdminNotifications
 import com.example.admin.FcmSender
 import com.example.admin.OWNER_EMAIL
 import com.example.admin.AppIconManager
+import com.example.admin.AdminImageUpload
 import com.example.admin.ImageRequirements
 import com.example.admin.RemoteConfigStore
 import com.example.ui.state.allAdminTextLines
@@ -414,8 +417,60 @@ private fun AdminPanelContent(
     var cfgLanternRain by remember { mutableStateOf(true) }
     var cfgNotificationLantern by remember { mutableStateOf(true) }
     var textSearch by remember { mutableStateOf("") }
+    var uploadingImage by remember { mutableStateOf<String?>(null) }
     var savingConfig by remember { mutableStateOf(false) }
     var configStatus by remember { mutableStateOf<String?>(null) }
+
+    // Gallery pickers for hero/icon images: dimension check first
+    // (unsuitable size is rejected and never uploaded), then upload
+    // to Firebase Storage and apply live via remote config.
+    fun applyPickedImage(kind: String, uri: android.net.Uri?) {
+        if (uri == null) return
+        scope.launch {
+            uploadingImage = kind
+            configStatus = "جارٍ التحقق من أبعاد الصورة…"
+            val dims = AdminImageUpload.localDimensions(adminContext, uri)
+            val error = if (kind == "hero") {
+                ImageRequirements.heroError(dims?.first ?: 0, dims?.second ?: 0)
+            } else {
+                ImageRequirements.iconError(dims?.first ?: 0, dims?.second ?: 0)
+            }
+            if (error != null) {
+                uploadingImage = null
+                configStatus = error
+                return@launch
+            }
+            configStatus = "جارٍ رفع الصورة…"
+            val url = AdminImageUpload.upload(adminContext, uri, kind)
+            uploadingImage = null
+            if (url == null) {
+                configStatus = "فشل رفع الصورة. تحقق من الاتصال وحاول مرة أخرى."
+                return@launch
+            }
+            if (kind == "hero") cfgHeroImageUrl = url else cfgIconImageUrl = url
+            RemoteConfigStore.applyImages(cfgHeroImageUrl, cfgIconImageUrl)
+            db.collection("config").document("app").set(
+                mapOf((if (kind == "hero") "heroImageUrl" else "iconImageUrl") to url),
+                SetOptions.merge()
+            )
+            configStatus = "تم رفع الصورة وتطبيقها ✅"
+        }
+    }
+    fun clearPickedImage(kind: String) {
+        if (kind == "hero") cfgHeroImageUrl = "" else cfgIconImageUrl = ""
+        RemoteConfigStore.applyImages(cfgHeroImageUrl, cfgIconImageUrl)
+        db.collection("config").document("app").set(
+            mapOf((if (kind == "hero") "heroImageUrl" else "iconImageUrl") to ""),
+            SetOptions.merge()
+        )
+        configStatus = "تمت إزالة الصورة والرجوع إلى الأصلية ✅"
+    }
+    val heroImagePicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.GetContent()
+    ) { uri -> applyPickedImage("hero", uri) }
+    val iconImagePicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.GetContent()
+    ) { uri -> applyPickedImage("icon", uri) }
 
     LaunchedEffect(Unit) {
         db.collection("devices")
@@ -927,16 +982,59 @@ private fun AdminPanelContent(
                         )
                     }
                 }
-                AdminField(
-                    cfgHeroImageUrl, { cfgHeroImageUrl = it },
-                    "رابط صورة المسجد في الواجهة (${ImageRequirements.HERO_REQUIRED} بكسل، فارغ = الأصلية)",
-                    keyboardType = KeyboardType.Uri
+                Text(
+                    "صورة المسجد في الواجهة (${ImageRequirements.HERO_REQUIRED} بكسل):",
+                    style = MaterialTheme.typography.bodyMedium
                 )
-                AdminField(
-                    cfgIconImageUrl, { cfgIconImageUrl = it },
-                    "رابط صورة أيقونة مخصصة داخل التطبيق (${ImageRequirements.ICON_REQUIRED} بكسل مربعة، اختياري)",
-                    keyboardType = KeyboardType.Uri
+                if (cfgHeroImageUrl.isNotBlank()) {
+                    coil.compose.AsyncImage(
+                        model = cfgHeroImageUrl.trim(),
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxWidth().height(90.dp)
+                    )
+                }
+                OutlinedButton(
+                    onClick = { heroImagePicker.launch("image/*") },
+                    enabled = uploadingImage == null,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        if (uploadingImage == "hero") "جارٍ رفع صورة المسجد…"
+                        else "اختيار صورة المسجد من المعرض"
+                    )
+                }
+                if (cfgHeroImageUrl.isNotBlank()) {
+                    TextButton(onClick = { clearPickedImage("hero") }) {
+                        Text("إزالة صورة المسجد والرجوع إلى الأصلية")
+                    }
+                }
+                Text(
+                    "صورة أيقونة مخصصة داخل التطبيق (${ImageRequirements.ICON_REQUIRED} بكسل مربعة، اختياري):",
+                    style = MaterialTheme.typography.bodyMedium
                 )
+                if (cfgIconImageUrl.isNotBlank()) {
+                    coil.compose.AsyncImage(
+                        model = cfgIconImageUrl.trim(),
+                        contentDescription = null,
+                        modifier = Modifier.size(72.dp)
+                    )
+                }
+                OutlinedButton(
+                    onClick = { iconImagePicker.launch("image/*") },
+                    enabled = uploadingImage == null,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        if (uploadingImage == "icon") "جارٍ رفع صورة الأيقونة…"
+                        else "اختيار صورة الأيقونة من المعرض"
+                    )
+                }
+                if (cfgIconImageUrl.isNotBlank()) {
+                    TextButton(onClick = { clearPickedImage("icon") }) {
+                        Text("إزالة صورة الأيقونة")
+                    }
+                }
                 // Lantern switches apply AT ONCE on toggle (no save
                 // button): persist locally, re-post the prayer
                 // notification without/with the lantern immediately,
@@ -959,13 +1057,6 @@ private fun AdminPanelContent(
                 AdminSwitchRow("فانوس إشعار الصلاة المتأرجح", cfgNotificationLantern) {
                     cfgNotificationLantern = it
                     applyLanternSwitches(cfgLanternRain, it)
-                }
-                if (cfgIconImageUrl.isNotBlank()) {
-                    coil.compose.AsyncImage(
-                        model = cfgIconImageUrl.trim(),
-                        contentDescription = null,
-                        modifier = Modifier.size(72.dp)
-                    )
                 }
                 AdminPrimaryButton(
                     text = if (savingConfig) "جارٍ الحفظ…" else "حفظ الأيقونة والصورة وتطبيقهما",

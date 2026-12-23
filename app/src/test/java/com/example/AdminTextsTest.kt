@@ -189,4 +189,16 @@ class AdminTextsTest {
         assertTrue(iconBad != null && "1024×1024" in iconBad)
         assertTrue(ImageRequirements.iconError(256, 256) != null)
     }
+
+    @Test
+    fun adminPickedImages_applyImmediately() {
+        com.example.admin.RemoteConfigStore.applyImages(
+            "https://example.com/hero.jpg", "https://example.com/icon.png"
+        )
+        val cfg = com.example.admin.RemoteConfigStore.config.value
+        assertEquals("https://example.com/hero.jpg", cfg.heroImageUrl)
+        assertEquals("https://example.com/icon.png", cfg.iconImageUrl)
+        com.example.admin.RemoteConfigStore.applyImages("", "")
+        assertEquals("", com.example.admin.RemoteConfigStore.config.value.heroImageUrl)
+    }
 }
