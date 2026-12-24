@@ -33,10 +33,18 @@ object AdhanDirectPlayer {
             val volume = PrayerAlarmStore.adhanVolume(app)
             mp.setVolume(volume, volume)
             mp.setWakeMode(app, PowerManager.PARTIAL_WAKE_LOCK)
-            mp.setDataSource(
-                app,
-                android.net.Uri.parse("android.resource://${app.packageName}/" + R.raw.adhan_full_alafasy)
+            val voice = AdhanVoices.byId(
+                app.getSharedPreferences("adhan_prefs", Context.MODE_PRIVATE)
+                    .getString("adhan_voice_id", null)
             )
+            if (AdhanAudioStore.isDownloaded(app, voice)) {
+                mp.setDataSource(AdhanAudioStore.localFile(app, voice).absolutePath)
+            } else {
+                mp.setDataSource(
+                    app,
+                    android.net.Uri.parse("android.resource://${app.packageName}/" + R.raw.adhan_full_alafasy)
+                )
+            }
             mp.setOnPreparedListener { it.start() }
             mp.setOnCompletionListener {
                 stop()

@@ -46,6 +46,9 @@ class AdhanPlaybackService : Service() {
             return START_NOT_STICKY
         }
 
+        // Handshake stamp for the receiver's silent-block fallback.
+        getSharedPreferences("adhan_prefs", Context.MODE_PRIVATE).edit()
+            .putLong("adhan_service_started_ms", System.currentTimeMillis()).commit()
         val prayerAr = intent?.getStringExtra(AdhanReceiver.EXTRA_PRAYER_AR) ?: "الصلاة"
         val prayerEn = intent?.getStringExtra(AdhanReceiver.EXTRA_PRAYER_EN) ?: "Prayer"
         val prayerTime = intent?.getStringExtra(AdhanReceiver.EXTRA_PRAYER_TIME) ?: ""
@@ -99,7 +102,8 @@ class AdhanPlaybackService : Service() {
         // Restarting here cut the adhan and replayed from zero.
         if (player != null && playingNotifId == notifId) return START_NOT_STICKY
         val isTest = intent?.getBooleanExtra(AdhanReceiver.EXTRA_TEST, false) == true
-        if (!isTest && !AdhanIdempotency.claim(this, notifId)) {
+        val alreadyClaimed = intent?.getBooleanExtra(AdhanReceiver.EXTRA_CLAIMED, false) == true
+        if (!isTest && !alreadyClaimed && !AdhanIdempotency.claim(this, notifId)) {
             stopSelf()
             return START_NOT_STICKY
         }
@@ -323,6 +327,7 @@ class AdhanPlaybackService : Service() {
                 putExtra(AdhanReceiver.EXTRA_PRAYER_TIME, source.getStringExtra(AdhanReceiver.EXTRA_PRAYER_TIME))
                 putExtra(AdhanReceiver.EXTRA_NOTIF_ID, source.getIntExtra(AdhanReceiver.EXTRA_NOTIF_ID, 1001))
                 putExtra(AdhanReceiver.EXTRA_TEST, source.getBooleanExtra(AdhanReceiver.EXTRA_TEST, false))
+                putExtra(AdhanReceiver.EXTRA_CLAIMED, source.getBooleanExtra(AdhanReceiver.EXTRA_CLAIMED, false))
             }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 context.startForegroundService(intent)

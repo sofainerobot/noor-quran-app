@@ -281,17 +281,37 @@ object PrayerAlarmStore {
         }.minByOrNull { it.second }
     }
 
-    /** Rebuild everything from stored state: adhan alarms + countdown. */
+    /**
+     * Rebuild everything from stored state: adhan alarms + countdown.
+     * Arms every prayer for the NEXT 7 DAYS, not only its next
+     * occurrence: on Tecno/HiOS a single dropped/frozen alarm meant
+     * silence until the user opened the app again. With a week armed,
+     * one lost alarm cannot silence the following prayers, and every
+     * trigger/boot/watchdog/app-open re-arms the whole week.
+     */
     fun restoreAll(context: Context) {
         recomputeIfStale(context)
         val all = slots(context)
         if (all.isEmpty()) return
         if (adhanEnabled(context)) {
-            all.filter { it.isAdhan && prayerAdhanEnabled(context, it.id) }.forEach { slot ->
-                nextOccurrenceForSlot(context, slot)?.let { (hhmm, at) ->
-                    AdhanScheduler.arm(context, slot.id, slot.ar, slot.en, hhmm, at)
+            val now = System.currentTimeMillis()
+            for (slot in all.filter { it.isAdhan && prayerAdhanEnabled(context, it.id) }) {
+                for (offset in 0..6) {
+                    val day = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, offset) }
+                    val hhmm = computeForDate(context, day)
+                        ?.let { hhmmForSlot(it, slot.id) }
+                        ?.takeIf { it.contains(":") } ?: slot.hhmm
+                    val at = epochOnDay(day, hhmm) ?: continue
+                    if (at <= now) continue
+                    AdhanScheduler.arm(
+                        context, slot.id, slot.ar, slot.en, hhmm, at,
+                        AdhanScheduler.weekRequestCode(slot.id, offset)
+                    )
                 }
             }
+        }
+        if (adhanEnabled(context) || countdownEnabled(context)) {
+            AdhanScheduler.scheduleWatchdog(context)
         }
         refreshCountdown(context)
     }

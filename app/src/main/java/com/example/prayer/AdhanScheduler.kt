@@ -32,6 +32,8 @@ object AdhanScheduler {
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         AdhanReceiver.ensureChannel(manager)
 
+        // Arm the full week + watchdog from stored state.
+        PrayerAlarmStore.restoreAll(context)
         val slots = listOf(
             PrayerSlot(201, "الفجر", "Fajr", result.fajr),
             PrayerSlot(202, "الظهر", "Dhuhr", result.dhuhr),
@@ -125,7 +127,7 @@ object AdhanScheduler {
         )
     }
 
-    fun arm(context: Context, id: Int, ar: String, en: String, time: String, atMillis: Long) {
+    fun arm(context: Context, id: Int, ar: String, en: String, time: String, atMillis: Long, requestCode: Int = id) {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val intent = Intent(context, AdhanReceiver::class.java).apply {
             putExtra(AdhanReceiver.EXTRA_PRAYER_AR, ar)
@@ -135,7 +137,7 @@ object AdhanScheduler {
         }
         val pending = PendingIntent.getBroadcast(
             context,
-            id,
+            requestCode,
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
@@ -248,6 +250,36 @@ object AdhanScheduler {
         }
     }
 
+    /**
+     * Independent watchdog: re-arms everything every 15 minutes even
+     * when the countdown notification is OFF. Before this, the only
+     * self-healing alarm was tied to the countdown, so with it off a
+     * single OEM-dropped alarm meant silence until the app was opened.
+     */
+    fun scheduleWatchdog(context: Context) {
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val intent = Intent(context, AdhanReceiver::class.java).apply {
+            action = AdhanReceiver.ACTION_WATCHDOG
+        }
+        val pending = PendingIntent.getBroadcast(
+            context, 208, intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val at = System.currentTimeMillis() + 15 * 60 * 1000L
+        val canExact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+            alarmManager.canScheduleExactAlarms()
+        runCatching {
+            if (canExact) alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
+            else alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
+        }.onFailure {
+            runCatching { alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending) }
+        }
+    }
+
+    /** Request code for the multi-day arming (dayOffset 0..6). */
+    fun weekRequestCode(prayerId: Int, dayOffset: Int): Int =
+        3000 + dayOffset * 10 + (prayerId - 201)
+
     fun cancelCountdownRefresh(context: Context) {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val intent = Intent(context, AdhanReceiver::class.java).apply {
@@ -274,24 +306,9 @@ object AdhanScheduler {
     fun cancelAdhanAlert(context: Context, id: Int) {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val intent = Intent(context, AdhanReceiver::class.java)
-        val pending = PendingIntent.getBroadcast(
-            context, id, intent,
-            PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
-        )
-        if (pending != null) {
-            alarmManager.cancel(pending)
-            pending.cancel()
-        }
-    }
-
-    fun cancelAllAdhanAlerts(context: Context) {
-        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        for (id in 201..205) {
-            val intent = Intent(context, AdhanReceiver::class.java)
+        for (code in listOf(id) + (0..6).map { weekRequestCode(id, it) }) {
             val pending = PendingIntent.getBroadcast(
-                context,
-                id,
-                intent,
+                context, code, intent,
                 PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
             )
             if (pending != null) {
@@ -299,5 +316,10 @@ object AdhanScheduler {
                 pending.cancel()
             }
         }
+    }
+
+    fun cancelAllAdhanAlerts(context: Context) {
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        for (id in 201..205) cancelAdhanAlert(context, id)
     }
 }
