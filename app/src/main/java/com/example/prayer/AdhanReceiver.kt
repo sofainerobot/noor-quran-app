@@ -62,8 +62,14 @@ class AdhanReceiver : BroadcastReceiver() {
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         ensureChannel(manager)
 
-        val launchIntent = Intent(context, MainActivity::class.java).apply {
+        val launchIntent = Intent(context, AdhanActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            putExtra(EXTRA_PRAYER_AR, prayerNameAr)
+            putExtra(EXTRA_PRAYER_EN, prayerNameEn)
+            putExtra(EXTRA_PRAYER_TIME, prayerTime)
+            putExtra(EXTRA_NOTIF_ID, notifId)
+            putExtra(EXTRA_TEST, isTest)
+            putExtra(EXTRA_CLAIMED, true)
         }
         val pending = PendingIntent.getActivity(
             context,

@@ -752,28 +752,37 @@ fun SettingsSheet(
                                     android.net.Uri.parse("package:" + ctx.packageName)))
                             }
                         }
-                        TextButton(onClick = {
-                            // HiOS/Tecno autostart managers (best-effort deep links)
-                            val candidates = listOf(
-                                android.content.ComponentName("com.transsion.phonemaster", "com.transsion.phonemaster.autostart.AutoStartActivity"),
-                                android.content.ComponentName("com.transsion.phonemaster", "com.cyin.himgr.autostart.AutoStartActivity"),
-                                android.content.ComponentName("com.huawei.systemmanager", "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity")
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                if (isArabicUi) "وضع حماية الأذان (يبقي التطبيق حيًا حتى يؤذن في وقته)"
+                                else "Adhan protection mode (keeps the app alive so it sounds on time)",
+                                style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f)
                             )
-                            var opened = false
-                            for (cn in candidates) {
-                                if (runCatching {
-                                        ctx.startActivity(android.content.Intent().setComponent(cn)
-                                            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
-                                    }.isSuccess) { opened = true; break }
-                            }
-                            if (!opened) runCatching {
-                                ctx.startActivity(android.content.Intent(
-                                    android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                                    android.net.Uri.parse("package:" + ctx.packageName)))
-                            }
-                        }) {
-                            Text(if (isArabicUi) "فتح إعداد التشغيل التلقائي (Tecno/HiOS) — فعّل نور القرآن هناك" else "Open autostart settings (Tecno/HiOS) — enable Noor Quran there")
+                            Switch(
+                                checked = com.example.prayer.PrayerAlarmStore.keepAliveEnabled(ctx),
+                                onCheckedChange = { on ->
+                                    com.example.prayer.PrayerAlarmStore.setKeepAliveEnabled(ctx, on); refresh++
+                                },
+                                modifier = Modifier.testTag("adhan_keepalive_switch")
+                            )
                         }
+                        TextButton(onClick = {
+                            com.example.prayer.AdhanSetupIntents.openAutostart(ctx); refresh++
+                        }) {
+                            Text(if (isArabicUi) "فتح إدارة التشغيل التلقائي في Phone Master — فعّل نور القرآن هناك" else "Open Phone Master Auto-start management — enable Noor Quran there")
+                        }
+                        TextButton(onClick = {
+                            com.example.prayer.AdhanSetupIntents.openBatteryLab(ctx); refresh++
+                        }) {
+                            Text(if (isArabicUi) "فتح مختبر البطارية (Battery Lab) — أوقف إدارة توفير الطاقة عن نور القرآن" else "Open Battery Lab — turn off power saving management for Noor Quran")
+                        }
+                        Text(
+                            if (isArabicUi) com.example.prayer.AdhanSetupIntents.stepsAr()
+                            else com.example.prayer.AdhanSetupIntents.stepsEn(),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.testTag("adhan_setup_steps")
+                        )
                         OutlinedButton(
                             onClick = { com.example.prayer.AdhanScheduler.scheduleTestInOneMinute(ctx); refresh++ },
                             modifier = Modifier.fillMaxWidth().testTag("adhan_test_1min")

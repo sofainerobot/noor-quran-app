@@ -99,10 +99,22 @@ object PrayerAlarmStore {
 
     fun countdownEnabled(context: Context): Boolean =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .getBoolean("countdown_notification_enabled", false)
+            .getBoolean("countdown_notification_enabled", true)
 
     /** Per-prayer adhan switch (201..205), default on. Stored in
      *  adhan_prefs so receivers/scheduler read it without DataStore. */
+    /** «وضع الحماية» keep-alive FGS, default ON like working adhan apps. */
+    fun keepAliveEnabled(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getBoolean("adhan_keep_alive_enabled", true)
+
+    fun setKeepAliveEnabled(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putBoolean("adhan_keep_alive_enabled", enabled).apply()
+        if (enabled) PrayerKeepAliveService.start(context)
+        else PrayerKeepAliveService.stop(context)
+    }
+
     fun prayerAdhanEnabled(context: Context, prayerId: Int): Boolean =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getBoolean("adhan_prayer_enabled_$prayerId", true)
@@ -312,6 +324,9 @@ object PrayerAlarmStore {
         }
         if (adhanEnabled(context) || countdownEnabled(context)) {
             AdhanScheduler.scheduleWatchdog(context)
+        }
+        if (adhanEnabled(context) && keepAliveEnabled(context)) {
+            PrayerKeepAliveService.start(context)
         }
         refreshCountdown(context)
     }

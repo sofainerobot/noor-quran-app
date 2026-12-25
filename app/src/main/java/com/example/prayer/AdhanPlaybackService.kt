@@ -60,8 +60,13 @@ class AdhanPlaybackService : Service() {
         val launchPending = PendingIntent.getActivity(
             this,
             notifId,
-            Intent(this, MainActivity::class.java).apply {
+            Intent(this, AdhanActivity::class.java).apply {
                 this.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                putExtra(AdhanReceiver.EXTRA_PRAYER_AR, prayerAr)
+                putExtra(AdhanReceiver.EXTRA_PRAYER_EN, prayerEn)
+                putExtra(AdhanReceiver.EXTRA_PRAYER_TIME, prayerTime)
+                putExtra(AdhanReceiver.EXTRA_NOTIF_ID, notifId)
+                putExtra(AdhanReceiver.EXTRA_CLAIMED, true)
             },
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )

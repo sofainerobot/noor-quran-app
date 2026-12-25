@@ -212,6 +212,54 @@ fun QuranAppRoot(
                 notifPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
         }
+    // First-open adhan setup: working adhan apps ask for every
+    // permission up front with a clear screen. Show once per version
+    // while any of exact-alarm / notifications / full-screen /
+    // battery exemption is missing.
+    var showAdhanSetup by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        val am = context.getSystemService(Context.ALARM_SERVICE) as android.app.AlarmManager
+        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+        val pm = context.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
+        val missing = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !am.canScheduleExactAlarms()) ||
+            !nm.areNotificationsEnabled() ||
+            (Build.VERSION.SDK_INT >= 34 && !nm.canUseFullScreenIntent()) ||
+            !pm.isIgnoringBatteryOptimizations(context.packageName)
+        val prefs = context.getSharedPreferences("adhan_prefs", Context.MODE_PRIVATE)
+        val shownFor = prefs.getInt("adhan_setup_shown_code", 0)
+        val code = AppUpdateChecker.currentVersionCode(context).toInt()
+        if (missing && shownFor < code) {
+            prefs.edit().putInt("adhan_setup_shown_code", code).apply()
+            showAdhanSetup = true
+        }
+        if (com.example.prayer.PrayerAlarmStore.keepAliveEnabled(context)) {
+            com.example.prayer.PrayerKeepAliveService.start(context)
+        }
+    }
+    if (showAdhanSetup) {
+        AlertDialog(
+            onDismissRequest = { showAdhanSetup = false },
+            title = { Text(if (isArabicUi) "إعداد الأذان ليعمل والهاتف مغلق" else "Set up the adhan so it sounds with the phone closed") },
+            text = {
+                Text(
+                    if (isArabicUi)
+                        "لكي يؤذن التطبيق في وقته حتى والهاتف مغلق، فعّل الأذونات في الإعدادات، واسمح بالتشغيل التلقائي في Phone Master، وأوقف إدارة توفير الطاقة عنه في مختبر البطارية، واقفله في التطبيقات الأخيرة. الخطوات الكاملة موجودة في الإعدادات تحت «إعداد الأذان»."
+                    else
+                        "So the adhan sounds on time with the phone closed, grant the permissions in Settings, allow auto-start in Phone Master, turn off power saving management for it in Battery Lab, and lock it in Recents. Full steps are in Settings under Adhan setup."
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { showAdhanSetup = false; viewModel.openSettings(true) }) {
+                    Text(if (isArabicUi) "فتح الإعدادات" else "Open settings")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showAdhanSetup = false }) {
+                    Text(if (isArabicUi) "لاحقًا" else "Later")
+                }
+            }
+        )
+    }
         AppUpdateChecker.schedulePeriodicCheck(context)
         availableUpdate = AppUpdateChecker.check(context)
     }
