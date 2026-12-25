@@ -32,6 +32,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.BookmarkAdded
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.FormatQuote
@@ -148,6 +149,7 @@ fun HomeScreen(
     onOpenSettings: () -> Unit,
     onOpenSpiritualTab: () -> Unit,
     onListenSurah: (Int) -> Unit,
+    onDownloadSurah: (Int) -> Unit = {},
     onLogTaraweeh: (Int) -> Unit,
     onTriggerRandomAyah: () -> Unit,
     onTogglePrayerDone: (Int) -> Unit = {},
@@ -376,6 +378,7 @@ fun HomeScreen(
                         isDownloaded = surah.number in downloadedSurahs,
                         strings = strings,
                         isArabicUi = isArabicUi,
+                        onDownload = { onDownloadSurah(surah.number) },
                         onClick = { onOpenSurah(surah.number, 1) }
                     )
                 }
@@ -405,6 +408,7 @@ private fun SurahIndexRow(
     isDownloaded: Boolean,
     strings: AppStrings,
     isArabicUi: Boolean,
+    onDownload: () -> Unit = {},
     onClick: () -> Unit
 ) {
     Column(Modifier.fillMaxWidth().testTag("surah_item_${surah.number}")) {
@@ -464,7 +468,27 @@ private fun SurahIndexRow(
                     overflow = TextOverflow.Ellipsis
                 )
             }
-            Spacer(modifier = Modifier.width(10.dp))
+            Spacer(modifier = Modifier.width(6.dp))
+            // Visible per-surah offline download (user report 2026-12-25:
+            // no download icon was visible in the surah list).
+            IconButton(
+                onClick = onDownload,
+                modifier = Modifier.size(44.dp)
+                    .clip(CircleShape)
+                    .background(
+                        if (isDownloaded) MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)
+                        else NoorPalette.Champagne.copy(alpha = 0.28f)
+                    )
+                    .testTag("surah_download_${surah.number}")
+            ) {
+                Icon(
+                    imageVector = if (isDownloaded) Icons.Filled.CheckCircle else Icons.Filled.CloudDownload,
+                    contentDescription = if (isArabicUi) "تحميل سورة ${surah.nameArabic} دون اتصال" else "Download ${surah.nameEnglish} offline",
+                    tint = if (isDownloaded) MaterialTheme.colorScheme.primary else NoorPalette.ChampagneDeep,
+                    modifier = Modifier.size(24.dp)
+                )
+            }
+            Spacer(modifier = Modifier.width(6.dp))
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 Text(
                     text = surah.nameArabic,

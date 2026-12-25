@@ -26,6 +26,14 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CloudDownload
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -94,7 +102,13 @@ fun SettingsSheet(
     onAdhanVoiceChange: (String) -> Unit,
     onOpenAdminPanel: () -> Unit = {},
     remoteUpdateMessage: String = "",
-    remoteUpdateLink: String = ""
+    remoteUpdateLink: String = "",
+    isDownloadingAll: Boolean = false,
+    downloadAllProgress: Pair<Int, Int>? = null,
+    downloadedAudioCount: Int = 0,
+    downloadAllStatus: String? = null,
+    onDownloadEverything: () -> Unit = {},
+    onCancelDownloadEverything: () -> Unit = {}
 ) {
     var showReciterSheet by remember { mutableStateOf(false) }
 
@@ -157,6 +171,76 @@ fun SettingsSheet(
                         style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
                     Text(if (isArabicUi) "خصّص تجربتك: اللغة والمظهر والقراءة والصوت" else "Make it yours: language, appearance, reading and sound",
                         color = Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.bodySmall)
+                }
+            }
+            // Prominent offline download at the very top of Settings
+            // (user report 2026-12-25: it was only in Library, not found).
+            item(key = "settings_download_all") {
+                Column(
+                    modifier = Modifier.fillMaxWidth()
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(NoorPalette.DeepEmerald)
+                        .padding(18.dp)
+                        .testTag("settings_download_all_card"),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Filled.CloudDownload, contentDescription = null,
+                            tint = NoorPalette.Champagne, modifier = Modifier.size(30.dp))
+                        Spacer(Modifier.size(10.dp))
+                        Text(
+                            if (isArabicUi) "تحميل الكل للعمل دون اتصال" else "Download everything for offline use",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.ExtraBold, color = NoorPalette.Champagne
+                        )
+                    }
+                    Text(
+                        if (isArabicUi) "بضغطة واحدة: صوت السور الـ114 بصوت القارئ المختار، ونصوص السور كاملة، وأصوات الأذان كلها. بعدها يعمل التطبيق دون إنترنت. المحمّلة الآن: $downloadedAudioCount/114 سورة صوتية."
+                        else "One tap: all 114 surah audios for the selected reciter, all surah texts, and every adhan voice. The app then works fully offline. Downloaded now: $downloadedAudioCount/114 audio surahs.",
+                        style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.92f)
+                    )
+                    if (isDownloadingAll && downloadAllProgress != null) {
+                        LinearProgressIndicator(
+                            progress = { if (downloadAllProgress.second == 0) 0f else downloadAllProgress.first.toFloat() / downloadAllProgress.second },
+                            modifier = Modifier.fillMaxWidth().height(8.dp).clip(CircleShape),
+                            color = NoorPalette.Champagne
+                        )
+                        Text(
+                            if (isArabicUi) "جارٍ التحميل… ${downloadAllProgress.first} من ${downloadAllProgress.second}"
+                            else "Downloading… ${downloadAllProgress.first} of ${downloadAllProgress.second}",
+                            style = MaterialTheme.typography.labelMedium, color = NoorPalette.Champagne
+                        )
+                        OutlinedButton(
+                            onClick = onCancelDownloadEverything,
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("settings_download_all_cancel")
+                        ) {
+                            Icon(Icons.Filled.Close, contentDescription = null)
+                            Spacer(Modifier.size(8.dp))
+                            Text(if (isArabicUi) "إلغاء التحميل" else "Cancel download", fontWeight = FontWeight.Bold)
+                        }
+                    } else {
+                        Button(
+                            onClick = onDownloadEverything,
+                            colors = ButtonDefaults.buttonColors(containerColor = NoorPalette.Champagne, contentColor = NoorPalette.DeepEmerald),
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("settings_download_all_button")
+                        ) {
+                            Icon(Icons.Filled.CloudDownload, contentDescription = null)
+                            Spacer(Modifier.size(8.dp))
+                            Text(
+                                if (isArabicUi) "⬇ تحميل الكل الآن" else "⬇ Download everything now",
+                                style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold
+                            )
+                        }
+                    }
+                    val friendlyStatus = when {
+                        downloadAllStatus == "download_all_done" -> if (isArabicUi) "✅ اكتمل تحميل الكل، التطبيق جاهز دون اتصال" else "✅ All downloaded, ready offline"
+                        downloadAllStatus == "download_all_cancelled" -> if (isArabicUi) "أُلغي التحميل، ما تم تحميله يبقى محفوظًا" else "Cancelled; downloaded items are kept"
+                        downloadAllStatus?.startsWith("download_all_partial:") == true -> if (isArabicUi) "اكتمل مع تعذر تحميل بعض العناصر، أعد المحاولة لاحقًا" else "Finished with some failures; retry later"
+                        else -> null
+                    }
+                    if (friendlyStatus != null) {
+                        Text(friendlyStatus, style = MaterialTheme.typography.labelMedium, color = NoorPalette.Champagne)
+                    }
                 }
             }
             item(key = "settings_2") { NoorSectionTitle(if (isArabicUi) "اللغة والمظهر" else "Language & appearance") }

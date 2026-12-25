@@ -219,6 +219,7 @@ class EveryButtonClickTest {
     @Test fun settingsCloseAndThemeClick() {
         var closed = false
         var theme: AppThemeMode? = null
+        var downloadAll = 0
         setScreen {
             SettingsSheet(
                 settings = settings, strings = strings, isArabicUi = true,
@@ -233,10 +234,15 @@ class EveryButtonClickTest {
                 onSecondaryTranslationChange = {}, onTafsirChange = {},
                 onReciterChange = {}, onAutoScrollChange = {},
                 onPageTurnSoundChange = {}, onButtonClickSoundChange = {},
-                onAdhanSoundChange = {}, onAdhanVoiceChange = {}
+                onAdhanSoundChange = {}, onAdhanVoiceChange = {},
+                onDownloadEverything = { downloadAll++ }
             )
         }
         composeRule.mainClock.advanceTimeBy(900)
+        // Download-all must be visible at the top of Settings (2026-12-25).
+        composeRule.onNodeWithTag("settings_download_all_card").assertIsDisplayed()
+        composeRule.onNodeWithTag("settings_download_all_button").performScrollTo().performClick()
+        assertEquals(1, downloadAll)
         composeRule.onNodeWithTag("theme_chip_light").performScrollTo().performClick()
         assertEquals(AppThemeMode.LIGHT, theme)
         composeRule.onNodeWithTag("settings_close_button").performClick()

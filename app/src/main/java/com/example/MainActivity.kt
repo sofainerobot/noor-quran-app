@@ -534,6 +534,10 @@ fun QuranAppRoot(
                                     onOpenSettings = { viewModel.openSettings(true) },
                                     onOpenSpiritualTab = { viewModel.selectTab(MainTab.SPIRITUAL) },
                                     onListenSurah = { surahNum -> viewModel.playFromAyah(surahNum, 1) },
+                                    onDownloadSurah = { surahNum ->
+                                        viewModel.downloadSurah(surahNum)
+                                        viewModel.downloadSurahAudio(settings.reciterEdition, surahNum)
+                                    },
                                     onLogTaraweeh = { rakahs -> viewModel.logTaraweehRakahs(rakahs) },
                                     onTriggerRandomAyah = { viewModel.showRandomAyah() },
                                     onTogglePrayerDone = { viewModel.togglePrayerDone(it) },
@@ -729,7 +733,13 @@ fun QuranAppRoot(
                             showAdminPanel = true
                         },
                         remoteUpdateMessage = remoteConfig.updateMessage,
-                        remoteUpdateLink = remoteConfig.updateLink.ifBlank { remoteConfig.updateApkUrl }
+                        remoteUpdateLink = remoteConfig.updateLink.ifBlank { remoteConfig.updateApkUrl },
+                        isDownloadingAll = libraryState.isDownloadingAll,
+                        downloadAllProgress = libraryState.downloadAllProgress,
+                        downloadedAudioCount = downloadedAudio.size,
+                        downloadAllStatus = libraryState.statusMessage,
+                        onDownloadEverything = { viewModel.downloadEverythingOffline() },
+                        onCancelDownloadEverything = { viewModel.cancelDownloadEverything() }
                     )
                 }
 
