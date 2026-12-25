@@ -212,6 +212,7 @@ fun QuranAppRoot(
                 notifPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
         }
+    }
     // First-open adhan setup: working adhan apps ask for every
     // permission up front with a clear screen. Show once per version
     // while any of exact-alarm / notifications / full-screen /
@@ -243,9 +244,9 @@ fun QuranAppRoot(
             text = {
                 Text(
                     if (isArabicUi)
-                        "لكي يؤذن التطبيق في وقته حتى والهاتف مغلق، فعّل الأذونات في الإعدادات، واسمح بالتشغيل التلقائي في Phone Master، وأوقف إدارة توفير الطاقة عنه في مختبر البطارية، واقفله في التطبيقات الأخيرة. الخطوات الكاملة موجودة في الإعدادات تحت «إعداد الأذان»."
+                        com.example.prayer.AdhanSetupIntents.wizardTextAr()
                     else
-                        "So the adhan sounds on time with the phone closed, grant the permissions in Settings, allow auto-start in Phone Master, turn off power saving management for it in Battery Lab, and lock it in Recents. Full steps are in Settings under Adhan setup."
+                        com.example.prayer.AdhanSetupIntents.wizardTextEn()
                 )
             },
             confirmButton = {
@@ -260,6 +261,7 @@ fun QuranAppRoot(
             }
         )
     }
+    LaunchedEffect(Unit) {
         AppUpdateChecker.schedulePeriodicCheck(context)
         availableUpdate = AppUpdateChecker.check(context)
     }

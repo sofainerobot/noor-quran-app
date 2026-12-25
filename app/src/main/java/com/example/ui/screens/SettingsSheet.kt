@@ -769,12 +769,12 @@ fun SettingsSheet(
                         TextButton(onClick = {
                             com.example.prayer.AdhanSetupIntents.openAutostart(ctx); refresh++
                         }) {
-                            Text(if (isArabicUi) "فتح إدارة التشغيل التلقائي في Phone Master — فعّل نور القرآن هناك" else "Open Phone Master Auto-start management — enable Noor Quran there")
+                            Text(if (isArabicUi) com.example.prayer.AdhanSetupIntents.autostartButtonAr() else com.example.prayer.AdhanSetupIntents.autostartButtonEn())
                         }
                         TextButton(onClick = {
                             com.example.prayer.AdhanSetupIntents.openBatteryLab(ctx); refresh++
                         }) {
-                            Text(if (isArabicUi) "فتح مختبر البطارية (Battery Lab) — أوقف إدارة توفير الطاقة عن نور القرآن" else "Open Battery Lab — turn off power saving management for Noor Quran")
+                            Text(if (isArabicUi) "فتح إعدادات البطارية — اجعل نور القرآن غير مقيد" else "Open battery settings — set Noor Quran to Unrestricted")
                         }
                         Text(
                             if (isArabicUi) com.example.prayer.AdhanSetupIntents.stepsAr()
