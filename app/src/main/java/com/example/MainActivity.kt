@@ -637,6 +637,8 @@ fun QuranAppRoot(
                                         viewModel.deleteSurahAudio(reciterId, surahNum)
                                     },
                                     onReciterSelected = { viewModel.setReciter(it) },
+                                    onDownloadEverything = { viewModel.downloadEverythingOffline() },
+                                    onCancelDownloadEverything = { viewModel.cancelDownloadEverything() },
                                     onClearSearchHistory = { viewModel.clearSearchHistory() },
                                     onToggleFavoriteDhikr = { viewModel.toggleFavoriteDhikr(it) }
                                 )

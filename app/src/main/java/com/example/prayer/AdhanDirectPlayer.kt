@@ -45,12 +45,17 @@ object AdhanDirectPlayer {
                     android.net.Uri.parse("android.resource://${app.packageName}/" + R.raw.adhan_full_alafasy)
                 )
             }
-            mp.setOnPreparedListener { it.start() }
+            mp.setOnPreparedListener {
+                AdhanDiagnostics.raiseAlarmVolume(app)
+                it.start()
+                AdhanDiagnostics.played(app, "direct")
+            }
             mp.setOnCompletionListener {
                 stop()
                 runCatching { pendingResult.finish() }
             }
-            mp.setOnErrorListener { _, _, _ ->
+            mp.setOnErrorListener { _, what, extra ->
+                AdhanDiagnostics.error(app, "direct player $what/$extra")
                 stop()
                 runCatching { pendingResult.finish() }
                 true

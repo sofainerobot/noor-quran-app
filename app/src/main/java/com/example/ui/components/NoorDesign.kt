@@ -55,6 +55,39 @@ val NoorArchShape = RoundedCornerShape(topStart = 36.dp, topEnd = 36.dp, bottomS
 val NoorCardShape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp, bottomStart = 20.dp, bottomEnd = 20.dp)
 val NoorPillShape = RoundedCornerShape(999.dp)
 
+/**
+ * Content on the always-dark emerald identity surfaces. Forces cream body
+ * text + gold headings regardless of the selected app theme: without this,
+ * Text with no explicit color used the default LocalContentColor (black),
+ * which was unreadable on the dark green cards (prophets/ruqyah, 2026-12-25).
+ */
+@Composable
+fun NoorDarkContent(content: @Composable () -> Unit) {
+    val base = MaterialTheme.colorScheme
+    val dark = remember(base) {
+        base.copy(
+            primary = NoorPalette.Champagne,
+            onPrimary = Color(0xFF3A2A05),
+            primaryContainer = Color(0xFF0E4D30),
+            onPrimaryContainer = Color(0xFFFFF8E7),
+            secondary = NoorPalette.Champagne,
+            onSecondary = Color(0xFF3A2A05),
+            secondaryContainer = Color(0xFF0E4D30),
+            onSecondaryContainer = Color(0xFFF3D38A),
+            background = NoorPalette.DeepEmerald,
+            onBackground = Color(0xFFFFF8E7),
+            surface = Color(0xFF07301F),
+            onSurface = Color(0xFFFFF8E7),
+            surfaceVariant = Color(0xFF0E4D30),
+            onSurfaceVariant = Color(0xFFD8E8DC),
+            outline = NoorPalette.Champagne
+        )
+    }
+    MaterialTheme(colorScheme = dark, typography = MaterialTheme.typography, shapes = MaterialTheme.shapes) {
+        CompositionLocalProvider(LocalContentColor provides Color(0xFFFFF8E7)) { content() }
+    }
+}
+
 /** Subtle eight-point geometric pattern drawn behind heroes; never a card. */
 @Composable
 fun NoorPattern(modifier: Modifier = Modifier, color: Color = NoorPalette.Champagne, alpha: Float = 0.10f) {
@@ -96,7 +129,7 @@ fun NoorHero(
         NoorPattern(Modifier.matchParentSize(), alpha = 0.09f)
         // inner arch line
         Box(Modifier.matchParentSize().padding(8.dp).border(0.8.dp, NoorPalette.Champagne.copy(alpha = 0.28f), NoorArchShape))
-        Column(Modifier.fillMaxWidth().padding(contentPadding), content = content)
+        NoorDarkContent { Column(Modifier.fillMaxWidth().padding(contentPadding), content = content) }
     }
 }
 

@@ -50,6 +50,7 @@ class AdhanReceiver : BroadcastReceiver() {
         val prayerTime = intent.getStringExtra(EXTRA_PRAYER_TIME) ?: ""
         val notifId = intent.getIntExtra(EXTRA_NOTIF_ID, 1001)
         val isTest = intent.getBooleanExtra(EXTRA_TEST, false)
+        AdhanDiagnostics.fired(context, prayerNameAr)
 
         // Re-arm the whole week FIRST, before any enabled check:
         // returning early used to kill the alarm chain permanently.
@@ -105,7 +106,8 @@ class AdhanReceiver : BroadcastReceiver() {
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentTitle(if (PrayerAlarmStore.isArabicUi(context)) "حان وقت صلاة $prayerNameAr" else "Time for $prayerNameEn prayer")
             .setContentText(if (PrayerAlarmStore.isArabicUi(context)) "حيّ على الصلاة — $prayerTime" else "Come to prayer — $prayerTime")
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setPriority(NotificationCompat.PRIORITY_MAX)
+            .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setAutoCancel(true)
             .setVibrate(longArrayOf(0, 400, 200, 400))
             .setFullScreenIntent(pending, true)
@@ -153,6 +155,8 @@ class AdhanReceiver : BroadcastReceiver() {
                         .setUsage(AudioAttributes.USAGE_NOTIFICATION)
                         .build())
                     enableVibration(true)
+                    // Bypass Do Not Disturb when the user granted it.
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) setBypassDnd(true)
                 }
                 manager.createNotificationChannel(channel)
             }

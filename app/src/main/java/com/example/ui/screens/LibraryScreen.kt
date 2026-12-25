@@ -32,6 +32,8 @@ import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.AudioFile
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.CloudDone
 import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.DeleteOutline
@@ -141,6 +143,8 @@ fun LibraryScreen(
     onDownloadSurahAudio: (reciterId: String, surahNumber: Int) -> Unit,
     onDeleteSurahAudio: (reciterId: String, surahNumber: Int) -> Unit,
     onReciterSelected: (String) -> Unit,
+    onDownloadEverything: () -> Unit = {},
+    onCancelDownloadEverything: () -> Unit = {},
     onClearSearchHistory: () -> Unit = {},
     onToggleFavoriteDhikr: (String) -> Unit = {},
     scrollToTopBus: com.example.ui.components.ScrollToTopBus? = null,
@@ -630,6 +634,81 @@ NoorSectionTitle(if (isArabicUi) "آيات مختارة حسب الموضوع" e
                 }
 
                 else -> {
+                    item {
+                        PremiumGradientCard(modifier = Modifier.fillMaxWidth().testTag("download_all_card")) {
+                            val prog = libraryState.downloadAllProgress
+                            Text(
+                                if (isArabicUi) "تحميل الكل للعمل دون اتصال" else "Download everything for offline use",
+                                style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold,
+                                color = NoorPalette.Champagne
+                            )
+                            Spacer(Modifier.height(6.dp))
+                            Text(
+                                if (isArabicUi) "بضغطة واحدة: صوت السور الـ114 بصوت القارئ المختار، ونصوص السور كاملة، وأصوات الأذان كلها. بعدها يعمل التطبيق دون إنترنت. ويمكنك أيضًا تحميل كل سورة على حدة من القائمة أسفل."
+                                else "One tap: all 114 surah audios for the selected reciter, all surah texts, and every adhan voice. The app then works fully offline. Per-surah downloads remain below.",
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                            Spacer(Modifier.height(6.dp))
+                            Text(
+                                if (isArabicUi) "المساحة المستخدمة الآن: ${QuranCatalog.formatFileSize(totalAudioBytes)} • المحمّلة: ${downloadedAudio.size}/114 سورة صوتية"
+                                else "Storage used now: ${QuranCatalog.formatFileSize(totalAudioBytes)} • Downloaded: ${downloadedAudio.size}/114 audio surahs",
+                                style = MaterialTheme.typography.labelMedium, color = NoorPalette.Champagne
+                            )
+                            if (libraryState.isDownloadingAll && prog != null) {
+                                Spacer(Modifier.height(10.dp))
+                                LinearProgressIndicator(
+                                    progress = { if (prog.second == 0) 0f else prog.first.toFloat() / prog.second },
+                                    modifier = Modifier.fillMaxWidth().height(8.dp).clip(CircleShape),
+                                    color = NoorPalette.Champagne, trackColor = MaterialTheme.colorScheme.surfaceVariant
+                                )
+                                Spacer(Modifier.height(6.dp))
+                                Text(
+                                    if (isArabicUi) "جارٍ التحميل… ${prog.first} من ${prog.second}" else "Downloading… ${prog.first} of ${prog.second}",
+                                    style = MaterialTheme.typography.labelMedium
+                                )
+                                Spacer(Modifier.height(10.dp))
+                                PremiumButton(
+                                    text = if (isArabicUi) "إلغاء التحميل" else "Cancel download",
+                                    icon = Icons.Filled.Close,
+                                    style = PremiumButtonStyle.OUTLINED_GLASS,
+                                    onClick = onCancelDownloadEverything,
+                                    modifier = Modifier.fillMaxWidth().testTag("download_all_cancel")
+                                )
+                            } else {
+                                Spacer(Modifier.height(10.dp))
+                                PremiumButton(
+                                    text = if (isArabicUi) "تحميل الكل الآن" else "Download everything now",
+                                    icon = Icons.Filled.CloudDownload,
+                                    style = PremiumButtonStyle.GOLD_HIGHLIGHT,
+                                    onClick = onDownloadEverything,
+                                    modifier = Modifier.fillMaxWidth().testTag("download_all_button")
+                                )
+                            }
+                            libraryState.statusMessage?.let { msg ->
+                                val friendly = when {
+                                    msg == "download_all_done" -> if (isArabicUi) "اكتمل تحميل الكل، التطبيق جاهز دون اتصال" else "All downloaded, ready offline"
+                                    msg == "download_all_cancelled" -> if (isArabicUi) "أُلغي التحميل، ما تم تحميله يبقى محفوظًا" else "Cancelled; downloaded items are kept"
+                                    msg.startsWith("download_all_partial:") -> if (isArabicUi) "اكتمل مع تعذر تحميل بعض العناصر، أعد المحاولة لاحقًا" else "Finished with some failures; retry later"
+                                    else -> null
+                                }
+                                if (friendly != null) {
+                                    Spacer(Modifier.height(8.dp))
+                                    Text(friendly, style = MaterialTheme.typography.labelMedium, color = NoorPalette.Champagne)
+                                }
+                            }
+                            if (downloadedAudio.isNotEmpty()) {
+                                Spacer(Modifier.height(10.dp))
+                                PremiumButton(
+                                    text = if (isArabicUi) "حذف كل التحميلات" else "Delete all downloads",
+                                    icon = Icons.Filled.Delete,
+                                    style = PremiumButtonStyle.OUTLINED_GLASS,
+                                    onClick = onClearAllDownloads,
+                                    modifier = Modifier.fillMaxWidth().testTag("download_all_delete")
+                                )
+                            }
+                        }
+                    }
+
                     item {
                         Row(
                             modifier = Modifier.fillMaxWidth(),

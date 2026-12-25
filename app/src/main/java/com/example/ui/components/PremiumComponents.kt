@@ -262,10 +262,12 @@ fun PremiumGradientCard(
         baseModifier
     }
 
-    Column(
-        modifier = clickableModifier.padding(contentPadding),
-        content = content
-    )
+    NoorDarkContent {
+        Column(
+            modifier = clickableModifier.padding(contentPadding),
+            content = content
+        )
+    }
 }
 
 /**

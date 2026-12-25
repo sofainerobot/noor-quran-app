@@ -144,7 +144,9 @@ class AdhanPlaybackService : Service() {
             mp.setDataSource(source)
             mp.setOnPreparedListener {
                 prepareTimeout?.let { r -> handler.removeCallbacks(r) }
+                AdhanDiagnostics.raiseAlarmVolume(this)
                 it.start()
+                AdhanDiagnostics.played(this, voice.nameAr)
             }
             mp.setOnCompletionListener {
                 stopPlayback()
@@ -160,7 +162,7 @@ class AdhanPlaybackService : Service() {
             prepareTimeout = timeout
             handler.postDelayed(timeout, 8_000L)
             mp.prepareAsync()
-        }.onFailure { playFallbackTone() }
+        }.onFailure { AdhanDiagnostics.error(this, "service: ${it.message}"); playFallbackTone() }
     }
 
     private fun playFallbackTone() {
@@ -194,7 +196,11 @@ class AdhanPlaybackService : Service() {
             val volume = PrayerAlarmStore.adhanVolume(this)
             mp.setVolume(volume, volume)
             mp.setDataSource(this, uri)
-            mp.setOnPreparedListener { it.start() }
+            mp.setOnPreparedListener {
+                AdhanDiagnostics.raiseAlarmVolume(this)
+                it.start()
+                AdhanDiagnostics.played(this, "bundled")
+            }
             mp.setOnCompletionListener {
                 stopPlayback()
                 stopSelf()

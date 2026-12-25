@@ -101,6 +101,9 @@ data class LibraryUiState(
     val downloadingTextSurah: Int? = null,
     val downloadingAudioKey: String? = null,
     val audioDownloadProgress: Pair<Int, Int>? = null,
+    val isDownloadingAll: Boolean = false,
+    val downloadAllProgress: Pair<Int, Int>? = null,
+    val downloadAllLabel: String? = null,
     val statusMessage: String? = null
 )
 
@@ -796,6 +799,66 @@ class QuranViewModel(application: Application) : AndroidViewModel(application) {
                 )
             }
         }
+    }
+
+    private var downloadAllJob: kotlinx.coroutines.Job? = null
+
+    /**
+     * One-tap full offline download (user order 2026-12-25): every surah's
+     * audio for the selected reciter + all surah texts + every adhan voice.
+     * Skips already-downloaded items, reports progress, cancellable.
+     * Per-item download buttons remain available separately.
+     */
+    fun downloadEverythingOffline() {
+        if (downloadAllJob?.isActive == true) return
+        downloadAllJob = viewModelScope.launch {
+            val reciterId = settings.value.reciterEdition
+            val total = 114 + 114 + com.example.prayer.AdhanVoices.all.size
+            var done = 0
+            var failures = 0
+            _libraryState.update { it.copy(isDownloadingAll = true, downloadAllProgress = 0 to total, statusMessage = null) }
+            try {
+                for (surah in 1..114) {
+                    kotlinx.coroutines.ensureActive()
+                    _libraryState.update { it.copy(downloadAllLabel = "audio:$surah", downloadAllProgress = done to total) }
+                    val res = repository.downloadSurahAudio(reciterId, surah) { _, _ -> }
+                    if (res.isFailure) failures++
+                    done++
+                }
+                for (surah in 1..114) {
+                    kotlinx.coroutines.ensureActive()
+                    _libraryState.update { it.copy(downloadAllLabel = "text:$surah", downloadAllProgress = done to total) }
+                    val res = repository.downloadSurahOffline(surah, settings.value)
+                    if (res.isFailure) failures++
+                    done++
+                }
+                for (voice in com.example.prayer.AdhanVoices.all) {
+                    kotlinx.coroutines.ensureActive()
+                    _libraryState.update { it.copy(downloadAllLabel = "adhan:${voice.id}", downloadAllProgress = done to total) }
+                    val f = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                        com.example.prayer.AdhanAudioStore.ensureDownloaded(getApplication(), voice)
+                    }
+                    if (f == null) failures++
+                    done++
+                }
+                _libraryState.update {
+                    it.copy(
+                        isDownloadingAll = false, downloadAllProgress = null, downloadAllLabel = null,
+                        statusMessage = if (failures > 0) "download_all_partial:$failures" else "download_all_done"
+                    )
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                _libraryState.update {
+                    it.copy(isDownloadingAll = false, downloadAllProgress = null, downloadAllLabel = null,
+                        statusMessage = "download_all_cancelled")
+                }
+                throw e
+            }
+        }
+    }
+
+    fun cancelDownloadEverything() {
+        downloadAllJob?.cancel()
     }
 
     fun deleteSurahAudio(reciterId: String, surahNumber: Int) {

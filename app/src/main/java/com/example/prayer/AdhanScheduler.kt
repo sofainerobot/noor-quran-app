@@ -127,7 +127,36 @@ object AdhanScheduler {
         )
     }
 
+    /** Test alarm in 1 minute through the exact same path as a prayer. */
+    fun scheduleTestInOneMinute(context: Context) {
+        val at = System.currentTimeMillis() + 60_000L
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val intent = Intent(context, AdhanReceiver::class.java).apply {
+            putExtra(AdhanReceiver.EXTRA_PRAYER_AR, "اختبار الأذان")
+            putExtra(AdhanReceiver.EXTRA_PRAYER_EN, "Adhan test")
+            putExtra(AdhanReceiver.EXTRA_PRAYER_TIME, "")
+            putExtra(AdhanReceiver.EXTRA_NOTIF_ID, 999)
+            putExtra(AdhanReceiver.EXTRA_TEST, true)
+        }
+        val pending = PendingIntent.getBroadcast(
+            context, 9999, intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val showPending = PendingIntent.getActivity(
+            context, 999 + 900,
+            Intent(context, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            },
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        runCatching {
+            alarmManager.setAlarmClock(AlarmManager.AlarmClockInfo(at, showPending), pending)
+        }.onFailure { e -> AdhanDiagnostics.error(context, "test schedule: ${e.message}") }
+        AdhanDiagnostics.scheduled(context, "اختبار الأذان", at)
+    }
+
     fun arm(context: Context, id: Int, ar: String, en: String, time: String, atMillis: Long, requestCode: Int = id) {
+        AdhanDiagnostics.scheduled(context, ar, atMillis)
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val intent = Intent(context, AdhanReceiver::class.java).apply {
             putExtra(AdhanReceiver.EXTRA_PRAYER_AR, ar)

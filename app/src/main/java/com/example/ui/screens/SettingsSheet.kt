@@ -694,6 +694,100 @@ fun SettingsSheet(
                             else "Allow the full adhan in the background (battery exemption)"
                         )
                     }
+
+                    // --- Adhan setup checklist + diagnostics (2026-12-25) ---
+                    run {
+                        val ctx = LocalContext.current
+                        var refresh by remember { mutableStateOf(0) }
+                        val am = ctx.getSystemService(android.content.Context.ALARM_SERVICE) as android.app.AlarmManager
+                        val nm = ctx.getSystemService(android.content.Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+                        val pm = ctx.getSystemService(android.content.Context.POWER_SERVICE) as android.os.PowerManager
+                        val exactOk = android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S || am.canScheduleExactAlarms()
+                        val notifOk = nm.areNotificationsEnabled()
+                        val batteryOk = pm.isIgnoringBatteryOptimizations(ctx.packageName)
+                        val fsiOk = android.os.Build.VERSION.SDK_INT < 34 || nm.canUseFullScreenIntent()
+                        fun row(ok: Boolean, labelAr: String, labelEn: String, action: () -> Unit) {
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                Text(if (ok) "✓" else "✗", color = if (ok) Color(0xFF2E7D32) else MaterialTheme.colorScheme.error, fontWeight = FontWeight.ExtraBold)
+                                Spacer(Modifier.size(8.dp))
+                                Text(if (isArabicUi) labelAr else labelEn, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                                if (!ok) TextButton(onClick = { action(); refresh++ }) {
+                                    Text(if (isArabicUi) "إصلاح" else "Fix")
+                                }
+                            }
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            if (isArabicUi) "إعداد الأذان ليعمل والهاتف مغلق" else "Adhan setup so it sounds with the phone closed",
+                            style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.secondary
+                        )
+                        // refresh read so rows re-check after returning from settings
+                        @Suppress("UNUSED_EXPRESSION") refresh
+                        row(exactOk, "إذن المنبهات الدقيقة", "Exact alarm permission") {
+                            runCatching {
+                                ctx.startActivity(android.content.Intent(
+                                    android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                                    android.net.Uri.parse("package:" + ctx.packageName)))
+                            }
+                        }
+                        row(notifOk, "إذن الإشعارات", "Notifications permission") {
+                            runCatching {
+                                ctx.startActivity(android.content.Intent(
+                                    android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                    .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, ctx.packageName))
+                            }
+                        }
+                        row(batteryOk, "استثناء من توفير البطارية", "Battery optimization exemption") {
+                            runCatching {
+                                ctx.startActivity(android.content.Intent(
+                                    android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                                    android.net.Uri.parse("package:" + ctx.packageName)))
+                            }
+                        }
+                        row(fsiOk, "إذن الشاشة الكاملة عند الأذان", "Full-screen intent permission") {
+                            runCatching {
+                                ctx.startActivity(android.content.Intent(
+                                    "android.settings.MANAGE_APP_USE_FULL_SCREEN_INTENT",
+                                    android.net.Uri.parse("package:" + ctx.packageName)))
+                            }
+                        }
+                        TextButton(onClick = {
+                            // HiOS/Tecno autostart managers (best-effort deep links)
+                            val candidates = listOf(
+                                android.content.ComponentName("com.transsion.phonemaster", "com.transsion.phonemaster.autostart.AutoStartActivity"),
+                                android.content.ComponentName("com.transsion.phonemaster", "com.cyin.himgr.autostart.AutoStartActivity"),
+                                android.content.ComponentName("com.huawei.systemmanager", "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity")
+                            )
+                            var opened = false
+                            for (cn in candidates) {
+                                if (runCatching {
+                                        ctx.startActivity(android.content.Intent().setComponent(cn)
+                                            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+                                    }.isSuccess) { opened = true; break }
+                            }
+                            if (!opened) runCatching {
+                                ctx.startActivity(android.content.Intent(
+                                    android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                    android.net.Uri.parse("package:" + ctx.packageName)))
+                            }
+                        }) {
+                            Text(if (isArabicUi) "فتح إعداد التشغيل التلقائي (Tecno/HiOS) — فعّل نور القرآن هناك" else "Open autostart settings (Tecno/HiOS) — enable Noor Quran there")
+                        }
+                        OutlinedButton(
+                            onClick = { com.example.prayer.AdhanScheduler.scheduleTestInOneMinute(ctx); refresh++ },
+                            modifier = Modifier.fillMaxWidth().testTag("adhan_test_1min")
+                        ) {
+                            Text(if (isArabicUi) "اختبار الأذان بعد دقيقة — أغلق الشاشة وانتظر" else "Test adhan in 1 minute — lock the screen and wait")
+                        }
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            com.example.prayer.AdhanDiagnostics.summary(ctx, isArabicUi),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.testTag("adhan_diagnostics")
+                        )
+                    }
                 }
                 }
             }
