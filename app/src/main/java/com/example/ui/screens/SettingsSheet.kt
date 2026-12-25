@@ -706,7 +706,7 @@ fun SettingsSheet(
                         val notifOk = nm.areNotificationsEnabled()
                         val batteryOk = pm.isIgnoringBatteryOptimizations(ctx.packageName)
                         val fsiOk = android.os.Build.VERSION.SDK_INT < 34 || nm.canUseFullScreenIntent()
-                        fun row(ok: Boolean, labelAr: String, labelEn: String, action: () -> Unit) {
+                        @Composable fun row(ok: Boolean, labelAr: String, labelEn: String, action: () -> Unit) {
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                 Text(if (ok) "✓" else "✗", color = if (ok) Color(0xFF2E7D32) else MaterialTheme.colorScheme.error, fontWeight = FontWeight.ExtraBold)
                                 Spacer(Modifier.size(8.dp))

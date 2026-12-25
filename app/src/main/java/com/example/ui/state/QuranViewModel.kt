@@ -819,21 +819,21 @@ class QuranViewModel(application: Application) : AndroidViewModel(application) {
             _libraryState.update { it.copy(isDownloadingAll = true, downloadAllProgress = 0 to total, statusMessage = null) }
             try {
                 for (surah in 1..114) {
-                    kotlinx.coroutines.ensureActive()
+                    if (downloadAllJob?.isCancelled == true) throw kotlinx.coroutines.CancellationException()
                     _libraryState.update { it.copy(downloadAllLabel = "audio:$surah", downloadAllProgress = done to total) }
                     val res = repository.downloadSurahAudio(reciterId, surah) { _, _ -> }
                     if (res.isFailure) failures++
                     done++
                 }
                 for (surah in 1..114) {
-                    kotlinx.coroutines.ensureActive()
+                    if (downloadAllJob?.isCancelled == true) throw kotlinx.coroutines.CancellationException()
                     _libraryState.update { it.copy(downloadAllLabel = "text:$surah", downloadAllProgress = done to total) }
                     val res = repository.downloadSurahOffline(surah, settings.value)
                     if (res.isFailure) failures++
                     done++
                 }
                 for (voice in com.example.prayer.AdhanVoices.all) {
-                    kotlinx.coroutines.ensureActive()
+                    if (downloadAllJob?.isCancelled == true) throw kotlinx.coroutines.CancellationException()
                     _libraryState.update { it.copy(downloadAllLabel = "adhan:${voice.id}", downloadAllProgress = done to total) }
                     val f = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                         com.example.prayer.AdhanAudioStore.ensureDownloaded(getApplication(), voice)
